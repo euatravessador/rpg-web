@@ -58,8 +58,9 @@ caçar → ganhar XP e itens → distribuir pontos → evoluir arma → mapa mai
 | D-002 | 2026-12-24 | Arte, mapas e nomes criados do zero | modificar os mapas originais | os mapas são da Gravity; os projetos abertos liberam só o código | mundo-e-movimento |
 | D-003 | 2026-12-24 | Arma na mão em área de risco e nas costas em área segura | só na mão; só nas costas | pedido do dono | evolucao-de-arma |
 | D-004 | 2026-12-24 | Arma comum evolui até +15 com cor | criar muitas armas raras | pedido do dono | evolucao-de-arma |
-| D-005 | 2026-12-24 | Trabalho dividido entre agentes especialistas | um agente só | pedido do dono | [EQUIPE](EQUIPE.md) |
+| D-005 | 2026-12-24 | Diretor que só coordena, um agente por função, integrador e testador | um agente só; agentes sem chefe | pedido do dono | [EQUIPE](EQUIPE.md) |
 | D-006 | 2026-12-24 | Brilho nasce de dentro da arma e a cor depende só do nível, começando em azul clarinho no +5 | cor por arma; começar em prata | imagens e pedido do dono | evolucao-de-arma |
+| D-007 | 2026-12-24 | Cores seguem a tabela do Lineage clássico: azul fraco a azul puro, depois vermelho | incluir roxo | pesquisa pedida pelo dono | evolucao-de-arma |
 
 ## Open questions
 - **A confirmar com o dono:** falha na evolução da arma; quando entra o online; nome do jogo; classes.

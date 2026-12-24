@@ -1,22 +1,31 @@
 # Equipe de agentes
 
-O Claude da conversa é o coordenador: divide o trabalho, junta as partes, passa pelo testador e salva no GitHub.
+```
+dono → diretor → especialistas → integrador → testador → diretor → dono
+                       ↑________ devolve se ficou ruim ________|
+```
 
-| Agente | O que faz | Pasta |
+- **Diretor:** o Claude da conversa, seguindo a skill `diretor`. Recebe o pedido, divide, delega, revisa e devolve. Não faz nenhuma das funções abaixo.
+- **Integrador:** faz as partes de agentes diferentes se encaixarem, pelas regras de [CONTRATOS](CONTRATOS.md).
+- **Testador:** joga e aponta defeitos. Não conserta.
+
+| Agente | Função | Pasta |
 |---|---|---|
-| `armas-e-roupas` | armas, roupas, asas e o brilho de +0 a +15 | `jogo/equipamentos/` |
-| `personagem-e-movimento` | corpo, poses, caminhada, encaixe da arma | `jogo/personagem/` |
-| `mapas` | cidades, campos, masmorras, portais | `jogo/mapas/` |
-| `monstros-e-npcs` | criaturas, comportamento, conversas | `jogo/criaturas/` |
-| `regras-do-jogo` | níveis, dano, skills, itens, progresso salvo | `jogo/regras/` |
-| `interface` | botões, mochila, janelas | `jogo/interface/` |
-| `testador` | joga e aponta defeitos | só lê |
+| `personagem` | corpo e silhueta | `jogo/personagem/corpo/` |
+| `movimentacao` | andar, atacar, segurar a arma | `jogo/personagem/movimento/` |
+| `armas` | armas e brilho por nível | `jogo/equipamentos/armas/` |
+| `roupas-e-asas` | roupas, chapéus, capas, asas | `jogo/equipamentos/roupas/` |
+| `poderes` | visual das skills | `jogo/poderes/` |
+| `sons` | efeitos, ambiente, música | `jogo/sons/` |
+| `mapas` | cidades, campos, masmorras | `jogo/mapas/` |
+| `monstros` | inimigos e chefes | `jogo/criaturas/monstros/` |
+| `npcs-e-missoes` | lojas, conversas, missões | `jogo/criaturas/npcs/` |
+| `regras-do-jogo` | níveis, dano, classes, itens, progresso salvo | `jogo/regras/` |
+| `interface` | botões, mochila, menus | `jogo/interface/` |
+| `integrador` | junta tudo | `jogo/nucleo/` |
+| `testador` | joga e relata | só lê |
 
-## Como trabalham
-1. Tarefas que não dependem uma da outra rodam ao mesmo tempo. As que dependem entram em fila.
-2. O corpo vem antes das armas e roupas, porque elas usam os pontos de encaixe dele.
-3. Cada agente mexe só na própria pasta.
-4. Vários agentes juntos gastam mais do limite de uso. Tarefa pequena fica com o coordenador.
+Um agente de servidor entra na M5, quando o jogo for para o online.
 
 ## Skills adicionadas pelo Find Skills
 

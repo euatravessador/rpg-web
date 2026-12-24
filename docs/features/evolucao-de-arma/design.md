@@ -17,24 +17,43 @@ A arma é o cartão de visita do jogador. Ela sempre aparece no boneco e vai de 
 ## Cores
 O brilho parece nascer de dentro da arma: a peça acende por dentro, o contorno segue o formato dela e a luz vaza em volta, ficando fraca nas pontas. A cor vem só do nível; a mesma arma passa por todas.
 
-| Nível | Cor | Efeito |
+| Nosso nível | Equivale no Lineage | Cor | Efeito |
+|---|---|---|---|
+| +0 a +4 | +0 a +3 | nenhuma | arma normal |
+| +5 | +4 | azul acinzentado | luz quase sumindo |
+| +6 | +6 | azul clarinho | suave |
+| +7 | +7 e +8 | azul claro | já dá para ver de longe |
+| +8 | +9 | azul médio | halo do formato da arma |
+| +9 | +10 e +11 | azul forte | luz no centro da arma |
+| +10 | +12 e +13 | azul escuro forte | membrana em volta |
+| +11 | +15 | azul puro | o azul mais intenso |
+| +12 | +16 | vermelho escuro | troca de cor: todo mundo nota |
+| +13 | +18 | vermelho forte | raios saindo do centro |
+| +14 | +20 | vermelho vivo | membrana pulsando |
+| +15 | nosso | vermelho com clarão branco e dourado | raios fortes, faíscas, rastro ao atacar |
+
+### De onde vêm as cores
+Tabela do próprio Lineage 2 clássico (Interlude), em vermelho/verde/azul de 0 a 255, [publicada no L2JBrasil](https://www.l2jbrasil.com/topic/116641-alterando-o-glow-hero/) e conferida com fotos no Google Imagens em 24/12/2026.
+
+| Lineage | R, G, B | Força |
 |---|---|---|
-| +0 a +4 | nenhuma | arma normal |
-| +5 | azul clarinho | luz quase sumindo |
-| +6 | azul claro | suave |
-| +7 | azul claro | firme, já dá para ver de longe |
-| +8 | azul | halo do formato da arma |
-| +9 | azul médio | halo maior, luz correndo na lâmina |
-| +10 | azul forte | ponto de luz no centro da arma |
-| +11 | azul escuro | intenso, halo cheio |
-| +12 | azul virando roxo | membrana em volta |
-| +13 | roxo intenso | membrana e raios saindo do centro |
-| +14 | vermelho vivo | membrana pulsando |
-| +15 | vermelho e dourado alternando | membrana, raios fortes, faíscas, rastro ao atacar |
+| +4 | 30, 30, 40 | 0,1 |
+| +5 | 35, 45, 60 | 0,1 |
+| +6 | 35, 65, 90 | 0,1 |
+| +7 | 40, 87, 126 | 0,4 |
+| +8 | 30, 80, 135 | 0,5 |
+| +9 | 20, 70, 145 | 0,6 |
+| +10 | 10, 60, 160 | 0,7 |
+| +11 | 0, 50, 180 | 0,8 |
+| +12 | 0, 40, 200 | 0,9 |
+| +13 a +15 | 0, 30, 220 a 255 | 1 |
+| +16 | 160, 20, 20 | 1 |
+| +17 | 180, 10, 10 | 1 |
+| +18 a +20 | 200 a 220, 0, 0 | 1 |
 
-Base: Lineage 2. O arquivo de brilho do jogo começa no +4 em cinza azulado fraco e fecha em azul forte por volta do +11; o guia High Five segue com violeta no +12, vermelho no +15 e vermelho escuro com faíscas no +16. Aqui tudo foi encaixado entre +5 e +15.
+Roxo não faz parte dessa sequência. Nas fotos ele aparece em armas com um segundo efeito (augmentation), em armas épicas e em outras versões do jogo.
 
-Esboço para aprovar as cores: [brilho-de-arma.html](../../esbocos/brilho-de-arma.html).
+Esboço para aprovar: [brilho-de-arma.html](../../esbocos/brilho-de-arma.html).
 
 ## Números
 | Tentativa para | Chance | Média acumulada de tentativas desde +5 |
@@ -57,9 +76,10 @@ Chances são [ASSUMPTION] e valem para falha que só gasta o material. Se a arma
 - Muitos jogadores na tela: brilhos distantes ficam simples, sem faíscas.
 
 ## Open questions
+- Teto: +15 com as cores encaixadas (proposta) ou +20 igual ao Lineage.
 - Falha: só perde material (proposta), cai um nível, ou quebra a arma.
 - [ASSUMPTION] dano ganho por nível, a definir junto com o combate.
 
 ## History
 - 2026-12-24: designed.
-- 2026-12-24: cores refeitas nível a nível, a partir das imagens do dono.
+- 2026-12-24: cores refeitas pela tabela do Lineage clássico; roxo retirado.
