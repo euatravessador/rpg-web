@@ -28,3 +28,10 @@ Os três primeiros são servidores de fãs, só para olhar. Não use neles senha
 - [Refino, iRO Wiki](https://irowiki.org/wiki/Refine)
 - [Brilho de arma, Lineage 2 High Five](https://l2gop.com/en/guides/weapon-and-armor-enchanting-in-lineage-2-high-five-rates-mechanics-and-bonuses)
 - [Brilho de arma, Lineage 2 Essence](https://l2central.info/essence/articles/222.html?lang=en) (outra sequência: azul e, a partir de +8, vermelho)
+
+## Armas do Ragnarok
+Só para olhar e escolher ideias. As imagens são da Gravity: não entram neste repositório nem no jogo. A arma que o dono escolher é redesenhada do zero, com forma e nome nossos.
+
+- [Lista completa](referencias/armas-ragnarok.csv): 2.453 armas em 22 tipos (474 do clássico), com link da foto e da ficha. Nomes e tipos tirados do [rAthena](https://github.com/rathena/rathena).
+- [Banco oficial em português](https://ro.gnjoyamericas.com/pt/intro/database/weapon/list): foto, nome e filtro por tipo.
+- [Divine Pride](https://www.divine-pride.net/): arte de cada item, 75 x 100 pixels nas amostras vistas.
