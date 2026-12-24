@@ -47,8 +47,13 @@ if(k){x.save();x.clip(p.g);x.lineJoin='round';const e=Math.pow(k,1.3)*pu,ci=mx(l
 x.fillStyle=ci;x.globalAlpha=.1*e;x.fillRect(-150,-60,300,120);
 x.strokeStyle=ci;for(let i=0;i<10;i++){x.globalAlpha=(.016+.017*i)*e;x.lineWidth=17-1.65*i;x.stroke(p.g)}
 x.globalCompositeOperation='lighter';x.fillStyle=col(1);x.globalAlpha=.19*e;x.fillRect(-150,-60,300,120);x.globalCompositeOperation='source-over';x.globalAlpha=.45;for(const[a,f]of p.q)if(/^#(b9|7a|c7)/.test(f)){x.fillStyle=f;x.fill(a)} // ouro e madeira recuperam parte da cor propria
-x.globalAlpha=1;x.globalCompositeOperation='lighter';
-x.globalCompositeOperation='lighter';const o=((t*.45)%1.5)*300-190,gr=x.createLinearGradient(o,0,o+40,3);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,255,255,${.08+.27*k})`);gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(-150,-60,300,120);
+// 5b) cor pura do nivel puxada para dentro: cobre ate o centro, mais forte perto da borda
+const m=(l==12?.72:l>=14?1.25:1)*Math.min(1,Math.max(0,(l-4)/5))*(.8+.2*k)*pu,az=l<12;x.fillStyle=x.strokeStyle=col(1);
+x.globalAlpha=.2*m;x.fillRect(-150,-60,300,120);x.globalAlpha=.045*m;for(let i=0;i<5;i++){x.lineWidth=15-1.7*i;x.stroke(p.g)}
+if(l!=12){x.globalCompositeOperation='lighter';x.globalAlpha=.1*m;x.fillRect(-150,-60,300,120);x.globalCompositeOperation='source-over'} // acende sem embranquecer
+for(const[a,f]of p.q)if(/^#(b9|7a|c7)/.test(f)){x.globalAlpha=(f[1]=='7'?.15:az?.42:.25)*Math.min(1,m);x.fillStyle=az?(f[1]=='7'?'#a8642a':'#e6a820'):f;x.fill(a)} // miolo do ouro e da madeira segue reconhecivel
+x.globalAlpha=.075*m;for(let i=0;i<4;i++){x.lineWidth=8-1.7*i;x.stroke(p.g)}
+x.globalAlpha=1;x.globalCompositeOperation='lighter';const o=((t*.45)%1.5)*300-190,gr=x.createLinearGradient(o,0,o+40,3);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,255,255,${.08+.27*k})`);gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(-150,-60,300,120);
 if(l>=9){const R=(11+(l-9)*2.2)*pu,h=x.createRadialGradient(...p.c,0,...p.c,R);h.addColorStop(0,mx(.75,.26+.045*(l-9)));h.addColorStop(.4,col(.22));h.addColorStop(1,col(0));x.fillStyle=h;x.fillRect(-150,-60,300,120)}
 x.restore();
 if(l==15){x.setTransform(s,0,0,s,170*s,135*s);x.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const f=(t*.35+i*.137)%1,a=i*2.399,q=40+((i*53)%95);x.fillStyle=`rgba(255,${190+i%60},120,${Math.sin(f*3.14)})`;x.beginPath();x.arc(Math.cos(a)*q,Math.sin(a)*q*.75-f*34,1.2+i%3*.5,0,7);x.fill()}x.globalCompositeOperation='source-over'}}}

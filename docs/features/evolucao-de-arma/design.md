@@ -15,7 +15,7 @@ A arma é o cartão de visita do jogador. Ela sempre aparece no boneco e vai de 
 8. Qualquer arma pode chegar ao +15; a cor depende do nível, não da arma.
 
 ## Cores
-A luz é mais forte na borda, com um contorno claro no limite da peça, e se espalha para fora na cor do nível. Para dentro, ela enfraquece aos poucos até o centro, tingindo a arma sem esconder o material. A cor vem só do nível; a mesma arma passa por todas.
+A luz é mais forte na borda, com um contorno claro no limite da peça, e se espalha para fora na cor do nível. Para dentro, a cor do nível tinge a arma inteira, mais fraca no centro, com cor viva e não branca, sem esconder o material. A cor vem só do nível; a mesma arma passa por todas.
 
 | Nosso nível | Equivale no Lineage | Cor | Efeito |
 |---|---|---|---|
@@ -85,3 +85,4 @@ Chances são [ASSUMPTION] e valem para falha que só gasta o material. Se a arma
 - 2026-12-24: cores refeitas pela tabela do Lineage clássico; roxo retirado.
 - 2026-12-24: miolo limpo e luz na borda e para fora, a pedido do dono.
 - 2026-12-24: meio termo entre arma toda acesa e miolo limpo, a pedido do dono.
+- 2026-12-24: mais cor dentro da arma, a pedido do dono.
