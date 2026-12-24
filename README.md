@@ -7,6 +7,7 @@ RPG de navegador, feito do zero com o Claude.
 | `jogo/` | o jogo |
 | `docs/` | ideias e decisões |
 | `.claude/skills/` | skills usadas para criar o jogo |
+| `.claude/agents/` | a equipe de agentes |
 | `biblioteca-skills/` | skills de outras engines, guardadas |
 
-Skills copiadas sem alteração de [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills), versão `2edd54a` (21/12/2026), licença Apache 2.0.
+A maioria das skills foi copiada sem alteração de [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills), versão `2edd54a` (21/12/2026), licença Apache 2.0. As demais estão em `docs/EQUIPE.md`.
