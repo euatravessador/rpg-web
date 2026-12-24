@@ -15,7 +15,7 @@ A arma é o cartão de visita do jogador. Ela sempre aparece no boneco e vai de 
 8. Qualquer arma pode chegar ao +15; a cor depende do nível, não da arma.
 
 ## Cores
-A luz é mais forte na borda, com um contorno claro no limite da peça, e se espalha para fora na cor do nível. Para dentro, a cor do nível tinge a arma inteira, mais fraca no centro, com cor viva e não branca, sem esconder o material. A cor vem só do nível; a mesma arma passa por todas.
+O brilho parece nascer de dentro da arma: a peça acende por dentro, o contorno segue o formato dela e a luz vaza em volta, ficando fraca nas pontas. A cor vem só do nível; a mesma arma passa por todas.
 
 | Nosso nível | Equivale no Lineage | Cor | Efeito |
 |---|---|---|---|
@@ -24,11 +24,11 @@ A luz é mais forte na borda, com um contorno claro no limite da peça, e se esp
 | +6 | +6 | azul clarinho | suave |
 | +7 | +7 e +8 | azul claro | já dá para ver de longe |
 | +8 | +9 | azul médio | halo do formato da arma |
-| +9 | +10 e +11 | azul forte | contorno mais claro, halo largo |
+| +9 | +10 e +11 | azul forte | luz no centro da arma |
 | +10 | +12 e +13 | azul escuro forte | membrana em volta |
 | +11 | +15 | azul puro | o azul mais intenso |
 | +12 | +16 | vermelho escuro | troca de cor: todo mundo nota |
-| +13 | +18 | vermelho forte | raios curtos saindo de trás da arma |
+| +13 | +18 | vermelho forte | raios saindo do centro |
 | +14 | +20 | vermelho vivo | membrana pulsando |
 | +15 | nosso | vermelho com clarão branco e dourado | raios fortes, faíscas, rastro ao atacar |
 
@@ -53,7 +53,7 @@ Tabela do próprio Lineage 2 clássico (Interlude), em vermelho/verde/azul de 0 
 
 Roxo não faz parte dessa sequência. Nas fotos ele aparece em armas com um segundo efeito (augmentation), em armas épicas e em outras versões do jogo.
 
-Esboço para aprovar: [brilho-de-arma.html](../../esbocos/brilho-de-arma.html).
+**Aprovado pelo dono em 24/12/2026:** [brilho-de-arma.html](../../esbocos/brilho-de-arma.html). É a referência do visual; no jogo, o brilho deve ficar igual a ele. Não altere sem o dono pedir.
 
 ## Números
 | Tentativa para | Chance | Média acumulada de tentativas desde +5 |
@@ -86,3 +86,4 @@ Chances são [ASSUMPTION] e valem para falha que só gasta o material. Se a arma
 - 2026-12-24: miolo limpo e luz na borda e para fora, a pedido do dono.
 - 2026-12-24: meio termo entre arma toda acesa e miolo limpo, a pedido do dono.
 - 2026-12-24: mais cor dentro da arma, a pedido do dono.
+- 2026-12-24: dono escolheu a primeira versão das cores do Lineage; as três seguintes foram descartadas.
