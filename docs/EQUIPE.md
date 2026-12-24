@@ -36,4 +36,11 @@ Um agente de servidor entra na M5, quando o jogo for para o online.
 | `threejs-textures`, `threejs-interaction`, `threejs-performance` | bonecos, toque e desempenho | CloudAI-X/threejs-skills `9dd1234` |
 | `dispatching-parallel-agents` | dividir trabalho entre agentes | obra/superpowers `522986d` |
 
+## Instaladas a pedido do dono
+
+| Skill | O que é | Origem |
+|---|---|---|
+| `pixelfx` | repositório com 244 efeitos visuais em pixel art e uma skill para criar outros; biblioteca em `bibliotecas/pixelfx/` | patch-gg/pixelfx `5294518` (MIT) |
+| `sons-do-jogo` | skill nossa: 881 sons livres em `bibliotecas/sons/` e busca no Openverse | [CREDITOS](CREDITOS.md) (CC0) |
+
 Antes de instalar outra: ler o conteúdo, conferir licença e origem, e anotar aqui.

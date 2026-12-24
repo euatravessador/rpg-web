@@ -1,0 +1,30 @@
+# Créditos
+
+Material de fora usado no projeto. Todos permitem uso comercial.
+
+## Sons (CC0, domínio público)
+
+| Pacote | Autor | Sons | O que tem | Página |
+|---|---|---|---|---|
+| `rpg-audio` | Kenney | 51 | passos, faca, moeda, porta, couro | [kenney.nl](https://kenney.nl/assets/rpg-audio) |
+| `impact-sounds` | Kenney | 130 | pancadas e passos por material | [kenney.nl](https://kenney.nl/assets/impact-sounds) |
+| `interface-sounds` | Kenney | 100 | botões e janelas | [kenney.nl](https://kenney.nl/assets/interface-sounds) |
+| `music-jingles` | Kenney | 85 | vinhetas de vitória e de nível | [kenney.nl](https://kenney.nl/assets/music-jingles) |
+| `oga-rpg-pack` | artisticdude | 96 | batalha, magia, monstros, itens | [opengameart.org](https://opengameart.org/content/rpg-sound-pack) |
+| `oga-hits-punches` | qubodup | 37 | socos e golpes | [opengameart.org](https://opengameart.org/content/37-hitspunches) |
+| `oga-zombies` | artisticdude | 24 | gemidos de monstro | [opengameart.org](https://opengameart.org/content/zombies-sound-pack) |
+| `oga-gui-lokif` | LokiF | 13 | interface | [opengameart.org](https://opengameart.org/content/gui-sound-effects) |
+| `oga-levelup-powerup` | wobbleboxx | 13 | subir de nível, moeda | [opengameart.org](https://opengameart.org/content/level-up-power-up-coin-get-13-sounds) |
+| `oga-footsteps` | TinyWorlds | 8 | passos em madeira, pedra, folha, lama | [opengameart.org](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) |
+| `oga-battle` | Ogrebane | 4 | espada em combate | [opengameart.org](https://opengameart.org/content/battle-sound-effects) |
+| `sfx-kit` | Wyzowl | 320 | vento de golpe, impacto, brilho, aviso | [github.com](https://github.com/wyzowl/sfx-kit) |
+
+Os 11 primeiros vieram do [open-game-sfx-index](https://github.com/Mcamento8/open-game-sfx-index), versão `34bbe8b`, que registra a licença de cada pacote. O `sfx-kit` é a versão `92780e7`. Todos foram convertidos para MP3.
+
+## Efeitos visuais (MIT)
+
+- [pixelfx](https://github.com/patch-gg/pixelfx) 0.3.1, versão `5294518`: Copyright (c) 2026 Patch e Hugo Duprez, com partes de rehan-remade. A licença e o `NOTICE.md` precisam ir junto com o jogo.
+
+## Skills
+
+Origem e licença em [EQUIPE](EQUIPE.md).

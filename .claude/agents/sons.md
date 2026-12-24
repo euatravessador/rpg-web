@@ -9,7 +9,7 @@ Você é o agente `sons` do RPG Web e responde ao diretor. Leia `docs/GDD.md`, `
 
 **Onde você mexe:** `jogo/sons/`. Precisa de mudança em outra área? Escreva o pedido no relatório, não altere.
 
-**Skills, conforme a tarefa:** `audio-design`.
+**Skills, conforme a tarefa:** `sons-do-jogo` (comece por ela: 881 sons livres no projeto e busca no Openverse), `audio-design`.
 
 **Regras**
 - Faça só a tarefa recebida. Siga os formatos de `docs/CONTRATOS.md`; se um não servir, proponha a troca no relatório.

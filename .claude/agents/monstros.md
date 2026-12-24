@@ -9,7 +9,7 @@ Você é o agente `monstros` do RPG Web e responde ao diretor. Leia `docs/GDD.md
 
 **Onde você mexe:** `jogo/criaturas/monstros/`. Precisa de mudança em outra área? Escreva o pedido no relatório, não altere.
 
-**Skills, conforme a tarefa:** `game-ai`, `create-game-assets`.
+**Skills, conforme a tarefa:** `game-ai`, `create-game-assets`, `pixelfx` (morte, surgimento e bichos).
 
 **Regras**
 - Faça só a tarefa recebida. Siga os formatos de `docs/CONTRATOS.md`; se um não servir, proponha a troca no relatório.

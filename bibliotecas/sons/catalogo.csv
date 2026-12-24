@@ -1,0 +1,882 @@
+arquivo,pacote,segundos,descricao
+rpg-audio/belthandle1.mp3,rpg-audio,0.31,belthandle1
+rpg-audio/belthandle2.mp3,rpg-audio,0.52,belthandle2
+rpg-audio/bookclose.mp3,rpg-audio,0.26,bookclose
+rpg-audio/bookflip1.mp3,rpg-audio,0.81,bookflip1
+rpg-audio/bookflip2.mp3,rpg-audio,0.47,bookflip2
+rpg-audio/bookflip3.mp3,rpg-audio,0.26,bookflip3
+rpg-audio/bookopen.mp3,rpg-audio,0.18,bookopen
+rpg-audio/bookplace1.mp3,rpg-audio,0.31,bookplace1
+rpg-audio/bookplace2.mp3,rpg-audio,0.39,bookplace2
+rpg-audio/bookplace3.mp3,rpg-audio,0.31,bookplace3
+rpg-audio/chop.mp3,rpg-audio,0.29,chop
+rpg-audio/cloth1.mp3,rpg-audio,0.71,cloth1
+rpg-audio/cloth2.mp3,rpg-audio,0.44,cloth2
+rpg-audio/cloth3.mp3,rpg-audio,0.52,cloth3
+rpg-audio/cloth4.mp3,rpg-audio,0.42,cloth4
+rpg-audio/clothbelt.mp3,rpg-audio,0.76,clothbelt
+rpg-audio/clothbelt2.mp3,rpg-audio,0.78,clothbelt2
+rpg-audio/creak1.mp3,rpg-audio,0.71,creak1
+rpg-audio/creak2.mp3,rpg-audio,0.86,creak2
+rpg-audio/creak3.mp3,rpg-audio,0.37,creak3
+rpg-audio/doorclose-1.mp3,rpg-audio,0.71,doorclose 1
+rpg-audio/doorclose-2.mp3,rpg-audio,0.65,doorclose 2
+rpg-audio/doorclose-3.mp3,rpg-audio,0.76,doorclose 3
+rpg-audio/doorclose-4.mp3,rpg-audio,0.65,doorclose 4
+rpg-audio/dooropen-1.mp3,rpg-audio,0.97,dooropen 1
+rpg-audio/dooropen-2.mp3,rpg-audio,1.46,dooropen 2
+rpg-audio/drawknife1.mp3,rpg-audio,0.44,drawknife1
+rpg-audio/drawknife2.mp3,rpg-audio,0.50,drawknife2
+rpg-audio/drawknife3.mp3,rpg-audio,0.52,drawknife3
+rpg-audio/dropleather.mp3,rpg-audio,0.44,dropleather
+rpg-audio/footstep00.mp3,rpg-audio,0.29,footstep00
+rpg-audio/footstep01.mp3,rpg-audio,0.31,footstep01
+rpg-audio/footstep02.mp3,rpg-audio,0.29,footstep02
+rpg-audio/footstep03.mp3,rpg-audio,0.31,footstep03
+rpg-audio/footstep04.mp3,rpg-audio,0.37,footstep04
+rpg-audio/footstep05.mp3,rpg-audio,0.31,footstep05
+rpg-audio/footstep06.mp3,rpg-audio,0.29,footstep06
+rpg-audio/footstep07.mp3,rpg-audio,0.29,footstep07
+rpg-audio/footstep08.mp3,rpg-audio,0.29,footstep08
+rpg-audio/footstep09.mp3,rpg-audio,0.26,footstep09
+rpg-audio/handlecoins.mp3,rpg-audio,0.89,handlecoins
+rpg-audio/handlecoins2.mp3,rpg-audio,0.37,handlecoins2
+rpg-audio/handlesmallleather.mp3,rpg-audio,0.37,handlesmallleather
+rpg-audio/handlesmallleather2.mp3,rpg-audio,0.34,handlesmallleather2
+rpg-audio/knifeslice.mp3,rpg-audio,0.63,knifeslice
+rpg-audio/knifeslice2.mp3,rpg-audio,0.60,knifeslice2
+rpg-audio/metalclick.mp3,rpg-audio,0.50,metalclick
+rpg-audio/metallatch.mp3,rpg-audio,0.31,metallatch
+rpg-audio/metalpot1.mp3,rpg-audio,1.49,metalpot1
+rpg-audio/metalpot2.mp3,rpg-audio,0.97,metalpot2
+rpg-audio/metalpot3.mp3,rpg-audio,0.94,metalpot3
+impact-sounds/footstep-carpet-000.mp3,impact-sounds,0.21,footstep carpet 000
+impact-sounds/footstep-carpet-001.mp3,impact-sounds,0.18,footstep carpet 001
+impact-sounds/footstep-carpet-002.mp3,impact-sounds,0.18,footstep carpet 002
+impact-sounds/footstep-carpet-003.mp3,impact-sounds,0.18,footstep carpet 003
+impact-sounds/footstep-carpet-004.mp3,impact-sounds,0.18,footstep carpet 004
+impact-sounds/footstep-concrete-000.mp3,impact-sounds,0.13,footstep concrete 000
+impact-sounds/footstep-concrete-001.mp3,impact-sounds,0.16,footstep concrete 001
+impact-sounds/footstep-concrete-002.mp3,impact-sounds,0.16,footstep concrete 002
+impact-sounds/footstep-concrete-003.mp3,impact-sounds,0.16,footstep concrete 003
+impact-sounds/footstep-concrete-004.mp3,impact-sounds,0.16,footstep concrete 004
+impact-sounds/footstep-grass-000.mp3,impact-sounds,0.81,footstep grass 000
+impact-sounds/footstep-grass-001.mp3,impact-sounds,0.71,footstep grass 001
+impact-sounds/footstep-grass-002.mp3,impact-sounds,0.73,footstep grass 002
+impact-sounds/footstep-grass-003.mp3,impact-sounds,0.71,footstep grass 003
+impact-sounds/footstep-grass-004.mp3,impact-sounds,0.63,footstep grass 004
+impact-sounds/footstep-snow-000.mp3,impact-sounds,0.42,footstep snow 000
+impact-sounds/footstep-snow-001.mp3,impact-sounds,0.42,footstep snow 001
+impact-sounds/footstep-snow-002.mp3,impact-sounds,0.42,footstep snow 002
+impact-sounds/footstep-snow-003.mp3,impact-sounds,0.42,footstep snow 003
+impact-sounds/footstep-snow-004.mp3,impact-sounds,0.42,footstep snow 004
+impact-sounds/footstep-wood-000.mp3,impact-sounds,0.31,footstep wood 000
+impact-sounds/footstep-wood-001.mp3,impact-sounds,0.29,footstep wood 001
+impact-sounds/footstep-wood-002.mp3,impact-sounds,0.29,footstep wood 002
+impact-sounds/footstep-wood-003.mp3,impact-sounds,0.29,footstep wood 003
+impact-sounds/footstep-wood-004.mp3,impact-sounds,0.29,footstep wood 004
+impact-sounds/impactbell-heavy-000.mp3,impact-sounds,1.52,impactbell heavy 000
+impact-sounds/impactbell-heavy-001.mp3,impact-sounds,1.78,impactbell heavy 001
+impact-sounds/impactbell-heavy-002.mp3,impact-sounds,0.73,impactbell heavy 002
+impact-sounds/impactbell-heavy-003.mp3,impact-sounds,0.71,impactbell heavy 003
+impact-sounds/impactbell-heavy-004.mp3,impact-sounds,0.34,impactbell heavy 004
+impact-sounds/impactgeneric-light-000.mp3,impact-sounds,0.21,impactgeneric light 000
+impact-sounds/impactgeneric-light-001.mp3,impact-sounds,0.16,impactgeneric light 001
+impact-sounds/impactgeneric-light-002.mp3,impact-sounds,0.21,impactgeneric light 002
+impact-sounds/impactgeneric-light-003.mp3,impact-sounds,0.18,impactgeneric light 003
+impact-sounds/impactgeneric-light-004.mp3,impact-sounds,0.18,impactgeneric light 004
+impact-sounds/impactglass-heavy-000.mp3,impact-sounds,0.29,impactglass heavy 000
+impact-sounds/impactglass-heavy-001.mp3,impact-sounds,0.47,impactglass heavy 001
+impact-sounds/impactglass-heavy-002.mp3,impact-sounds,0.29,impactglass heavy 002
+impact-sounds/impactglass-heavy-003.mp3,impact-sounds,0.21,impactglass heavy 003
+impact-sounds/impactglass-heavy-004.mp3,impact-sounds,0.44,impactglass heavy 004
+impact-sounds/impactglass-light-000.mp3,impact-sounds,0.26,impactglass light 000
+impact-sounds/impactglass-light-001.mp3,impact-sounds,0.24,impactglass light 001
+impact-sounds/impactglass-light-002.mp3,impact-sounds,0.24,impactglass light 002
+impact-sounds/impactglass-light-003.mp3,impact-sounds,0.24,impactglass light 003
+impact-sounds/impactglass-light-004.mp3,impact-sounds,0.24,impactglass light 004
+impact-sounds/impactglass-medium-000.mp3,impact-sounds,0.57,impactglass medium 000
+impact-sounds/impactglass-medium-001.mp3,impact-sounds,0.57,impactglass medium 001
+impact-sounds/impactglass-medium-002.mp3,impact-sounds,0.57,impactglass medium 002
+impact-sounds/impactglass-medium-003.mp3,impact-sounds,0.57,impactglass medium 003
+impact-sounds/impactglass-medium-004.mp3,impact-sounds,0.57,impactglass medium 004
+impact-sounds/impactmetal-heavy-000.mp3,impact-sounds,0.21,impactmetal heavy 000
+impact-sounds/impactmetal-heavy-001.mp3,impact-sounds,0.39,impactmetal heavy 001
+impact-sounds/impactmetal-heavy-002.mp3,impact-sounds,0.16,impactmetal heavy 002
+impact-sounds/impactmetal-heavy-003.mp3,impact-sounds,0.24,impactmetal heavy 003
+impact-sounds/impactmetal-heavy-004.mp3,impact-sounds,0.18,impactmetal heavy 004
+impact-sounds/impactmetal-light-000.mp3,impact-sounds,0.42,impactmetal light 000
+impact-sounds/impactmetal-light-001.mp3,impact-sounds,0.29,impactmetal light 001
+impact-sounds/impactmetal-light-002.mp3,impact-sounds,0.26,impactmetal light 002
+impact-sounds/impactmetal-light-003.mp3,impact-sounds,0.52,impactmetal light 003
+impact-sounds/impactmetal-light-004.mp3,impact-sounds,0.26,impactmetal light 004
+impact-sounds/impactmetal-medium-000.mp3,impact-sounds,0.31,impactmetal medium 000
+impact-sounds/impactmetal-medium-001.mp3,impact-sounds,0.18,impactmetal medium 001
+impact-sounds/impactmetal-medium-002.mp3,impact-sounds,0.16,impactmetal medium 002
+impact-sounds/impactmetal-medium-003.mp3,impact-sounds,0.29,impactmetal medium 003
+impact-sounds/impactmetal-medium-004.mp3,impact-sounds,0.16,impactmetal medium 004
+impact-sounds/impactmining-000.mp3,impact-sounds,0.97,impactmining 000
+impact-sounds/impactmining-001.mp3,impact-sounds,0.91,impactmining 001
+impact-sounds/impactmining-002.mp3,impact-sounds,0.84,impactmining 002
+impact-sounds/impactmining-003.mp3,impact-sounds,1.02,impactmining 003
+impact-sounds/impactmining-004.mp3,impact-sounds,0.86,impactmining 004
+impact-sounds/impactplank-medium-000.mp3,impact-sounds,0.81,impactplank medium 000
+impact-sounds/impactplank-medium-001.mp3,impact-sounds,0.81,impactplank medium 001
+impact-sounds/impactplank-medium-002.mp3,impact-sounds,0.81,impactplank medium 002
+impact-sounds/impactplank-medium-003.mp3,impact-sounds,0.81,impactplank medium 003
+impact-sounds/impactplank-medium-004.mp3,impact-sounds,0.81,impactplank medium 004
+impact-sounds/impactplate-heavy-000.mp3,impact-sounds,0.52,impactplate heavy 000
+impact-sounds/impactplate-heavy-001.mp3,impact-sounds,0.39,impactplate heavy 001
+impact-sounds/impactplate-heavy-002.mp3,impact-sounds,0.52,impactplate heavy 002
+impact-sounds/impactplate-heavy-003.mp3,impact-sounds,0.39,impactplate heavy 003
+impact-sounds/impactplate-heavy-004.mp3,impact-sounds,0.60,impactplate heavy 004
+impact-sounds/impactplate-light-000.mp3,impact-sounds,0.57,impactplate light 000
+impact-sounds/impactplate-light-001.mp3,impact-sounds,0.71,impactplate light 001
+impact-sounds/impactplate-light-002.mp3,impact-sounds,0.52,impactplate light 002
+impact-sounds/impactplate-light-003.mp3,impact-sounds,0.57,impactplate light 003
+impact-sounds/impactplate-light-004.mp3,impact-sounds,0.71,impactplate light 004
+impact-sounds/impactplate-medium-000.mp3,impact-sounds,0.65,impactplate medium 000
+impact-sounds/impactplate-medium-001.mp3,impact-sounds,0.65,impactplate medium 001
+impact-sounds/impactplate-medium-002.mp3,impact-sounds,0.55,impactplate medium 002
+impact-sounds/impactplate-medium-003.mp3,impact-sounds,0.71,impactplate medium 003
+impact-sounds/impactplate-medium-004.mp3,impact-sounds,0.57,impactplate medium 004
+impact-sounds/impactpunch-heavy-000.mp3,impact-sounds,0.68,impactpunch heavy 000
+impact-sounds/impactpunch-heavy-001.mp3,impact-sounds,0.57,impactpunch heavy 001
+impact-sounds/impactpunch-heavy-002.mp3,impact-sounds,0.50,impactpunch heavy 002
+impact-sounds/impactpunch-heavy-003.mp3,impact-sounds,0.52,impactpunch heavy 003
+impact-sounds/impactpunch-heavy-004.mp3,impact-sounds,0.57,impactpunch heavy 004
+impact-sounds/impactpunch-medium-000.mp3,impact-sounds,0.47,impactpunch medium 000
+impact-sounds/impactpunch-medium-001.mp3,impact-sounds,0.44,impactpunch medium 001
+impact-sounds/impactpunch-medium-002.mp3,impact-sounds,0.57,impactpunch medium 002
+impact-sounds/impactpunch-medium-003.mp3,impact-sounds,0.50,impactpunch medium 003
+impact-sounds/impactpunch-medium-004.mp3,impact-sounds,0.57,impactpunch medium 004
+impact-sounds/impactsoft-heavy-000.mp3,impact-sounds,0.57,impactsoft heavy 000
+impact-sounds/impactsoft-heavy-001.mp3,impact-sounds,0.60,impactsoft heavy 001
+impact-sounds/impactsoft-heavy-002.mp3,impact-sounds,0.60,impactsoft heavy 002
+impact-sounds/impactsoft-heavy-003.mp3,impact-sounds,0.57,impactsoft heavy 003
+impact-sounds/impactsoft-heavy-004.mp3,impact-sounds,0.55,impactsoft heavy 004
+impact-sounds/impactsoft-medium-000.mp3,impact-sounds,0.16,impactsoft medium 000
+impact-sounds/impactsoft-medium-001.mp3,impact-sounds,0.21,impactsoft medium 001
+impact-sounds/impactsoft-medium-002.mp3,impact-sounds,0.18,impactsoft medium 002
+impact-sounds/impactsoft-medium-003.mp3,impact-sounds,0.18,impactsoft medium 003
+impact-sounds/impactsoft-medium-004.mp3,impact-sounds,0.18,impactsoft medium 004
+impact-sounds/impacttin-medium-000.mp3,impact-sounds,0.18,impacttin medium 000
+impact-sounds/impacttin-medium-001.mp3,impact-sounds,0.21,impacttin medium 001
+impact-sounds/impacttin-medium-002.mp3,impact-sounds,0.18,impacttin medium 002
+impact-sounds/impacttin-medium-003.mp3,impact-sounds,0.26,impacttin medium 003
+impact-sounds/impacttin-medium-004.mp3,impact-sounds,0.24,impacttin medium 004
+impact-sounds/impactwood-heavy-000.mp3,impact-sounds,0.34,impactwood heavy 000
+impact-sounds/impactwood-heavy-001.mp3,impact-sounds,0.34,impactwood heavy 001
+impact-sounds/impactwood-heavy-002.mp3,impact-sounds,0.34,impactwood heavy 002
+impact-sounds/impactwood-heavy-003.mp3,impact-sounds,0.34,impactwood heavy 003
+impact-sounds/impactwood-heavy-004.mp3,impact-sounds,0.34,impactwood heavy 004
+impact-sounds/impactwood-light-000.mp3,impact-sounds,0.31,impactwood light 000
+impact-sounds/impactwood-light-001.mp3,impact-sounds,0.31,impactwood light 001
+impact-sounds/impactwood-light-002.mp3,impact-sounds,0.31,impactwood light 002
+impact-sounds/impactwood-light-003.mp3,impact-sounds,0.31,impactwood light 003
+impact-sounds/impactwood-light-004.mp3,impact-sounds,0.31,impactwood light 004
+impact-sounds/impactwood-medium-000.mp3,impact-sounds,0.37,impactwood medium 000
+impact-sounds/impactwood-medium-001.mp3,impact-sounds,0.37,impactwood medium 001
+impact-sounds/impactwood-medium-002.mp3,impact-sounds,0.37,impactwood medium 002
+impact-sounds/impactwood-medium-003.mp3,impact-sounds,0.37,impactwood medium 003
+impact-sounds/impactwood-medium-004.mp3,impact-sounds,0.37,impactwood medium 004
+interface-sounds/back-001.mp3,interface-sounds,0.10,back 001
+interface-sounds/back-002.mp3,interface-sounds,0.13,back 002
+interface-sounds/back-003.mp3,interface-sounds,0.13,back 003
+interface-sounds/back-004.mp3,interface-sounds,0.13,back 004
+interface-sounds/bong-001.mp3,interface-sounds,0.16,bong 001
+interface-sounds/click-001.mp3,interface-sounds,0.13,click 001
+interface-sounds/click-002.mp3,interface-sounds,0.05,click 002
+interface-sounds/click-003.mp3,interface-sounds,0.05,click 003
+interface-sounds/click-004.mp3,interface-sounds,0.05,click 004
+interface-sounds/click-005.mp3,interface-sounds,0.05,click 005
+interface-sounds/close-001.mp3,interface-sounds,0.18,close 001
+interface-sounds/close-002.mp3,interface-sounds,0.37,close 002
+interface-sounds/close-003.mp3,interface-sounds,0.37,close 003
+interface-sounds/close-004.mp3,interface-sounds,0.37,close 004
+interface-sounds/confirmation-001.mp3,interface-sounds,0.34,confirmation 001
+interface-sounds/confirmation-002.mp3,interface-sounds,0.57,confirmation 002
+interface-sounds/confirmation-003.mp3,interface-sounds,0.37,confirmation 003
+interface-sounds/confirmation-004.mp3,interface-sounds,0.52,confirmation 004
+interface-sounds/drop-001.mp3,interface-sounds,0.18,drop 001
+interface-sounds/drop-002.mp3,interface-sounds,0.24,drop 002
+interface-sounds/drop-003.mp3,interface-sounds,0.24,drop 003
+interface-sounds/drop-004.mp3,interface-sounds,0.31,drop 004
+interface-sounds/error-001.mp3,interface-sounds,0.21,error 001
+interface-sounds/error-002.mp3,interface-sounds,0.21,error 002
+interface-sounds/error-003.mp3,interface-sounds,0.57,error 003
+interface-sounds/error-004.mp3,interface-sounds,0.13,error 004
+interface-sounds/error-005.mp3,interface-sounds,0.55,error 005
+interface-sounds/error-006.mp3,interface-sounds,0.55,error 006
+interface-sounds/error-007.mp3,interface-sounds,0.24,error 007
+interface-sounds/error-008.mp3,interface-sounds,0.18,error 008
+interface-sounds/glass-001.mp3,interface-sounds,0.31,glass 001
+interface-sounds/glass-002.mp3,interface-sounds,0.16,glass 002
+interface-sounds/glass-003.mp3,interface-sounds,0.16,glass 003
+interface-sounds/glass-004.mp3,interface-sounds,0.73,glass 004
+interface-sounds/glass-005.mp3,interface-sounds,0.18,glass 005
+interface-sounds/glass-006.mp3,interface-sounds,0.18,glass 006
+interface-sounds/glitch-001.mp3,interface-sounds,0.05,glitch 001
+interface-sounds/glitch-002.mp3,interface-sounds,0.08,glitch 002
+interface-sounds/glitch-003.mp3,interface-sounds,0.05,glitch 003
+interface-sounds/glitch-004.mp3,interface-sounds,0.05,glitch 004
+interface-sounds/maximize-001.mp3,interface-sounds,0.29,maximize 001
+interface-sounds/maximize-002.mp3,interface-sounds,0.29,maximize 002
+interface-sounds/maximize-003.mp3,interface-sounds,0.26,maximize 003
+interface-sounds/maximize-004.mp3,interface-sounds,0.44,maximize 004
+interface-sounds/maximize-005.mp3,interface-sounds,0.57,maximize 005
+interface-sounds/maximize-006.mp3,interface-sounds,0.42,maximize 006
+interface-sounds/maximize-007.mp3,interface-sounds,0.21,maximize 007
+interface-sounds/maximize-008.mp3,interface-sounds,0.26,maximize 008
+interface-sounds/maximize-009.mp3,interface-sounds,0.26,maximize 009
+interface-sounds/minimize-001.mp3,interface-sounds,0.29,minimize 001
+interface-sounds/minimize-002.mp3,interface-sounds,0.29,minimize 002
+interface-sounds/minimize-003.mp3,interface-sounds,0.26,minimize 003
+interface-sounds/minimize-004.mp3,interface-sounds,0.44,minimize 004
+interface-sounds/minimize-005.mp3,interface-sounds,0.57,minimize 005
+interface-sounds/minimize-006.mp3,interface-sounds,0.42,minimize 006
+interface-sounds/minimize-007.mp3,interface-sounds,0.21,minimize 007
+interface-sounds/minimize-008.mp3,interface-sounds,0.26,minimize 008
+interface-sounds/minimize-009.mp3,interface-sounds,0.26,minimize 009
+interface-sounds/open-001.mp3,interface-sounds,0.18,open 001
+interface-sounds/open-002.mp3,interface-sounds,0.37,open 002
+interface-sounds/open-003.mp3,interface-sounds,0.37,open 003
+interface-sounds/open-004.mp3,interface-sounds,0.37,open 004
+interface-sounds/pluck-001.mp3,interface-sounds,0.13,pluck 001
+interface-sounds/pluck-002.mp3,interface-sounds,0.21,pluck 002
+interface-sounds/question-001.mp3,interface-sounds,0.52,question 001
+interface-sounds/question-002.mp3,interface-sounds,0.37,question 002
+interface-sounds/question-003.mp3,interface-sounds,0.37,question 003
+interface-sounds/question-004.mp3,interface-sounds,0.37,question 004
+interface-sounds/scratch-001.mp3,interface-sounds,0.18,scratch 001
+interface-sounds/scratch-002.mp3,interface-sounds,0.18,scratch 002
+interface-sounds/scratch-003.mp3,interface-sounds,0.16,scratch 003
+interface-sounds/scratch-004.mp3,interface-sounds,0.37,scratch 004
+interface-sounds/scratch-005.mp3,interface-sounds,0.37,scratch 005
+interface-sounds/scroll-001.mp3,interface-sounds,1.04,scroll 001
+interface-sounds/scroll-002.mp3,interface-sounds,1.04,scroll 002
+interface-sounds/scroll-003.mp3,interface-sounds,1.04,scroll 003
+interface-sounds/scroll-004.mp3,interface-sounds,1.04,scroll 004
+interface-sounds/scroll-005.mp3,interface-sounds,1.04,scroll 005
+interface-sounds/select-001.mp3,interface-sounds,0.08,select 001
+interface-sounds/select-002.mp3,interface-sounds,0.08,select 002
+interface-sounds/select-003.mp3,interface-sounds,0.42,select 003
+interface-sounds/select-004.mp3,interface-sounds,0.42,select 004
+interface-sounds/select-005.mp3,interface-sounds,0.42,select 005
+interface-sounds/select-006.mp3,interface-sounds,1.99,select 006
+interface-sounds/select-007.mp3,interface-sounds,0.10,select 007
+interface-sounds/select-008.mp3,interface-sounds,0.10,select 008
+interface-sounds/switch-001.mp3,interface-sounds,0.65,switch 001
+interface-sounds/switch-002.mp3,interface-sounds,0.65,switch 002
+interface-sounds/switch-003.mp3,interface-sounds,0.55,switch 003
+interface-sounds/switch-004.mp3,interface-sounds,0.55,switch 004
+interface-sounds/switch-005.mp3,interface-sounds,0.65,switch 005
+interface-sounds/switch-006.mp3,interface-sounds,0.65,switch 006
+interface-sounds/switch-007.mp3,interface-sounds,0.65,switch 007
+interface-sounds/tick-001.mp3,interface-sounds,0.08,tick 001
+interface-sounds/tick-002.mp3,interface-sounds,0.05,tick 002
+interface-sounds/tick-004.mp3,interface-sounds,0.10,tick 004
+interface-sounds/toggle-001.mp3,interface-sounds,0.18,toggle 001
+interface-sounds/toggle-002.mp3,interface-sounds,0.18,toggle 002
+interface-sounds/toggle-003.mp3,interface-sounds,0.18,toggle 003
+interface-sounds/toggle-004.mp3,interface-sounds,0.10,toggle 004
+music-jingles/jingles-hit00.mp3,music-jingles,0.31,jingles hit00
+music-jingles/jingles-hit01.mp3,music-jingles,0.55,jingles hit01
+music-jingles/jingles-hit02.mp3,music-jingles,0.57,jingles hit02
+music-jingles/jingles-hit03.mp3,music-jingles,0.78,jingles hit03
+music-jingles/jingles-hit04.mp3,music-jingles,0.68,jingles hit04
+music-jingles/jingles-hit05.mp3,music-jingles,0.65,jingles hit05
+music-jingles/jingles-hit06.mp3,music-jingles,0.55,jingles hit06
+music-jingles/jingles-hit07.mp3,music-jingles,0.31,jingles hit07
+music-jingles/jingles-hit08.mp3,music-jingles,0.31,jingles hit08
+music-jingles/jingles-hit09.mp3,music-jingles,0.78,jingles hit09
+music-jingles/jingles-hit10.mp3,music-jingles,0.78,jingles hit10
+music-jingles/jingles-hit11.mp3,music-jingles,0.99,jingles hit11
+music-jingles/jingles-hit12.mp3,music-jingles,0.31,jingles hit12
+music-jingles/jingles-hit13.mp3,music-jingles,0.34,jingles hit13
+music-jingles/jingles-hit14.mp3,music-jingles,0.44,jingles hit14
+music-jingles/jingles-hit15.mp3,music-jingles,1.20,jingles hit15
+music-jingles/jingles-hit16.mp3,music-jingles,0.34,jingles hit16
+music-jingles/jingles-nes00.mp3,music-jingles,1.80,jingles nes00
+music-jingles/jingles-nes01.mp3,music-jingles,0.44,jingles nes01
+music-jingles/jingles-nes02.mp3,music-jingles,0.42,jingles nes02
+music-jingles/jingles-nes03.mp3,music-jingles,0.65,jingles nes03
+music-jingles/jingles-nes04.mp3,music-jingles,0.65,jingles nes04
+music-jingles/jingles-nes05.mp3,music-jingles,0.94,jingles nes05
+music-jingles/jingles-nes06.mp3,music-jingles,0.84,jingles nes06
+music-jingles/jingles-nes07.mp3,music-jingles,0.78,jingles nes07
+music-jingles/jingles-nes08.mp3,music-jingles,0.65,jingles nes08
+music-jingles/jingles-nes09.mp3,music-jingles,0.47,jingles nes09
+music-jingles/jingles-nes10.mp3,music-jingles,0.44,jingles nes10
+music-jingles/jingles-nes11.mp3,music-jingles,0.86,jingles nes11
+music-jingles/jingles-nes12.mp3,music-jingles,0.89,jingles nes12
+music-jingles/jingles-nes13.mp3,music-jingles,1.10,jingles nes13
+music-jingles/jingles-nes14.mp3,music-jingles,0.42,jingles nes14
+music-jingles/jingles-nes15.mp3,music-jingles,0.47,jingles nes15
+music-jingles/jingles-nes16.mp3,music-jingles,0.55,jingles nes16
+music-jingles/jingles-pizzi00.mp3,music-jingles,0.52,jingles pizzi00
+music-jingles/jingles-pizzi01.mp3,music-jingles,1.04,jingles pizzi01
+music-jingles/jingles-pizzi02.mp3,music-jingles,0.99,jingles pizzi02
+music-jingles/jingles-pizzi03.mp3,music-jingles,1.18,jingles pizzi03
+music-jingles/jingles-pizzi04.mp3,music-jingles,0.60,jingles pizzi04
+music-jingles/jingles-pizzi05.mp3,music-jingles,0.57,jingles pizzi05
+music-jingles/jingles-pizzi06.mp3,music-jingles,0.73,jingles pizzi06
+music-jingles/jingles-pizzi07.mp3,music-jingles,1.36,jingles pizzi07
+music-jingles/jingles-pizzi08.mp3,music-jingles,0.60,jingles pizzi08
+music-jingles/jingles-pizzi09.mp3,music-jingles,0.60,jingles pizzi09
+music-jingles/jingles-pizzi10.mp3,music-jingles,0.84,jingles pizzi10
+music-jingles/jingles-pizzi11.mp3,music-jingles,0.84,jingles pizzi11
+music-jingles/jingles-pizzi12.mp3,music-jingles,1.04,jingles pizzi12
+music-jingles/jingles-pizzi13.mp3,music-jingles,0.91,jingles pizzi13
+music-jingles/jingles-pizzi14.mp3,music-jingles,0.97,jingles pizzi14
+music-jingles/jingles-pizzi15.mp3,music-jingles,0.86,jingles pizzi15
+music-jingles/jingles-pizzi16.mp3,music-jingles,0.50,jingles pizzi16
+music-jingles/jingles-sax00.mp3,music-jingles,0.42,jingles sax00
+music-jingles/jingles-sax01.mp3,music-jingles,0.91,jingles sax01
+music-jingles/jingles-sax02.mp3,music-jingles,0.91,jingles sax02
+music-jingles/jingles-sax03.mp3,music-jingles,1.15,jingles sax03
+music-jingles/jingles-sax04.mp3,music-jingles,0.42,jingles sax04
+music-jingles/jingles-sax05.mp3,music-jingles,0.50,jingles sax05
+music-jingles/jingles-sax06.mp3,music-jingles,0.55,jingles sax06
+music-jingles/jingles-sax07.mp3,music-jingles,1.78,jingles sax07
+music-jingles/jingles-sax08.mp3,music-jingles,0.42,jingles sax08
+music-jingles/jingles-sax09.mp3,music-jingles,0.42,jingles sax09
+music-jingles/jingles-sax10.mp3,music-jingles,0.68,jingles sax10
+music-jingles/jingles-sax11.mp3,music-jingles,0.65,jingles sax11
+music-jingles/jingles-sax12.mp3,music-jingles,0.89,jingles sax12
+music-jingles/jingles-sax13.mp3,music-jingles,0.81,jingles sax13
+music-jingles/jingles-sax14.mp3,music-jingles,0.78,jingles sax14
+music-jingles/jingles-sax15.mp3,music-jingles,0.65,jingles sax15
+music-jingles/jingles-sax16.mp3,music-jingles,0.44,jingles sax16
+music-jingles/jingles-steel00.mp3,music-jingles,0.97,jingles steel00
+music-jingles/jingles-steel01.mp3,music-jingles,1.41,jingles steel01
+music-jingles/jingles-steel02.mp3,music-jingles,1.44,jingles steel02
+music-jingles/jingles-steel03.mp3,music-jingles,1.44,jingles steel03
+music-jingles/jingles-steel04.mp3,music-jingles,0.94,jingles steel04
+music-jingles/jingles-steel05.mp3,music-jingles,0.99,jingles steel05
+music-jingles/jingles-steel06.mp3,music-jingles,1.41,jingles steel06
+music-jingles/jingles-steel07.mp3,music-jingles,1.59,jingles steel07
+music-jingles/jingles-steel08.mp3,music-jingles,0.84,jingles steel08
+music-jingles/jingles-steel09.mp3,music-jingles,0.63,jingles steel09
+music-jingles/jingles-steel10.mp3,music-jingles,0.94,jingles steel10
+music-jingles/jingles-steel11.mp3,music-jingles,0.86,jingles steel11
+music-jingles/jingles-steel12.mp3,music-jingles,1.31,jingles steel12
+music-jingles/jingles-steel13.mp3,music-jingles,1.10,jingles steel13
+music-jingles/jingles-steel14.mp3,music-jingles,1.41,jingles steel14
+music-jingles/jingles-steel15.mp3,music-jingles,0.99,jingles steel15
+music-jingles/jingles-steel16.mp3,music-jingles,0.94,jingles steel16
+oga-rpg-pack/rpg-sound-pack-interface-interface1.mp3,oga-rpg-pack,0.24,rpg sound pack interface interface1
+oga-rpg-pack/rpg-sound-pack-interface-interface2.mp3,oga-rpg-pack,0.50,rpg sound pack interface interface2
+oga-rpg-pack/rpg-sound-pack-interface-interface3.mp3,oga-rpg-pack,0.50,rpg sound pack interface interface3
+oga-rpg-pack/rpg-sound-pack-interface-interface4.mp3,oga-rpg-pack,0.44,rpg sound pack interface interface4
+oga-rpg-pack/rpg-sound-pack-interface-interface5.mp3,oga-rpg-pack,0.44,rpg sound pack interface interface5
+oga-rpg-pack/rpg-sound-pack-interface-interface6.mp3,oga-rpg-pack,0.55,rpg sound pack interface interface6
+oga-rpg-pack/rpg-sound-pack-world-door.mp3,oga-rpg-pack,1.04,rpg sound pack world door
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr1.mp3,oga-rpg-pack,0.47,rpg sound pack npc gutteral beast mnstr1
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr10.mp3,oga-rpg-pack,0.57,rpg sound pack npc gutteral beast mnstr10
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr11.mp3,oga-rpg-pack,0.78,rpg sound pack npc gutteral beast mnstr11
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr12.mp3,oga-rpg-pack,0.47,rpg sound pack npc gutteral beast mnstr12
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr13.mp3,oga-rpg-pack,0.57,rpg sound pack npc gutteral beast mnstr13
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr14.mp3,oga-rpg-pack,1.10,rpg sound pack npc gutteral beast mnstr14
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr15.mp3,oga-rpg-pack,0.42,rpg sound pack npc gutteral beast mnstr15
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr2.mp3,oga-rpg-pack,0.55,rpg sound pack npc gutteral beast mnstr2
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr3.mp3,oga-rpg-pack,0.57,rpg sound pack npc gutteral beast mnstr3
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr4.mp3,oga-rpg-pack,0.73,rpg sound pack npc gutteral beast mnstr4
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr5.mp3,oga-rpg-pack,0.97,rpg sound pack npc gutteral beast mnstr5
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr6.mp3,oga-rpg-pack,0.76,rpg sound pack npc gutteral beast mnstr6
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr7.mp3,oga-rpg-pack,0.68,rpg sound pack npc gutteral beast mnstr7
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr8.mp3,oga-rpg-pack,0.63,rpg sound pack npc gutteral beast mnstr8
+oga-rpg-pack/rpg-sound-pack-npc-gutteral-beast-mnstr9.mp3,oga-rpg-pack,0.78,rpg sound pack npc gutteral beast mnstr9
+oga-rpg-pack/rpg-sound-pack-npc-ogre-ogre1.mp3,oga-rpg-pack,0.44,rpg sound pack npc ogre ogre1
+oga-rpg-pack/rpg-sound-pack-npc-ogre-ogre2.mp3,oga-rpg-pack,0.63,rpg sound pack npc ogre ogre2
+oga-rpg-pack/rpg-sound-pack-npc-ogre-ogre3.mp3,oga-rpg-pack,0.63,rpg sound pack npc ogre ogre3
+oga-rpg-pack/rpg-sound-pack-npc-ogre-ogre4.mp3,oga-rpg-pack,0.63,rpg sound pack npc ogre ogre4
+oga-rpg-pack/rpg-sound-pack-npc-ogre-ogre5.mp3,oga-rpg-pack,0.39,rpg sound pack npc ogre ogre5
+oga-rpg-pack/rpg-sound-pack-npc-misc-wolfman.mp3,oga-rpg-pack,0.44,rpg sound pack npc misc wolfman
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade1.mp3,oga-rpg-pack,0.57,rpg sound pack npc shade shade1
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade10.mp3,oga-rpg-pack,1.04,rpg sound pack npc shade shade10
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade11.mp3,oga-rpg-pack,1.18,rpg sound pack npc shade shade11
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade12.mp3,oga-rpg-pack,1.36,rpg sound pack npc shade shade12
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade13.mp3,oga-rpg-pack,1.18,rpg sound pack npc shade shade13
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade14.mp3,oga-rpg-pack,0.60,rpg sound pack npc shade shade14
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade15.mp3,oga-rpg-pack,0.68,rpg sound pack npc shade shade15
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade2.mp3,oga-rpg-pack,0.60,rpg sound pack npc shade shade2
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade3.mp3,oga-rpg-pack,0.63,rpg sound pack npc shade shade3
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade4.mp3,oga-rpg-pack,0.71,rpg sound pack npc shade shade4
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade5.mp3,oga-rpg-pack,0.71,rpg sound pack npc shade shade5
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade6.mp3,oga-rpg-pack,1.12,rpg sound pack npc shade shade6
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade7.mp3,oga-rpg-pack,1.28,rpg sound pack npc shade shade7
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade8.mp3,oga-rpg-pack,1.67,rpg sound pack npc shade shade8
+oga-rpg-pack/rpg-sound-pack-npc-shade-shade9.mp3,oga-rpg-pack,1.59,rpg sound pack npc shade shade9
+oga-rpg-pack/rpg-sound-pack-npc-slime-slime1.mp3,oga-rpg-pack,0.31,rpg sound pack npc slime slime1
+oga-rpg-pack/rpg-sound-pack-npc-slime-slime10.mp3,oga-rpg-pack,0.39,rpg sound pack npc slime slime10
+oga-rpg-pack/rpg-sound-pack-npc-slime-slime2.mp3,oga-rpg-pack,0.37,rpg sound pack npc slime slime2
+oga-rpg-pack/rpg-sound-pack-npc-slime-slime3.mp3,oga-rpg-pack,0.29,rpg sound pack npc slime slime3
+oga-rpg-pack/rpg-sound-pack-npc-slime-slime4.mp3,oga-rpg-pack,0.31,rpg sound pack npc slime slime4
+oga-rpg-pack/rpg-sound-pack-npc-slime-slime5.mp3,oga-rpg-pack,0.31,rpg sound pack npc slime slime5
+oga-rpg-pack/rpg-sound-pack-npc-slime-slime6.mp3,oga-rpg-pack,0.47,rpg sound pack npc slime slime6
+oga-rpg-pack/rpg-sound-pack-npc-slime-slime7.mp3,oga-rpg-pack,0.39,rpg sound pack npc slime slime7
+oga-rpg-pack/rpg-sound-pack-npc-slime-slime8.mp3,oga-rpg-pack,0.60,rpg sound pack npc slime slime8
+oga-rpg-pack/rpg-sound-pack-npc-slime-slime9.mp3,oga-rpg-pack,0.52,rpg sound pack npc slime slime9
+oga-rpg-pack/rpg-sound-pack-npc-beetle-bite-small.mp3,oga-rpg-pack,0.42,rpg sound pack npc beetle bite small
+oga-rpg-pack/rpg-sound-pack-npc-beetle-bite-small2.mp3,oga-rpg-pack,0.39,rpg sound pack npc beetle bite small2
+oga-rpg-pack/rpg-sound-pack-npc-beetle-bite-small3.mp3,oga-rpg-pack,0.55,rpg sound pack npc beetle bite small3
+oga-rpg-pack/rpg-sound-pack-npc-giant-giant1.mp3,oga-rpg-pack,0.68,rpg sound pack npc giant giant1
+oga-rpg-pack/rpg-sound-pack-npc-giant-giant2.mp3,oga-rpg-pack,0.97,rpg sound pack npc giant giant2
+oga-rpg-pack/rpg-sound-pack-npc-giant-giant3.mp3,oga-rpg-pack,0.65,rpg sound pack npc giant giant3
+oga-rpg-pack/rpg-sound-pack-npc-giant-giant4.mp3,oga-rpg-pack,0.57,rpg sound pack npc giant giant4
+oga-rpg-pack/rpg-sound-pack-npc-giant-giant5.mp3,oga-rpg-pack,0.76,rpg sound pack npc giant giant5
+oga-rpg-pack/rpg-sound-pack-misc-burp.mp3,oga-rpg-pack,1.25,rpg sound pack misc burp
+oga-rpg-pack/rpg-sound-pack-misc-random1.mp3,oga-rpg-pack,1.02,rpg sound pack misc random1
+oga-rpg-pack/rpg-sound-pack-misc-random2.mp3,oga-rpg-pack,0.44,rpg sound pack misc random2
+oga-rpg-pack/rpg-sound-pack-misc-random3.mp3,oga-rpg-pack,0.44,rpg sound pack misc random3
+oga-rpg-pack/rpg-sound-pack-misc-random4.mp3,oga-rpg-pack,0.73,rpg sound pack misc random4
+oga-rpg-pack/rpg-sound-pack-misc-random5.mp3,oga-rpg-pack,0.42,rpg sound pack misc random5
+oga-rpg-pack/rpg-sound-pack-misc-random6.mp3,oga-rpg-pack,0.55,rpg sound pack misc random6
+oga-rpg-pack/rpg-sound-pack-inventory-armor-light.mp3,oga-rpg-pack,0.55,rpg sound pack inventory armor light
+oga-rpg-pack/rpg-sound-pack-inventory-beads.mp3,oga-rpg-pack,0.55,rpg sound pack inventory beads
+oga-rpg-pack/rpg-sound-pack-inventory-bottle.mp3,oga-rpg-pack,0.52,rpg sound pack inventory bottle
+oga-rpg-pack/rpg-sound-pack-inventory-bubble.mp3,oga-rpg-pack,0.50,rpg sound pack inventory bubble
+oga-rpg-pack/rpg-sound-pack-inventory-bubble2.mp3,oga-rpg-pack,0.47,rpg sound pack inventory bubble2
+oga-rpg-pack/rpg-sound-pack-inventory-bubble3.mp3,oga-rpg-pack,0.76,rpg sound pack inventory bubble3
+oga-rpg-pack/rpg-sound-pack-inventory-chainmail1.mp3,oga-rpg-pack,0.63,rpg sound pack inventory chainmail1
+oga-rpg-pack/rpg-sound-pack-inventory-chainmail2.mp3,oga-rpg-pack,0.78,rpg sound pack inventory chainmail2
+oga-rpg-pack/rpg-sound-pack-inventory-cloth-heavy.mp3,oga-rpg-pack,0.44,rpg sound pack inventory cloth heavy
+oga-rpg-pack/rpg-sound-pack-inventory-cloth.mp3,oga-rpg-pack,0.50,rpg sound pack inventory cloth
+oga-rpg-pack/rpg-sound-pack-inventory-coin.mp3,oga-rpg-pack,0.65,rpg sound pack inventory coin
+oga-rpg-pack/rpg-sound-pack-inventory-coin2.mp3,oga-rpg-pack,1.04,rpg sound pack inventory coin2
+oga-rpg-pack/rpg-sound-pack-inventory-coin3.mp3,oga-rpg-pack,0.34,rpg sound pack inventory coin3
+oga-rpg-pack/rpg-sound-pack-inventory-metal-ringing.mp3,oga-rpg-pack,0.55,rpg sound pack inventory metal ringing
+oga-rpg-pack/rpg-sound-pack-inventory-metal-small1.mp3,oga-rpg-pack,0.57,rpg sound pack inventory metal small1
+oga-rpg-pack/rpg-sound-pack-inventory-metal-small2.mp3,oga-rpg-pack,0.37,rpg sound pack inventory metal small2
+oga-rpg-pack/rpg-sound-pack-inventory-metal-small3.mp3,oga-rpg-pack,0.50,rpg sound pack inventory metal small3
+oga-rpg-pack/rpg-sound-pack-inventory-wood-small.mp3,oga-rpg-pack,0.34,rpg sound pack inventory wood small
+oga-rpg-pack/rpg-sound-pack-battle-magic1.mp3,oga-rpg-pack,0.91,rpg sound pack battle magic1
+oga-rpg-pack/rpg-sound-pack-battle-spell.mp3,oga-rpg-pack,3.29,rpg sound pack battle spell
+oga-rpg-pack/rpg-sound-pack-battle-swing.mp3,oga-rpg-pack,0.26,rpg sound pack battle swing
+oga-rpg-pack/rpg-sound-pack-battle-swing2.mp3,oga-rpg-pack,0.18,rpg sound pack battle swing2
+oga-rpg-pack/rpg-sound-pack-battle-swing3.mp3,oga-rpg-pack,0.18,rpg sound pack battle swing3
+oga-rpg-pack/rpg-sound-pack-battle-sword-unsheathe.mp3,oga-rpg-pack,0.57,rpg sound pack battle sword unsheathe
+oga-rpg-pack/rpg-sound-pack-battle-sword-unsheathe2.mp3,oga-rpg-pack,0.42,rpg sound pack battle sword unsheathe2
+oga-rpg-pack/rpg-sound-pack-battle-sword-unsheathe3.mp3,oga-rpg-pack,0.55,rpg sound pack battle sword unsheathe3
+oga-rpg-pack/rpg-sound-pack-battle-sword-unsheathe4.mp3,oga-rpg-pack,0.52,rpg sound pack battle sword unsheathe4
+oga-rpg-pack/rpg-sound-pack-battle-sword-unsheathe5.mp3,oga-rpg-pack,0.47,rpg sound pack battle sword unsheathe5
+oga-hits-punches/hits-hit01-mp3.mp3,oga-hits-punches,1.10,hits hit01 mp3
+oga-hits-punches/hits-hit02-mp3.mp3,oga-hits-punches,1.23,hits hit02 mp3
+oga-hits-punches/hits-hit03-mp3.mp3,oga-hits-punches,1.12,hits hit03 mp3
+oga-hits-punches/hits-hit04-mp3.mp3,oga-hits-punches,1.20,hits hit04 mp3
+oga-hits-punches/hits-hit05-mp3.mp3,oga-hits-punches,1.44,hits hit05 mp3
+oga-hits-punches/hits-hit06-mp3.mp3,oga-hits-punches,1.20,hits hit06 mp3
+oga-hits-punches/hits-hit07-mp3.mp3,oga-hits-punches,1.18,hits hit07 mp3
+oga-hits-punches/hits-hit08-mp3.mp3,oga-hits-punches,1.59,hits hit08 mp3
+oga-hits-punches/hits-hit09-mp3.mp3,oga-hits-punches,0.65,hits hit09 mp3
+oga-hits-punches/hits-hit10-mp3.mp3,oga-hits-punches,1.10,hits hit10 mp3
+oga-hits-punches/hits-hit11-mp3.mp3,oga-hits-punches,1.18,hits hit11 mp3
+oga-hits-punches/hits-hit12-mp3.mp3,oga-hits-punches,0.84,hits hit12 mp3
+oga-hits-punches/hits-hit13-mp3.mp3,oga-hits-punches,1.02,hits hit13 mp3
+oga-hits-punches/hits-hit14-mp3.mp3,oga-hits-punches,1.10,hits hit14 mp3
+oga-hits-punches/hits-hit15-mp3.mp3,oga-hits-punches,1.10,hits hit15 mp3
+oga-hits-punches/hits-hit16-mp3.mp3,oga-hits-punches,1.20,hits hit16 mp3
+oga-hits-punches/hits-hit17-mp3.mp3,oga-hits-punches,0.97,hits hit17 mp3
+oga-hits-punches/hits-hit18-mp3.mp3,oga-hits-punches,0.94,hits hit18 mp3
+oga-hits-punches/hits-hit19-mp3.mp3,oga-hits-punches,1.15,hits hit19 mp3
+oga-hits-punches/hits-hit20-mp3.mp3,oga-hits-punches,1.25,hits hit20 mp3
+oga-hits-punches/hits-hit21-mp3.mp3,oga-hits-punches,1.25,hits hit21 mp3
+oga-hits-punches/hits-hit22-mp3.mp3,oga-hits-punches,1.04,hits hit22 mp3
+oga-hits-punches/hits-hit23-mp3.mp3,oga-hits-punches,0.89,hits hit23 mp3
+oga-hits-punches/hits-hit24-mp3.mp3,oga-hits-punches,1.23,hits hit24 mp3
+oga-hits-punches/hits-hit25-mp3.mp3,oga-hits-punches,0.78,hits hit25 mp3
+oga-hits-punches/hits-hit26-mp3.mp3,oga-hits-punches,0.89,hits hit26 mp3
+oga-hits-punches/hits-hit27-mp3.mp3,oga-hits-punches,1.23,hits hit27 mp3
+oga-hits-punches/hits-hit28-mp3.mp3,oga-hits-punches,0.99,hits hit28 mp3
+oga-hits-punches/hits-hit29-mp3.mp3,oga-hits-punches,0.97,hits hit29 mp3
+oga-hits-punches/hits-hit30-mp3.mp3,oga-hits-punches,0.99,hits hit30 mp3
+oga-hits-punches/hits-hit31-mp3.mp3,oga-hits-punches,0.89,hits hit31 mp3
+oga-hits-punches/hits-hit32-mp3.mp3,oga-hits-punches,0.73,hits hit32 mp3
+oga-hits-punches/hits-hit33-mp3.mp3,oga-hits-punches,0.97,hits hit33 mp3
+oga-hits-punches/hits-hit34-mp3.mp3,oga-hits-punches,1.20,hits hit34 mp3
+oga-hits-punches/hits-hit35-mp3.mp3,oga-hits-punches,1.02,hits hit35 mp3
+oga-hits-punches/hits-hit36-mp3.mp3,oga-hits-punches,0.91,hits hit36 mp3
+oga-hits-punches/hits-hit37-mp3.mp3,oga-hits-punches,0.81,hits hit37 mp3
+oga-zombies/zombies-zombie-1.mp3,oga-zombies,0.89,zombies zombie 1
+oga-zombies/zombies-zombie-10.mp3,oga-zombies,0.73,zombies zombie 10
+oga-zombies/zombies-zombie-11.mp3,oga-zombies,0.55,zombies zombie 11
+oga-zombies/zombies-zombie-12.mp3,oga-zombies,0.84,zombies zombie 12
+oga-zombies/zombies-zombie-13.mp3,oga-zombies,0.60,zombies zombie 13
+oga-zombies/zombies-zombie-14.mp3,oga-zombies,0.71,zombies zombie 14
+oga-zombies/zombies-zombie-15.mp3,oga-zombies,0.91,zombies zombie 15
+oga-zombies/zombies-zombie-16.mp3,oga-zombies,1.49,zombies zombie 16
+oga-zombies/zombies-zombie-17.mp3,oga-zombies,1.62,zombies zombie 17
+oga-zombies/zombies-zombie-18.mp3,oga-zombies,1.15,zombies zombie 18
+oga-zombies/zombies-zombie-19.mp3,oga-zombies,1.02,zombies zombie 19
+oga-zombies/zombies-zombie-2.mp3,oga-zombies,0.76,zombies zombie 2
+oga-zombies/zombies-zombie-20.mp3,oga-zombies,0.99,zombies zombie 20
+oga-zombies/zombies-zombie-21.mp3,oga-zombies,1.12,zombies zombie 21
+oga-zombies/zombies-zombie-22.mp3,oga-zombies,0.71,zombies zombie 22
+oga-zombies/zombies-zombie-23.mp3,oga-zombies,0.86,zombies zombie 23
+oga-zombies/zombies-zombie-24.mp3,oga-zombies,0.37,zombies zombie 24
+oga-zombies/zombies-zombie-3.mp3,oga-zombies,0.63,zombies zombie 3
+oga-zombies/zombies-zombie-4.mp3,oga-zombies,0.76,zombies zombie 4
+oga-zombies/zombies-zombie-5.mp3,oga-zombies,0.55,zombies zombie 5
+oga-zombies/zombies-zombie-6.mp3,oga-zombies,0.57,zombies zombie 6
+oga-zombies/zombies-zombie-7.mp3,oga-zombies,0.63,zombies zombie 7
+oga-zombies/zombies-zombie-8.mp3,oga-zombies,0.86,zombies zombie 8
+oga-zombies/zombies-zombie-9.mp3,oga-zombies,0.91,zombies zombie 9
+oga-gui-lokif/gui-sound-effects-by-lokif-click.mp3,oga-gui-lokif,1.75,gui sound effects by lokif click
+oga-gui-lokif/gui-sound-effects-by-lokif-click-2.mp3,oga-gui-lokif,1.75,gui sound effects by lokif click 2
+oga-gui-lokif/gui-sound-effects-by-lokif-load.mp3,oga-gui-lokif,1.75,gui sound effects by lokif load
+oga-gui-lokif/gui-sound-effects-by-lokif-misc-menu.mp3,oga-gui-lokif,1.75,gui sound effects by lokif misc menu
+oga-gui-lokif/gui-sound-effects-by-lokif-misc-menu-2.mp3,oga-gui-lokif,1.75,gui sound effects by lokif misc menu 2
+oga-gui-lokif/gui-sound-effects-by-lokif-misc-menu-3.mp3,oga-gui-lokif,1.75,gui sound effects by lokif misc menu 3
+oga-gui-lokif/gui-sound-effects-by-lokif-misc-menu-4.mp3,oga-gui-lokif,1.75,gui sound effects by lokif misc menu 4
+oga-gui-lokif/gui-sound-effects-by-lokif-misc-sound.mp3,oga-gui-lokif,3.47,gui sound effects by lokif misc sound
+oga-gui-lokif/gui-sound-effects-by-lokif-negative.mp3,oga-gui-lokif,1.75,gui sound effects by lokif negative
+oga-gui-lokif/gui-sound-effects-by-lokif-negative-2.mp3,oga-gui-lokif,1.75,gui sound effects by lokif negative 2
+oga-gui-lokif/gui-sound-effects-by-lokif-positive.mp3,oga-gui-lokif,1.75,gui sound effects by lokif positive
+oga-gui-lokif/gui-sound-effects-by-lokif-save.mp3,oga-gui-lokif,3.47,gui sound effects by lokif save
+oga-gui-lokif/gui-sound-effects-by-lokif-sharp-echo.mp3,oga-gui-lokif,1.75,gui sound effects by lokif sharp echo
+oga-levelup-powerup/alarm.mp3,oga-levelup-powerup,7.65,alarm
+oga-levelup-powerup/coin01.mp3,oga-levelup-powerup,2.59,coin01
+oga-levelup-powerup/downer01.mp3,oga-levelup-powerup,1.70,downer01
+oga-levelup-powerup/fx01.mp3,oga-levelup-powerup,2.43,fx01
+oga-levelup-powerup/fx02.mp3,oga-levelup-powerup,4.73,fx02
+oga-levelup-powerup/rise01.mp3,oga-levelup-powerup,1.80,rise01
+oga-levelup-powerup/rise02.mp3,oga-levelup-powerup,1.65,rise02
+oga-levelup-powerup/rise03.mp3,oga-levelup-powerup,1.59,rise03
+oga-levelup-powerup/rise04.mp3,oga-levelup-powerup,3.45,rise04
+oga-levelup-powerup/rise05.mp3,oga-levelup-powerup,3.58,rise05
+oga-levelup-powerup/rise06.mp3,oga-levelup-powerup,2.61,rise06
+oga-levelup-powerup/rise07.mp3,oga-levelup-powerup,2.53,rise07
+oga-levelup-powerup/upper01.mp3,oga-levelup-powerup,3.47,upper01
+oga-footsteps/gravel.mp3,oga-footsteps,0.73,gravel
+oga-footsteps/leaves01.mp3,oga-footsteps,0.42,leaves01
+oga-footsteps/leaves02.mp3,oga-footsteps,0.52,leaves02
+oga-footsteps/mud02.mp3,oga-footsteps,0.29,mud02
+oga-footsteps/stone01.mp3,oga-footsteps,0.34,stone01
+oga-footsteps/wood01.mp3,oga-footsteps,0.29,wood01
+oga-footsteps/wood02.mp3,oga-footsteps,0.29,wood02
+oga-footsteps/wood03.mp3,oga-footsteps,0.37,wood03
+oga-battle/battle-sound-effects-bow.mp3,oga-battle,0.57,battle sound effects bow
+oga-battle/battle-sound-effects-swish-2.mp3,oga-battle,0.42,battle sound effects swish 2
+oga-battle/battle-sound-effects-swish-3.mp3,oga-battle,0.63,battle sound effects swish 3
+oga-battle/battle-sound-effects-swish-4.mp3,oga-battle,0.42,battle sound effects swish 4
+sfx-kit/sounds/foley/foley-card-slide.mp3,sfx-kit,0.36,A card slid across a table: a smooth little zip. For: cards dealt or placed.
+sfx-kit/sounds/foley/foley-card-touch.mp3,sfx-kit,0.05,"A stiff card set down: a short, crisp tack. For: cards dealt or placed."
+sfx-kit/sounds/foley/foley-fabric-slide.mp3,sfx-kit,0.44,"A cloth swish, soft and airy. For: clothing, bags and soft products."
+sfx-kit/sounds/foley/foley-fabric-touch.mp3,sfx-kit,0.27,"A soft pat and rustle of fabric. For: clothing, bags and soft products."
+sfx-kit/sounds/foley/foley-glass-slide.mp3,sfx-kit,0.65,"Glass gliding on a surface, faintly singing. For: glasses and bottles."
+sfx-kit/sounds/foley/foley-glass-touch.mp3,sfx-kit,0.47,A glass clink that rings out. For: glasses and bottles.
+sfx-kit/sounds/foley/foley-paper-slide.mp3,sfx-kit,0.49,"Paper sliding across a desk: a soft, dry hiss. For: documents, letters and invoices appearing."
+sfx-kit/sounds/foley/foley-paper-touch.mp3,sfx-kit,0.31,"A sheet of paper handled: a quick crinkle and rustle. For: documents, letters and invoices appearing."
+sfx-kit/sounds/foley/foley-plastic-slide.mp3,sfx-kit,0.41,"Plastic sliding: a bright, light scrape. For: plastic products and packaging."
+sfx-kit/sounds/foley/foley-plastic-touch.mp3,sfx-kit,0.08,A hollow tap on plastic. For: plastic products and packaging.
+sfx-kit/sounds/foley/foley-wood-slide.mp3,sfx-kit,0.58,Wood sliding on wood: a grainy rub. For: wooden objects and furniture.
+sfx-kit/sounds/foley/foley-wood-touch.mp3,sfx-kit,0.13,A knuckle knock on wood. For: wooden objects and furniture.
+sfx-kit/sounds/money/money-card-tap.mp3,sfx-kit,0.27,"A contactless card tapped on a reader, and its beep. For: paying by card or phone."
+sfx-kit/sounds/money/money-coin-drop.mp3,sfx-kit,0.68,"A coin dropped on a table: it rings, bounces and rattles flat. For: a saving or a small payment."
+sfx-kit/sounds/money/money-coin-spin.mp3,sfx-kit,2.06,"A coin spinning on a table, rattling faster until it lies still. For: a decision hanging: a coin toss."
+sfx-kit/sounds/money/money-coin-stack.mp3,sfx-kit,0.86,"Coins set down on a stack, one by one: short, dry chinks. For: savings growing step by step."
+sfx-kit/sounds/money/money-coins-pour.mp3,sfx-kit,1.13,"A handful of coins poured onto a pile: a dense, short clatter. For: savings, revenue or rewards piling up."
+sfx-kit/sounds/money/money-notes.mp3,sfx-kit,0.81,"Banknotes being counted, flicked through one by one. For: counting money, cash payments."
+sfx-kit/sounds/money/money-register.mp3,sfx-kit,0.91,"A cash register: a key, the bell's ching and the drawer sliding open. For: a sale made, revenue in."
+sfx-kit/sounds/swipes/swipe-fast-firm.mp3,sfx-kit,0.20,"A quick, definite swipe: a fingertip pressed and flicked across glass. For: swiping between screens or photos."
+sfx-kit/sounds/swipes/swipe-fast-soft.mp3,sfx-kit,0.21,"A light, quick flick of a fingertip across a screen. For: swiping between screens or photos."
+sfx-kit/sounds/swipes/swipe-medium-firm.mp3,sfx-kit,0.28,"A clear swipe across glass, with a crisp touch. For: swiping a card across in an app demo."
+sfx-kit/sounds/swipes/swipe-medium-soft.mp3,sfx-kit,0.29,A soft fingertip swipe across a screen. For: swiping a card across in an app demo.
+sfx-kit/sounds/swipes/swipe-slow-firm.mp3,sfx-kit,0.41,"A slow, pressed drag across glass. For: dragging an item to a new place."
+sfx-kit/sounds/swipes/swipe-slow-soft.mp3,sfx-kit,0.43,"A slow, light drag of a fingertip across a screen. For: dragging an item to a new place."
+sfx-kit/sounds/logo-stings/sting-airy-long.mp3,sfx-kit,4.65,"An airy sting: air swelling slowly into a soft bell and glass tones that hang in a big room. For: calm, caring brands: health, wellbeing, finance."
+sfx-kit/sounds/logo-stings/sting-airy-short.mp3,sfx-kit,3.14,"An airy sting: a breath into a soft bell over hanging glass tones. For: calm, caring brands: health, wellbeing, finance."
+sfx-kit/sounds/logo-stings/sting-bold-long.mp3,sfx-kit,2.63,"A bold sting: air building into a deep drum hit and a struck chord in a big hall. For: energetic, confident brands."
+sfx-kit/sounds/logo-stings/sting-bold-short.mp3,sfx-kit,1.71,"A bold sting: a quick pull of air into a deep drum, a knock and a struck chord. For: energetic, confident brands."
+sfx-kit/sounds/logo-stings/sting-bright-long.mp3,sfx-kit,3.21,"A bright sting: glints climbing into a bell chord and a long, glittering shimmer. For: premium or tech brands."
+sfx-kit/sounds/logo-stings/sting-bright-short.mp3,sfx-kit,1.53,"A bright sting: glass glints into a bell chord, with a shimmer trailing off. For: premium or tech brands."
+sfx-kit/sounds/logo-stings/sting-minimal-long.mp3,sfx-kit,2.22,"A minimal sting: a breath of air into a single bell over a soft low note. For: understated, elegant brands."
+sfx-kit/sounds/logo-stings/sting-minimal-short.mp3,sfx-kit,1.26,"A minimal sting: two kalimba notes, rising. For: understated, elegant brands."
+sfx-kit/sounds/logo-stings/sting-playful-long.mp3,sfx-kit,2.03,"A playful sting: plucked strings bouncing in like a ball, landing on a bright chord with a pop. For: fun, consumer and family brands."
+sfx-kit/sounds/logo-stings/sting-playful-short.mp3,sfx-kit,1.24,"A playful sting: two plucks bounce into a bright pluck chord with a wood block and a bubble. For: fun, consumer and family brands."
+sfx-kit/sounds/logo-stings/sting-tech-long.mp3,sfx-kit,4.36,"A tech sting: a scan sweeping up through data pips into a clean digital chord and a sparkle. For: software, SaaS and tech brands."
+sfx-kit/sounds/logo-stings/sting-tech-short.mp3,sfx-kit,3.14,"A tech sting: a few data pips and a flick of glitch into a clean digital chord. For: software, SaaS and tech brands."
+sfx-kit/sounds/logo-stings/sting-warm-long.mp3,sfx-kit,2.48,"A warm marimba sting: a gentle run up into a rich chord that rings and settles. For: friendly, human brands."
+sfx-kit/sounds/logo-stings/sting-warm-short.mp3,sfx-kit,1.67,"A warm marimba sting: a quick roll up into a rich, rounded chord. For: friendly, human brands."
+sfx-kit/sounds/cinematic-hits/cinematic-drum-big.mp3,sfx-kit,2.18,"A giant drum struck hard: the crack of the stick and a big, deep boom. For: title slams and trailer beats."
+sfx-kit/sounds/cinematic-hits/cinematic-drum-massive.mp3,sfx-kit,3.33,"A colossal drum hit: a crack, then a huge boom sinking into a vast hall. For: title slams and trailer beats."
+sfx-kit/sounds/cinematic-hits/cinematic-metal-big.mp3,sfx-kit,2.12,"A big metal hit: a deep clang of steel ringing on. For: industrial, engineering and tech reveals."
+sfx-kit/sounds/cinematic-hits/cinematic-metal-massive.mp3,sfx-kit,3.22,"A massive metal hit: a great steel beam struck, its clang ringing into a vast hall. For: industrial, engineering and tech reveals."
+sfx-kit/sounds/cinematic-hits/cinematic-slam-big.mp3,sfx-kit,2.23,"A big slam: a heavy wooden door crashing shut in a hall. For: a door closing on a scene, or an ending."
+sfx-kit/sounds/cinematic-hits/cinematic-slam-massive.mp3,sfx-kit,3.14,"A massive slam: a huge door crashing shut, its frame rattling, the hall booming. For: a door closing on a scene, or an ending."
+sfx-kit/sounds/cinematic-hits/cinematic-thunder-big.mp3,sfx-kit,3.81,A thunderclap: a sharp crack and a rolling rumble. For: a shock or a big turn in the story.
+sfx-kit/sounds/cinematic-hits/cinematic-thunder-massive.mp3,sfx-kit,4.94,"A massive thunderclap overhead: a crack tearing into a long, deep roll. For: a shock or a big turn in the story."
+sfx-kit/sounds/interface/click-button-firm.mp3,sfx-kit,0.02,"A firm, bright button click with a little snap. For: pressing on-screen buttons."
+sfx-kit/sounds/interface/click-button-medium.mp3,sfx-kit,0.02,"A clean, crisp button click. For: pressing on-screen buttons."
+sfx-kit/sounds/interface/click-button-soft.mp3,sfx-kit,0.02,"A gentle, soft press of a small button. For: pressing on-screen buttons."
+sfx-kit/sounds/interface/click-clap-firm.mp3,sfx-kit,0.15,"A sharp, bright hand clap. For: a moment of celebration or praise."
+sfx-kit/sounds/interface/click-clap-medium.mp3,sfx-kit,0.17,A single hand clap. For: a moment of celebration or praise.
+sfx-kit/sounds/interface/click-clap-soft.mp3,sfx-kit,0.18,"A soft, cupped hand clap. For: a moment of celebration or praise."
+sfx-kit/sounds/interface/click-clip-firm.mp3,sfx-kit,0.06,A firm metal clip snapping shut with a ring. For: attaching a file or a document.
+sfx-kit/sounds/interface/click-clip-medium.mp3,sfx-kit,0.05,A spring clip snapping shut on paper. For: attaching a file or a document.
+sfx-kit/sounds/interface/click-clip-soft.mp3,sfx-kit,0.05,A small clip closing gently on paper. For: attaching a file or a document.
+sfx-kit/sounds/interface/click-hover-firm.mp3,sfx-kit,0.01,"A small, crisp tick: a hover that wants to be noticed. For: a cursor moving over buttons, links or menu items."
+sfx-kit/sounds/interface/click-hover-medium.mp3,sfx-kit,0.01,"A tiny, light tick for a hover or a highlight moving. For: a cursor moving over buttons, links or menu items."
+sfx-kit/sounds/interface/click-hover-soft.mp3,sfx-kit,0.01,"The faintest tick: a cursor gliding over something. For: a cursor moving over buttons, links or menu items."
+sfx-kit/sounds/interface/click-latch-firm.mp3,sfx-kit,0.04,"A firm latch: a sharp, definite click with a metal tick. For: a push button locking in: record, power, select."
+sfx-kit/sounds/interface/click-latch-medium.mp3,sfx-kit,0.04,"A push button catching: the spring, then a crisp click home. For: a push button locking in: record, power, select."
+sfx-kit/sounds/interface/click-latch-soft.mp3,sfx-kit,0.04,"A soft push button latching, like a pen clicking. For: a push button locking in: record, power, select."
+sfx-kit/sounds/interface/click-mouse-firm.mp3,sfx-kit,0.09,"A firm, crisp mouse click with a clear release. For: mouse clicks in software demos."
+sfx-kit/sounds/interface/click-mouse-medium.mp3,sfx-kit,0.09,A natural mouse click: the press and its release. For: mouse clicks in software demos.
+sfx-kit/sounds/interface/click-mouse-soft.mp3,sfx-kit,0.10,"A quiet mouse click, down and up. For: mouse clicks in software demos."
+sfx-kit/sounds/interface/click-rocker-firm.mp3,sfx-kit,0.05,"A firm rocker switch: a solid, chunky clunk, like a power switch. For: a power switch: on, off, start."
+sfx-kit/sounds/interface/click-rocker-medium.mp3,sfx-kit,0.04,"A rocker switch: it tips over and lands with a chunky clunk. For: a power switch: on, off, start."
+sfx-kit/sounds/interface/click-rocker-soft.mp3,sfx-kit,0.04,"A soft rocker switch: a tip and a gentle clunk. For: a power switch: on, off, start."
+sfx-kit/sounds/interface/click-snap-firm.mp3,sfx-kit,0.13,"A sharp, bright finger snap. For: just like that: a change done in an instant."
+sfx-kit/sounds/interface/click-snap-medium.mp3,sfx-kit,0.13,A clean finger snap. For: just like that: a change done in an instant.
+sfx-kit/sounds/interface/click-snap-soft.mp3,sfx-kit,0.15,A soft finger snap. For: just like that: a change done in an instant.
+sfx-kit/sounds/interface/click-tap-firm.mp3,sfx-kit,0.02,"A firm, definite tap with a crisp tick. For: touchscreen taps in app demos."
+sfx-kit/sounds/interface/click-tap-medium.mp3,sfx-kit,0.02,"A clear tap on a screen, with a faint glassy tick. For: touchscreen taps in app demos."
+sfx-kit/sounds/interface/click-tap-soft.mp3,sfx-kit,0.02,A soft fingertip tap on glass. For: touchscreen taps in app demos.
+sfx-kit/sounds/interface/click-toggle-firm.mp3,sfx-kit,0.04,"A firm, definite switch: a crisp tick and snap. For: switching a setting on or off."
+sfx-kit/sounds/interface/click-toggle-medium.mp3,sfx-kit,0.04,"A neat toggle: tick, then a clear snap into place. For: switching a setting on or off."
+sfx-kit/sounds/interface/click-toggle-off-firm.mp3,sfx-kit,0.05,"A firm switch off: a crisp tick and a low, solid snap. For: turning a setting or feature off."
+sfx-kit/sounds/interface/click-toggle-off-medium.mp3,sfx-kit,0.05,"A switch flipping off: tick, then a lower, duller snap. For: turning a setting or feature off."
+sfx-kit/sounds/interface/click-toggle-off-soft.mp3,sfx-kit,0.05,A soft switch flipping off: a tick falling into a dull snap. For: turning a setting or feature off.
+sfx-kit/sounds/interface/click-toggle-on-firm.mp3,sfx-kit,0.04,"A firm switch on: a crisp tick and a bright, definite snap. For: turning a setting or feature on."
+sfx-kit/sounds/interface/click-toggle-on-medium.mp3,sfx-kit,0.03,"A switch flipping on: tick, then a bright snap above it. For: turning a setting or feature on."
+sfx-kit/sounds/interface/click-toggle-on-soft.mp3,sfx-kit,0.04,A soft switch flipping on: a light tick rising into a snap. For: turning a setting or feature on.
+sfx-kit/sounds/interface/click-toggle-soft.mp3,sfx-kit,0.05,"A soft switch flip: a light tick, then a gentle snap. For: switching a setting on or off."
+sfx-kit/sounds/everyday-props/props-book-close.mp3,sfx-kit,0.20,A book closing: a puff of air and a thud of its cover. For: closing a chapter or a case.
+sfx-kit/sounds/everyday-props/props-box-open.mp3,sfx-kit,0.69,A cardboard box opening: two flaps scraping and thumping open. For: unboxing a product.
+sfx-kit/sounds/everyday-props/props-doorbell.mp3,sfx-kit,1.71,"A doorbell: two chime bars, ding and dong. For: someone at the door: a visitor, a delivery."
+sfx-kit/sounds/everyday-props/props-drip.mp3,sfx-kit,1.42,"Water dripping into a basin: plink, plink. For: a leak, a drip, waste."
+sfx-kit/sounds/everyday-props/props-page-turn.mp3,sfx-kit,0.54,"A page turning: lifted at the corner, swung over and falling flat. For: turning to the next page or chapter."
+sfx-kit/sounds/everyday-props/props-scissors.mp3,sfx-kit,0.19,"Scissors sliding and snipping through paper. For: cutting costs, prices or red tape."
+sfx-kit/sounds/everyday-props/props-shop-bell.mp3,sfx-kit,1.42,A shop door bell: a small brass bell jingling on its spring. For: a customer walking into a shop.
+sfx-kit/sounds/everyday-props/props-splash.mp3,sfx-kit,0.67,"Something dropping into water: a plop, a splash and drops falling back. For: something dropping into water."
+sfx-kit/sounds/everyday-props/props-tape.mp3,sfx-kit,0.61,"Sticky tape peeled off its roll in a quick, rising rip. For: packing and sealing a parcel."
+sfx-kit/sounds/everyday-props/props-zip.mp3,sfx-kit,0.61,"A zip pulled: its teeth clicking by, faster and faster. For: packing a bag, zipping up."
+sfx-kit/sounds/mechanical/mechanical-latch-heavy.mp3,sfx-kit,0.19,"A door latch catching: a slide and a solid click home. For: a door, lid or panel closing."
+sfx-kit/sounds/mechanical/mechanical-latch-light.mp3,sfx-kit,0.11,"A small latch clicking shut, like a cabinet door. For: a door, lid or panel closing."
+sfx-kit/sounds/mechanical/mechanical-lock-heavy.mp3,sfx-kit,0.46,"A deadbolt locking: pins turning, then a heavy clunk. For: security and privacy moments: data locked, account secured."
+sfx-kit/sounds/mechanical/mechanical-lock-light.mp3,sfx-kit,0.29,"A small lock turning: pin clicks and a light bolt. For: security and privacy moments: data locked, account secured."
+sfx-kit/sounds/mechanical/mechanical-ratchet-heavy.mp3,sfx-kit,0.53,"A heavier ratchet, slower and deeper clicks. For: a dial or knob being turned."
+sfx-kit/sounds/mechanical/mechanical-ratchet-light.mp3,sfx-kit,0.40,"A small dial or ratchet turning, quick clicks. For: a dial or knob being turned."
+sfx-kit/sounds/mechanical/mechanical-shutter-heavy.mp3,sfx-kit,0.18,"A camera's mirror and shutter: a fuller, slower ka-chunk. For: a screenshot or photo being taken."
+sfx-kit/sounds/mechanical/mechanical-shutter-light.mp3,sfx-kit,0.11,A compact camera shutter: a quick ka-chik. For: a screenshot or photo being taken.
+sfx-kit/sounds/mechanical/mechanical-slider-heavy.mp3,sfx-kit,0.73,A wooden drawer sliding shut. For: a drawer or panel sliding shut.
+sfx-kit/sounds/mechanical/mechanical-slider-light.mp3,sfx-kit,0.44,A small slider gliding to its stop. For: a drawer or panel sliding shut.
+sfx-kit/sounds/mechanical/mechanical-switch-heavy.mp3,sfx-kit,0.10,"A heavy switch thrown: a deep, solid clack. For: a setting switched on."
+sfx-kit/sounds/mechanical/mechanical-switch-light.mp3,sfx-kit,0.03,A light switch flicked: a crisp snap. For: a setting switched on.
+sfx-kit/sounds/swishes-and-zips/swish-hard.mp3,sfx-kit,0.17,"A fast, sharp swish: a thin rod cutting the air. For: text, icons or arrows flicked into place."
+sfx-kit/sounds/swishes-and-zips/swish-medium.mp3,sfx-kit,0.20,"A quick, clean swish through the air, with a little whistle. For: text, icons or arrows flicked into place."
+sfx-kit/sounds/swishes-and-zips/swish-soft.mp3,sfx-kit,0.22,"A soft, thin swish: something light flicked past. For: text, icons or arrows flicked into place."
+sfx-kit/sounds/swishes-and-zips/zip-in-hard.mp3,sfx-kit,0.28,"A fast, bright zip that lands with a snap. For: icons, labels or badges zipping in and stopping."
+sfx-kit/sounds/swishes-and-zips/zip-in-medium.mp3,sfx-kit,0.35,"A quick zip in: rising to a stop. For: icons, labels or badges zipping in and stopping."
+sfx-kit/sounds/swishes-and-zips/zip-in-soft.mp3,sfx-kit,0.41,"Something small zipping gently into place. For: icons, labels or badges zipping in and stopping."
+sfx-kit/sounds/swishes-and-zips/zip-out-hard.mp3,sfx-kit,0.20,"A fast, bright zip launched away. For: elements leaving the frame quickly."
+sfx-kit/sounds/swishes-and-zips/zip-out-medium.mp3,sfx-kit,0.26,"A quick zip out: off it goes, falling away. For: elements leaving the frame quickly."
+sfx-kit/sounds/swishes-and-zips/zip-out-soft.mp3,sfx-kit,0.31,Something zipping softly away. For: elements leaving the frame quickly.
+sfx-kit/sounds/tones/tone-ding-high.mp3,sfx-kit,0.81,"A small bell's clear ding (E, high). For: highlighting a key point, a feature or a benefit."
+sfx-kit/sounds/tones/tone-ding-low.mp3,sfx-kit,1.14,"A small bell's clear ding (G, low). For: highlighting a key point, a feature or a benefit."
+sfx-kit/sounds/tones/tone-ding-mid.mp3,sfx-kit,1.06,"A small bell's clear ding (C, middle). For: highlighting a key point, a feature or a benefit."
+sfx-kit/sounds/tones/tone-step-1.mp3,sfx-kit,0.51,"Step 1 of 5: a soft marimba note (C), each one higher. For: words, lines or list items appearing one by one: step 1 for the first, 2 for the second…."
+sfx-kit/sounds/tones/tone-step-2.mp3,sfx-kit,0.45,"Step 2 of 5: a soft marimba note (E), each one higher. For: words, lines or list items appearing one by one: step 1 for the first, 2 for the second…."
+sfx-kit/sounds/tones/tone-step-3.mp3,sfx-kit,0.40,"Step 3 of 5: a soft marimba note (G), each one higher. For: words, lines or list items appearing one by one: step 1 for the first, 2 for the second…."
+sfx-kit/sounds/tones/tone-step-4.mp3,sfx-kit,0.37,"Step 4 of 5: a soft marimba note (A), each one higher. For: words, lines or list items appearing one by one: step 1 for the first, 2 for the second…."
+sfx-kit/sounds/tones/tone-step-5.mp3,sfx-kit,0.35,"Step 5 of 5: a soft marimba note (C), each one higher. For: words, lines or list items appearing one by one: step 1 for the first, 2 for the second…."
+sfx-kit/sounds/whooshes/whoosh-fast-hard.mp3,sfx-kit,0.25,"A fast, crisp whip of air with a bright edge and a little push behind it. For: whip pans."
+sfx-kit/sounds/whooshes/whoosh-fast-medium.mp3,sfx-kit,0.25,"A quick, clean swish of air with a defined middle. For: cards flicking in or out."
+sfx-kit/sounds/whooshes/whoosh-fast-soft.mp3,sfx-kit,0.25,"A quick, gentle puff of air with a soft edge and no weight. For: small icons or text sliding in."
+sfx-kit/sounds/whooshes/whoosh-medium-hard.mp3,sfx-kit,0.55,A strong rush of air with a bright crack at its peak and weight behind it. For: big transitions between sections.
+sfx-kit/sounds/whooshes/whoosh-medium-medium.mp3,sfx-kit,0.52,"A balanced swish of air: a clear rise, a defined peak and a smooth fade. For: standard scene transitions."
+sfx-kit/sounds/whooshes/whoosh-medium-soft.mp3,sfx-kit,0.54,"A smooth, gentle sweep of air that rises and fades without an edge. For: panels sliding in."
+sfx-kit/sounds/whooshes/whoosh-slow-hard.mp3,sfx-kit,1.02,"A big, slow rush of air: a deep swell, a bright peak and a long tail. For: large, dramatic moves."
+sfx-kit/sounds/whooshes/whoosh-slow-medium.mp3,sfx-kit,1.00,"A slow, full sweep of air with a gentle swell and a long, settled tail. For: large panels or maps sliding."
+sfx-kit/sounds/whooshes/whoosh-slow-soft.mp3,sfx-kit,1.05,"A long, soft breath of air drifting past. For: slow camera drifts."
+sfx-kit/sounds/notifications/notification-alert-clear.mp3,sfx-kit,0.66,A bright double ding: an alert. For: a new alert or warning.
+sfx-kit/sounds/notifications/notification-alert-soft.mp3,sfx-kit,0.46,A warm double note: something needs a look. For: a new alert or warning.
+sfx-kit/sounds/notifications/notification-attention-clear.mp3,sfx-kit,0.55,A single ringing chime. For: asking the viewer to look.
+sfx-kit/sounds/notifications/notification-attention-soft.mp3,sfx-kit,0.33,A knock-knock on wood. For: asking the viewer to look.
+sfx-kit/sounds/notifications/notification-error-clear.mp3,sfx-kit,0.91,"A clear, falling two-note chime: an error, without alarm. For: a failed action or a wrong input."
+sfx-kit/sounds/notifications/notification-error-soft.mp3,sfx-kit,0.57,"A soft, falling two-note marimba: something's not right, gently. For: a failed action or a wrong input."
+sfx-kit/sounds/notifications/notification-failure-deflate.mp3,sfx-kit,0.54,"Air whistling down, like a balloon letting go: a playful fail. For: a wrong answer, a mistake or a failed attempt."
+sfx-kit/sounds/notifications/notification-failure-fall.mp3,sfx-kit,1.32,"Two bells falling a minor third: not quite. For: a wrong answer, a mistake or a failed attempt."
+sfx-kit/sounds/notifications/notification-failure-knock.mp3,sfx-kit,0.32,"Two wooden knocks, the second lower: nope. For: a wrong answer, a mistake or a failed attempt."
+sfx-kit/sounds/notifications/notification-failure-low.mp3,sfx-kit,0.70,"A single low, soft note: a quiet no. For: a wrong answer, a mistake or a failed attempt."
+sfx-kit/sounds/notifications/notification-failure-minor.mp3,sfx-kit,0.75,"A soft marimba chord falling in a minor key: a gentle letdown. For: a wrong answer, a mistake or a failed attempt."
+sfx-kit/sounds/notifications/notification-failure-pluck.mp3,sfx-kit,0.32,"A muted pluck falling a fourth: a dud. For: a wrong answer, a mistake or a failed attempt."
+sfx-kit/sounds/notifications/notification-failure-thud.mp3,sfx-kit,0.98,"A dull, low bonk: that didn't work. For: a wrong answer, a mistake or a failed attempt."
+sfx-kit/sounds/notifications/notification-failure-wobble.mp3,sfx-kit,0.54,"A kalimba note bending down as it rings: womp. For: a wrong answer, a mistake or a failed attempt."
+sfx-kit/sounds/notifications/notification-message-in-clear.mp3,sfx-kit,0.61,A bubble and a bright ping: a message arrives. For: a message or email arriving.
+sfx-kit/sounds/notifications/notification-message-in-soft.mp3,sfx-kit,0.42,A little bubble and a warm note: a new message. For: a message or email arriving.
+sfx-kit/sounds/notifications/notification-message-out-clear.mp3,sfx-kit,0.57,A quick airy send with a bright little ping. For: a message or email being sent.
+sfx-kit/sounds/notifications/notification-message-out-soft.mp3,sfx-kit,0.28,A soft puff of air with a small note: sent. For: a message or email being sent.
+sfx-kit/sounds/notifications/notification-success-bubble.mp3,sfx-kit,0.64,"A bubble and two bright notes: a playful success. For: a task done, a goal reached, a right answer."
+sfx-kit/sounds/notifications/notification-success-chime.mp3,sfx-kit,0.96,"Two bells rising a fifth: a clear, bright success. For: a task done, a goal reached, a right answer."
+sfx-kit/sounds/notifications/notification-success-clear.mp3,sfx-kit,0.61,"A bright, rising three-note chime: success. For: a task completed or a form submitted."
+sfx-kit/sounds/notifications/notification-success-ding-ding.mp3,sfx-kit,0.99,"Two quick bell dings: correct! For: a task done, a goal reached, a right answer."
+sfx-kit/sounds/notifications/notification-success-fanfare.mp3,sfx-kit,0.52,"A little marimba ta-da: two quick chords, resolving. For: a task done, a goal reached, a right answer."
+sfx-kit/sounds/notifications/notification-success-flourish.mp3,sfx-kit,0.54,"A fast marimba run up to a high, ringing note: achieved. For: a task done, a goal reached, a right answer."
+sfx-kit/sounds/notifications/notification-success-pluck.mp3,sfx-kit,1.16,"A plucked string rising a fourth: a warm, simple yes. For: a task done, a goal reached, a right answer."
+sfx-kit/sounds/notifications/notification-success-soft.mp3,sfx-kit,0.53,"A warm, rising three-note marimba arpeggio: done. For: a task completed or a form submitted."
+sfx-kit/sounds/notifications/notification-success-sparkle.mp3,sfx-kit,0.63,"A quick kalimba arpeggio up an octave, with a few glints: delight. For: a task done, a goal reached, a right answer."
+sfx-kit/sounds/notifications/notification-success-warm.mp3,sfx-kit,0.68,"A soft, rolled marimba chord: quietly done. For: a task done, a goal reached, a right answer."
+sfx-kit/sounds/reverse-whooshes/reverse-whoosh-long-soft.mp3,sfx-kit,1.35,"A long soft reverse whoosh: air drawn in, building to a sudden stop. For: something collapsing or shrinking into a point."
+sfx-kit/sounds/reverse-whooshes/reverse-whoosh-long-strong.mp3,sfx-kit,1.36,"A long strong, bright reverse whoosh: air drawn in, building to a sudden stop. For: something collapsing or shrinking into a point."
+sfx-kit/sounds/reverse-whooshes/reverse-whoosh-medium-soft.mp3,sfx-kit,0.86,"A soft reverse whoosh: air drawn in, building to a sudden stop. For: something collapsing or shrinking into a point."
+sfx-kit/sounds/reverse-whooshes/reverse-whoosh-medium-strong.mp3,sfx-kit,0.84,"A strong, bright reverse whoosh: air drawn in, building to a sudden stop. For: something collapsing or shrinking into a point."
+sfx-kit/sounds/reverse-whooshes/reverse-whoosh-short-soft.mp3,sfx-kit,0.51,"A short soft reverse whoosh: air drawn in, building to a sudden stop. For: something collapsing or shrinking into a point."
+sfx-kit/sounds/reverse-whooshes/reverse-whoosh-short-strong.mp3,sfx-kit,0.50,"A short strong, bright reverse whoosh: air drawn in, building to a sudden stop. For: something collapsing or shrinking into a point."
+sfx-kit/sounds/appear-and-vanish/appear-burst.mp3,sfx-kit,1.00,"Something bursting apart: a pop, a thump and pieces scattering. For: a bubble or shape bursting."
+sfx-kit/sounds/appear-and-vanish/appear-dissolve.mp3,sfx-kit,1.15,Something dissolving into fine particles that drift away. For: an element dissolving or breaking into particles.
+sfx-kit/sounds/appear-and-vanish/appear-flip-quick.mp3,sfx-kit,0.18,"A card flipping over quickly, landing with a light tap. For: a card flipping to reveal its back."
+sfx-kit/sounds/appear-and-vanish/appear-flip-slow.mp3,sfx-kit,0.44,"A panel turning over slowly, landing softly. For: a big panel or page turning over."
+sfx-kit/sounds/appear-and-vanish/appear-materialise.mp3,sfx-kit,1.21,Something materialising: particles gathering in and settling. For: an element appearing out of particles.
+sfx-kit/sounds/appear-and-vanish/appear-poof.mp3,sfx-kit,0.62,"A poof: something vanishing in a puff of smoke, a few glints as it clears. For: something vanishing, magically."
+sfx-kit/sounds/booms-and-bass/bass-808-long.mp3,sfx-kit,2.55,A long 808-style bass that slides down to F at the end. For: a punchy accent on a beat or a cut.
+sfx-kit/sounds/booms-and-bass/bass-808-medium.mp3,sfx-kit,1.47,An 808-style bass that rings on: a tuned bass kick on C. For: a punchy accent on a beat or a cut.
+sfx-kit/sounds/booms-and-bass/bass-808-short.mp3,sfx-kit,0.68,"A short, punchy 808-style bass: a tuned bass kick on C. For: a punchy accent on a beat or a cut."
+sfx-kit/sounds/booms-and-bass/bass-rumble-long.mp3,sfx-kit,4.68,"A long, deep rumble: a quake building and settling. For: tension building under a scene."
+sfx-kit/sounds/booms-and-bass/bass-rumble-medium.mp3,sfx-kit,2.81,"A low rumble of about three seconds: distant thunder, the ground shaking. For: tension building under a scene."
+sfx-kit/sounds/booms-and-bass/bass-rumble-short.mp3,sfx-kit,1.53,"A quick low rumble, rolling in and away. For: tension building under a scene."
+sfx-kit/sounds/booms-and-bass/bass-sub-drop-long.mp3,sfx-kit,3.91,"A long sub drop of about four seconds, sinking slowly away. For: the moment after a build: a reveal, a logo or a big statement."
+sfx-kit/sounds/booms-and-bass/bass-sub-drop-medium.mp3,sfx-kit,2.15,"A sub drop of about two seconds: deep and falling, felt more than heard. For: the moment after a build: a reveal, a logo or a big statement."
+sfx-kit/sounds/booms-and-bass/bass-sub-drop-short.mp3,sfx-kit,1.18,"A short sub drop: a deep tone dropping away, about a second. For: the moment after a build: a reveal, a logo or a big statement."
+sfx-kit/sounds/booms-and-bass/boom-drop-medium.mp3,sfx-kit,3.44,"A deep drop: a boom sinking, with a low roll under it. For: the reveal after a build (a riser or reverse whoosh into it)."
+sfx-kit/sounds/booms-and-bass/boom-drop-soft.mp3,sfx-kit,2.90,A soft boom that sinks away. For: the reveal after a build (a riser or reverse whoosh into it).
+sfx-kit/sounds/booms-and-bass/boom-drop-strong.mp3,sfx-kit,4.29,"A huge, sinking drop with a rolling rumble: the biggest moment. For: the reveal after a build (a riser or reverse whoosh into it)."
+sfx-kit/sounds/booms-and-bass/boom-hit-medium.mp3,sfx-kit,1.30,"A deep, rounded boom with a warm hall. For: a title card or logo landing with weight."
+sfx-kit/sounds/booms-and-bass/boom-hit-soft.mp3,sfx-kit,1.02,"A soft, deep boom: a big drum struck gently in a hall. For: a title card or logo landing with weight."
+sfx-kit/sounds/booms-and-bass/boom-hit-strong.mp3,sfx-kit,1.69,"A big, deep boom that fills the room. For: a title card or logo landing with weight."
+sfx-kit/sounds/data/data-bar-grow.mp3,sfx-kit,0.35,A quick upward swish that lands on a tick: a bar growing to its value. For: a bar in a chart growing.
+sfx-kit/sounds/data/data-chart-reveal.mp3,sfx-kit,0.83,A soft swell with a few glints: a chart appearing. For: a chart or graph appearing.
+sfx-kit/sounds/data/data-countup-long.mp3,sfx-kit,2.22,A long count-up of about 2.2 seconds. For: a statistic counting up to its value.
+sfx-kit/sounds/data/data-countup-medium.mp3,sfx-kit,1.22,A count-up of about 1.2 seconds: ticks that speed up and settle. For: a statistic counting up to its value.
+sfx-kit/sounds/data/data-countup-short.mp3,sfx-kit,0.62,"A short count-up: ticks that speed up and settle, about 0.6 seconds. For: a statistic counting up to its value."
+sfx-kit/sounds/data/data-decrease-long.mp3,sfx-kit,2.22,"A long count-down of about 2.2 seconds. For: a cost, price or time coming down."
+sfx-kit/sounds/data/data-decrease-medium.mp3,sfx-kit,1.22,"A count-down of about 1.2 seconds: a value easing down. For: a cost, price or time coming down."
+sfx-kit/sounds/data/data-decrease-short.mp3,sfx-kit,0.62,"A short count-down: ticks that speed up and settle, falling a little, about 0.6 seconds. For: a cost, price or time coming down."
+sfx-kit/sounds/data/data-number-land.mp3,sfx-kit,0.23,"A woody knock with a small, bright ping: a number landing. For: the final number of a count-up landing."
+sfx-kit/sounds/data/data-progress-long.mp3,sfx-kit,1.98,A two-second progress fill. For: a progress bar filling.
+sfx-kit/sounds/data/data-progress-short.mp3,sfx-kit,0.99,A one-second progress fill: rising air with soft ticks filling in. For: a progress bar filling.
+sfx-kit/sounds/data/data-tick.mp3,sfx-kit,0.02,"A single soft, woody tick: one step of a number changing. For: a number stepping up or down."
+sfx-kit/sounds/keyboard/keyboard-letter-firm.mp3,sfx-kit,0.08,"A firm, crisp keypress. For: one character appearing."
+sfx-kit/sounds/keyboard/keyboard-letter-medium.mp3,sfx-kit,0.08,A natural keypress: the key going down and coming back up. For: one character appearing.
+sfx-kit/sounds/keyboard/keyboard-letter-soft.mp3,sfx-kit,0.09,A soft keypress and its quiet release. For: one character appearing.
+sfx-kit/sounds/keyboard/keyboard-return-firm.mp3,sfx-kit,0.09,"A firm, decisive Return: send, submit, done. For: pressing Enter to send, submit or search."
+sfx-kit/sounds/keyboard/keyboard-return-medium.mp3,sfx-kit,0.10,"A Return key press: a fuller knock with a hint of rattle. For: pressing Enter to send, submit or search."
+sfx-kit/sounds/keyboard/keyboard-return-soft.mp3,sfx-kit,0.11,"A soft press of the Return key, a little fuller than a letter. For: pressing Enter to send, submit or search."
+sfx-kit/sounds/keyboard/keyboard-space-firm.mp3,sfx-kit,0.12,A firm space bar: a deeper knock and a clear release. For: a word finishing in a typing animation.
+sfx-kit/sounds/keyboard/keyboard-space-medium.mp3,sfx-kit,0.10,A space bar press with a hint of stabiliser rattle. For: a word finishing in a typing animation.
+sfx-kit/sounds/keyboard/keyboard-space-soft.mp3,sfx-kit,0.12,"A soft space bar press, a little lower and wider than a key. For: a word finishing in a typing animation."
+sfx-kit/sounds/keyboard/keyboard-typing-quick-long.mp3,sfx-kit,3.15,Quick typing for a full line of text. For: text being typed into a field or document.
+sfx-kit/sounds/keyboard/keyboard-typing-quick-medium.mp3,sfx-kit,1.66,"Quick, fluent typing, about a short phrase. For: text being typed into a field or document."
+sfx-kit/sounds/keyboard/keyboard-typing-quick-short.mp3,sfx-kit,0.73,A quick burst of typing: a word or two. For: text being typed into a field or document.
+sfx-kit/sounds/keyboard/keyboard-typing-steady-long.mp3,sfx-kit,3.08,Steady typing for a full line of text. For: text being typed into a field or document.
+sfx-kit/sounds/keyboard/keyboard-typing-steady-medium.mp3,sfx-kit,1.53,"Steady typing, about a short phrase. For: text being typed into a field or document."
+sfx-kit/sounds/keyboard/keyboard-typing-steady-short.mp3,sfx-kit,0.79,A short burst of steady typing: a word or two. For: text being typed into a field or document.
+sfx-kit/sounds/shimmers/shimmer-long-bright.mp3,sfx-kit,2.07,"A long shimmer: a bright cloud of glassy glints. For: positive reveals: a result, a product, a logo."
+sfx-kit/sounds/shimmers/shimmer-long-soft.mp3,sfx-kit,1.92,"A long shimmer: a few soft, glassy glints that ring out gently. For: gentle highlights: a feature, a benefit, a tick."
+sfx-kit/sounds/shimmers/shimmer-long-sparkle.mp3,sfx-kit,1.85,"A long shimmer: a dense, tinkling sparkle, high and light. For: magic moments: something new, delightful or premium."
+sfx-kit/sounds/shimmers/shimmer-medium-bright.mp3,sfx-kit,1.11,"A shimmer: a bright cloud of glassy glints. For: positive reveals: a result, a product, a logo."
+sfx-kit/sounds/shimmers/shimmer-medium-soft.mp3,sfx-kit,1.13,"A shimmer: a few soft, glassy glints that ring out gently. For: gentle highlights: a feature, a benefit, a tick."
+sfx-kit/sounds/shimmers/shimmer-medium-sparkle.mp3,sfx-kit,1.10,"A shimmer: a dense, tinkling sparkle, high and light. For: magic moments: something new, delightful or premium."
+sfx-kit/sounds/shimmers/shimmer-short-bright.mp3,sfx-kit,0.51,"A short shimmer: a bright cloud of glassy glints. For: positive reveals: a result, a product, a logo."
+sfx-kit/sounds/shimmers/shimmer-short-soft.mp3,sfx-kit,0.48,"A short shimmer: a few soft, glassy glints that ring out gently. For: gentle highlights: a feature, a benefit, a tick."
+sfx-kit/sounds/shimmers/shimmer-short-sparkle.mp3,sfx-kit,0.53,"A short shimmer: a dense, tinkling sparkle, high and light. For: magic moments: something new, delightful or premium."
+sfx-kit/sounds/impacts/impact-deep-firm.mp3,sfx-kit,1.15,"A deep, booming knock: a big object landing on a wooden stage. For: big, weighty landings with real bass."
+sfx-kit/sounds/impacts/impact-deep-hard.mp3,sfx-kit,1.21,"A deep, hard hit: a crisp crack over a heavy, rumbling low end. For: big, weighty landings with real bass."
+sfx-kit/sounds/impacts/impact-deep-soft.mp3,sfx-kit,1.28,"A deep, bass-heavy thud: something big landing on something soft. For: big, weighty landings with real bass."
+sfx-kit/sounds/impacts/impact-heavy-firm.mp3,sfx-kit,0.30,"A deep, weighty knock: a heavy object landing on a wooden floor. For: big elements landing."
+sfx-kit/sounds/impacts/impact-heavy-hard.mp3,sfx-kit,0.30,"A big, solid hit: crisp on top and deep underneath. For: big elements landing."
+sfx-kit/sounds/impacts/impact-heavy-soft.mp3,sfx-kit,0.32,"A heavy, muffled thump: weight landing on something soft. For: big elements landing."
+sfx-kit/sounds/impacts/impact-light-firm.mp3,sfx-kit,0.10,A light wooden tap: a small object set down on a table. For: small elements landing or snapping into place.
+sfx-kit/sounds/impacts/impact-light-hard.mp3,sfx-kit,0.09,"A light, crisp tick: a small, hard object landing on stone. For: small elements landing or snapping into place."
+sfx-kit/sounds/impacts/impact-light-soft.mp3,sfx-kit,0.17,"A light, muffled landing: something small dropping onto a cushion. For: small elements landing or snapping into place."
+sfx-kit/sounds/impacts/impact-medium-firm.mp3,sfx-kit,0.17,A solid knock: a medium-sized object landing on wood. For: cards and panels landing.
+sfx-kit/sounds/impacts/impact-medium-hard.mp3,sfx-kit,0.16,"A crisp, solid hit with a short, bright edge. For: cards and panels landing."
+sfx-kit/sounds/impacts/impact-medium-soft.mp3,sfx-kit,0.21,"A soft, padded thud: something landing on fabric. For: cards and panels landing."
+sfx-kit/sounds/bounce-spin-zoom/move-bounce.mp3,sfx-kit,0.93,"A rubber ball bouncing to rest: bonk, bonk, bonk-bonk-bonk. For: elements bouncing into place."
+sfx-kit/sounds/bounce-spin-zoom/move-spin.mp3,sfx-kit,1.14,"Something spinning fast, whirring up and winding down. For: a logo, icon or wheel spinning."
+sfx-kit/sounds/bounce-spin-zoom/move-spring.mp3,sfx-kit,0.90,A coiled spring flicked: a wobbling boing. For: something springing up or popping out.
+sfx-kit/sounds/bounce-spin-zoom/move-zoom-in.mp3,sfx-kit,0.57,Zooming in: air rushing nearer and rising to the moment it arrives. For: zooming into a detail or a screen.
+sfx-kit/sounds/bounce-spin-zoom/move-zoom-out.mp3,sfx-kit,0.55,Zooming out: air falling away as it recedes. For: zooming out to the bigger picture.
+sfx-kit/sounds/writing-and-drawing/writing-chalk-draw.mp3,sfx-kit,1.01,"Chalk on a blackboard, drawing a few long strokes. For: lines, arrows, shapes and diagrams being drawn."
+sfx-kit/sounds/writing-and-drawing/writing-chalk-tick.mp3,sfx-kit,0.24,"Chalk on a blackboard, ticking a box. For: a checkbox being ticked."
+sfx-kit/sounds/writing-and-drawing/writing-chalk-write.mp3,sfx-kit,1.37,"Chalk on a blackboard, writing a word or two. For: handwritten words appearing."
+sfx-kit/sounds/writing-and-drawing/writing-eraser.mp3,sfx-kit,0.76,A rubber eraser rubbing out pencil on paper. For: mistakes being rubbed out.
+sfx-kit/sounds/writing-and-drawing/writing-highlighter.mp3,sfx-kit,0.38,A highlighter swept across a line of text. For: highlighting a key line or number.
+sfx-kit/sounds/writing-and-drawing/writing-marker-draw.mp3,sfx-kit,1.06,"A marker on a whiteboard, drawing a few long strokes. For: lines, arrows, shapes and diagrams being drawn."
+sfx-kit/sounds/writing-and-drawing/writing-marker-tick.mp3,sfx-kit,0.24,"A marker on a whiteboard, ticking a box. For: a checkbox being ticked."
+sfx-kit/sounds/writing-and-drawing/writing-marker-write.mp3,sfx-kit,1.34,"A marker on a whiteboard, writing a word or two. For: handwritten words appearing."
+sfx-kit/sounds/writing-and-drawing/writing-pen-draw.mp3,sfx-kit,1.27,"A pen on paper, drawing a few long strokes. For: lines, arrows, shapes and diagrams being drawn."
+sfx-kit/sounds/writing-and-drawing/writing-pen-tick.mp3,sfx-kit,0.24,"A pen on paper, ticking a box. For: a checkbox being ticked."
+sfx-kit/sounds/writing-and-drawing/writing-pen-write.mp3,sfx-kit,1.33,"A pen on paper, writing a word or two. For: handwritten words appearing."
+sfx-kit/sounds/writing-and-drawing/writing-pencil-draw.mp3,sfx-kit,1.45,"A pencil on paper, drawing a few long strokes. For: lines, arrows, shapes and diagrams being drawn."
+sfx-kit/sounds/writing-and-drawing/writing-pencil-tick.mp3,sfx-kit,0.24,"A pencil on paper, ticking a box. For: a checkbox being ticked."
+sfx-kit/sounds/writing-and-drawing/writing-pencil-write.mp3,sfx-kit,1.19,"A pencil on paper, writing a word or two. For: handwritten words appearing."
+sfx-kit/sounds/writing-and-drawing/writing-scribble.mp3,sfx-kit,1.00,"A quick, busy pencil scribble. For: scribbling out a mistake."
+sfx-kit/sounds/writing-and-drawing/writing-wipe.mp3,sfx-kit,0.74,A whiteboard eraser wiping the board clean. For: clearing a whiteboard between scenes.
+sfx-kit/sounds/digital/digital-blip-clear.mp3,sfx-kit,0.16,"A clean, bright blip. For: small digital events: a data point, a selection."
+sfx-kit/sounds/digital/digital-blip-subtle.mp3,sfx-kit,0.14,"A soft, low digital blip. For: small digital events: a data point, a selection."
+sfx-kit/sounds/digital/digital-breach.mp3,sfx-kit,0.92,"A security breach: an urgent two-tone alarm, three times. For: a security breach or threat detected."
+sfx-kit/sounds/digital/digital-corrupt.mp3,sfx-kit,0.65,"Data corrupting: a slice of data stuttering, crushed and smeared. For: a data error or a corrupted file."
+sfx-kit/sounds/digital/digital-decrypt.mp3,sfx-kit,1.26,"Decrypted: a scramble slowing and resolving into a clean, rising chime. For: decrypted, unlocked, access granted."
+sfx-kit/sounds/digital/digital-denied.mp3,sfx-kit,0.35,"Access denied: two short, low buzzes. For: access denied, a wrong password, a blocked action."
+sfx-kit/sounds/digital/digital-glitch-clear.mp3,sfx-kit,0.24,"A crisp little glitch, stepping in pitch. For: a digital error or interference."
+sfx-kit/sounds/digital/digital-glitch-subtle.mp3,sfx-kit,0.16,"A gentle, clean stutter. For: a digital error or interference."
+sfx-kit/sounds/digital/digital-hacker.mp3,sfx-kit,1.57,"Hacker chatter: a terminal pouring out data in tiny ticks and blips. For: hacking, code running, a terminal at work."
+sfx-kit/sounds/digital/digital-interference.mp3,sfx-kit,0.87,Electrical interference: a buzz stuttering on and off with crackle. For: a signal being disrupted or hacked.
+sfx-kit/sounds/digital/digital-power-down.mp3,sfx-kit,0.88,"A device powering down: a click, then its hum sinking away. For: a device or screen switching off."
+sfx-kit/sounds/digital/digital-power-up.mp3,sfx-kit,1.13,"A device powering up: a click, its hum rising, a ping when it's ready. For: a device or screen switching on."
+sfx-kit/sounds/digital/digital-process-clear.mp3,sfx-kit,1.10,"Busy processing: a bright, steady run of pips. For: something loading or computing."
+sfx-kit/sounds/digital/digital-process-subtle.mp3,sfx-kit,1.12,Quiet processing: a soft run of tiny pips. For: something loading or computing.
+sfx-kit/sounds/digital/digital-radio.mp3,sfx-kit,1.63,"A radio being tuned: static, whistles sweeping past, snatches of stations. For: searching for a signal, scanning channels."
+sfx-kit/sounds/digital/digital-scan-clear.mp3,sfx-kit,0.84,"A clean scan: a defined tone gliding up, pulsing. For: scanning a document, face or code."
+sfx-kit/sounds/digital/digital-scan-subtle.mp3,sfx-kit,0.84,"A soft scan: a gentle tone gliding up with slow pulses. For: scanning a document, face or code."
+sfx-kit/sounds/digital/digital-scramble.mp3,sfx-kit,0.95,"Scrambling: rapid random pips, like text decoding. For: text or code decoding or scrambling."
+sfx-kit/sounds/digital/digital-signal-drop.mp3,sfx-kit,0.79,"A signal failing: a tone stuttering, sagging and cutting out. For: a connection lost: a call, a stream, a network."
+sfx-kit/sounds/digital/digital-static.mp3,sfx-kit,0.65,A burst of TV static: bright snow with a faint buzz in it. For: a screen fuzzing or switching channel.
+sfx-kit/sounds/time/time-alarm.mp3,sfx-kit,2.31,"An alarm clock ringing: a hammer rattling between two bells. For: wake-up calls, reminders."
+sfx-kit/sounds/time/time-clock-fast.mp3,sfx-kit,2.53,"Fast, urgent ticking: twice a second. For: time running out, urgency."
+sfx-kit/sounds/time/time-clock.mp3,sfx-kit,3.04,"A clock ticking: tick, tock, once a second. For: time passing, waiting."
+sfx-kit/sounds/time/time-countdown.mp3,sfx-kit,3.60,"A countdown: three beeps a second apart, then a higher beep on go. For: 3, 2, 1, go: launches and starts."
+sfx-kit/sounds/time/time-stopwatch.mp3,sfx-kit,1.63,"A stopwatch: a click to start, fine ticking, a click to stop. For: timing something: speed, records, races."
+sfx-kit/sounds/time/time-timer.mp3,sfx-kit,1.10,"A timer finishing: a click and a bright ting-ting. For: time's up, done, ready."
+sfx-kit/sounds/phone/phone-keypad.mp3,sfx-kit,1.12,"Six keys dialled, each with its keypad tone. For: dialling a number."
+sfx-kit/sounds/phone/phone-ring-classic.mp3,sfx-kit,2.91,"A classic telephone ring: bells rattling, twice. For: a call in a classic or retro scene."
+sfx-kit/sounds/phone/phone-ring-modern.mp3,sfx-kit,2.08,"A modern ringtone: a short kalimba figure, played twice. For: an incoming call on a smartphone."
+sfx-kit/sounds/phone/phone-vibrate-hand.mp3,sfx-kit,0.34,A phone buzzing once in the hand. For: a quick alert on a phone in hand.
+sfx-kit/sounds/phone/phone-vibrate-table.mp3,sfx-kit,1.12,"A phone vibrating on a table, twice: a buzzing rattle. For: a message or call arriving on a phone."
+sfx-kit/sounds/pops/pop-large-bubble.mp3,sfx-kit,0.21,"A deep, round bubble bloop. For: playful appear moments."
+sfx-kit/sounds/pops/pop-large-in.mp3,sfx-kit,0.11,"A full, round pop with a little puff of air. For: elements appearing or scaling up into view."
+sfx-kit/sounds/pops/pop-large-out.mp3,sfx-kit,0.11,"A low, soft pop that sinks away. For: elements disappearing or scaling down."
+sfx-kit/sounds/pops/pop-medium-bubble.mp3,sfx-kit,0.13,A clean bubble plip with a small one after it. For: playful appear moments.
+sfx-kit/sounds/pops/pop-medium-in.mp3,sfx-kit,0.06,"A round, friendly pop that lifts into place. For: elements appearing or scaling up into view."
+sfx-kit/sounds/pops/pop-medium-out.mp3,sfx-kit,0.07,A soft pop that falls away as something disappears. For: elements disappearing or scaling down.
+sfx-kit/sounds/pops/pop-small-bubble.mp3,sfx-kit,0.08,"A tiny water-bubble blip, light and quick. For: playful appear moments."
+sfx-kit/sounds/pops/pop-small-in.mp3,sfx-kit,0.04,"A tiny, bright pop that lifts as it appears. For: elements appearing or scaling up into view."
+sfx-kit/sounds/pops/pop-small-out.mp3,sfx-kit,0.05,"A tiny, soft pop that drops away. For: elements disappearing or scaling down."
+sfx-kit/sounds/celebration/celebration-applause-big.mp3,sfx-kit,4.58,A crowd applauding in a hall. For: a big achievement or launch.
+sfx-kit/sounds/celebration/celebration-applause-small.mp3,sfx-kit,2.94,A few people applauding warmly. For: praise for a person or a team.
+sfx-kit/sounds/celebration/celebration-confetti.mp3,sfx-kit,2.05,"A burst of confetti: a soft puff, then tiny paper flakes falling. For: confetti falling on screen."
+sfx-kit/sounds/celebration/celebration-fireworks.mp3,sfx-kit,3.33,"A firework: a rocket whistling up, a boom and a crackling shower. For: big launches and grand openings."
+sfx-kit/sounds/celebration/celebration-popper.mp3,sfx-kit,0.95,"A party popper: a sharp pop and streamers rustling out. For: congratulations, birthdays, anniversaries."
+sfx-kit/sounds/shape-changes/transform-deflate.mp3,sfx-kit,0.89,"Air going out of a balloon, its note falling, the neck fluttering. For: a shape or balloon going flat."
+sfx-kit/sounds/shape-changes/transform-empty.mp3,sfx-kit,0.95,Water draining away with a gurgle. For: something running out or draining.
+sfx-kit/sounds/shape-changes/transform-fill.mp3,sfx-kit,1.22,"Water filling a glass, its note rising as it fills. For: a container or bar filling up."
+sfx-kit/sounds/shape-changes/transform-grow.mp3,sfx-kit,0.69,"Something growing: a swell of air rising, with a stretching creak. For: a shape, icon or chart growing."
+sfx-kit/sounds/shape-changes/transform-inflate.mp3,sfx-kit,0.89,"A balloon inflating: air rushing in, its note rising. For: a shape or balloon growing."
+sfx-kit/sounds/shape-changes/transform-morph.mp3,sfx-kit,0.80,"A soft, liquid morph: a shape reshaping itself. For: a shape morphing into another."
+sfx-kit/sounds/shape-changes/transform-shrink.mp3,sfx-kit,0.60,"Something shrinking: air falling away, tucking in at the end. For: a shape or icon shrinking away."
+sfx-kit/sounds/shape-changes/transform-stretch.mp3,sfx-kit,0.60,"Rubber stretching, squeaking higher as it tightens. For: a shape stretching or pulling."
+sfx-kit/sounds/risers-and-fallers/faller-1s-soft.mp3,sfx-kit,0.86,"A 1-second soft, airy fall from its peak, descending and settling. For: something leaving, dropping or powering down."
+sfx-kit/sounds/risers-and-fallers/faller-1s-strong.mp3,sfx-kit,0.88,"A 1-second strong, bright fall from its peak, descending and settling. For: something leaving, dropping or powering down."
+sfx-kit/sounds/risers-and-fallers/faller-2s-soft.mp3,sfx-kit,1.83,"A 2-second soft, airy fall from its peak, descending and settling. For: something leaving, dropping or powering down."
+sfx-kit/sounds/risers-and-fallers/faller-2s-strong.mp3,sfx-kit,1.88,"A 2-second strong, bright fall from its peak, descending and settling. For: something leaving, dropping or powering down."
+sfx-kit/sounds/risers-and-fallers/faller-4s-soft.mp3,sfx-kit,3.86,"A 4-second soft, airy fall from its peak, descending and settling. For: something leaving, dropping or powering down."
+sfx-kit/sounds/risers-and-fallers/faller-4s-strong.mp3,sfx-kit,3.87,"A 4-second strong, bright fall from its peak, descending and settling. For: something leaving, dropping or powering down."
+sfx-kit/sounds/risers-and-fallers/riser-1s-soft.mp3,sfx-kit,1.19,"A 1-second soft, airy rise that builds to its peak at the end. For: building up to a reveal: a logo, a product, a big number."
+sfx-kit/sounds/risers-and-fallers/riser-1s-strong.mp3,sfx-kit,1.22,"A 1-second strong, bright rise that builds to its peak at the end. For: building up to a reveal: a logo, a product, a big number."
+sfx-kit/sounds/risers-and-fallers/riser-2s-soft.mp3,sfx-kit,2.19,"A 2-second soft, airy rise that builds to its peak at the end. For: building up to a reveal: a logo, a product, a big number."
+sfx-kit/sounds/risers-and-fallers/riser-2s-strong.mp3,sfx-kit,2.19,"A 2-second strong, bright rise that builds to its peak at the end. For: building up to a reveal: a logo, a product, a big number."
+sfx-kit/sounds/risers-and-fallers/riser-4s-soft.mp3,sfx-kit,4.18,"A 4-second soft, airy rise that builds to its peak at the end. For: building up to a reveal: a logo, a product, a big number."
+sfx-kit/sounds/risers-and-fallers/riser-4s-strong.mp3,sfx-kit,4.19,"A 4-second strong, bright rise that builds to its peak at the end. For: building up to a reveal: a logo, a product, a big number."
