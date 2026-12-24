@@ -15,7 +15,7 @@ A arma é o cartão de visita do jogador. Ela sempre aparece no boneco e vai de 
 8. Qualquer arma pode chegar ao +15; a cor depende do nível, não da arma.
 
 ## Cores
-O brilho parece nascer de dentro da arma: a peça acende por dentro, o contorno segue o formato dela e a luz vaza em volta, ficando fraca nas pontas. A cor vem só do nível; a mesma arma passa por todas.
+O miolo da arma fica limpo, dando para ver o material. A luz se concentra na borda, com um contorno claro bem no limite da peça, e a cor do nível se espalha para fora em volta dela. A cor vem só do nível; a mesma arma passa por todas.
 
 | Nosso nível | Equivale no Lineage | Cor | Efeito |
 |---|---|---|---|
@@ -24,11 +24,11 @@ O brilho parece nascer de dentro da arma: a peça acende por dentro, o contorno 
 | +6 | +6 | azul clarinho | suave |
 | +7 | +7 e +8 | azul claro | já dá para ver de longe |
 | +8 | +9 | azul médio | halo do formato da arma |
-| +9 | +10 e +11 | azul forte | luz no centro da arma |
+| +9 | +10 e +11 | azul forte | contorno mais claro, halo largo |
 | +10 | +12 e +13 | azul escuro forte | membrana em volta |
 | +11 | +15 | azul puro | o azul mais intenso |
 | +12 | +16 | vermelho escuro | troca de cor: todo mundo nota |
-| +13 | +18 | vermelho forte | raios saindo do centro |
+| +13 | +18 | vermelho forte | raios curtos saindo de trás da arma |
 | +14 | +20 | vermelho vivo | membrana pulsando |
 | +15 | nosso | vermelho com clarão branco e dourado | raios fortes, faíscas, rastro ao atacar |
 
@@ -83,3 +83,4 @@ Chances são [ASSUMPTION] e valem para falha que só gasta o material. Se a arma
 ## History
 - 2026-12-24: designed.
 - 2026-12-24: cores refeitas pela tabela do Lineage clássico; roxo retirado.
+- 2026-12-24: miolo limpo e luz na borda e para fora, a pedido do dono.

@@ -17,7 +17,7 @@ const L=[...Array(5).fill([0,0,0,0,'Sem brilho']),
 [120,6,4,.6,'Vira vermelho escuro'],[190,6,4,.85,'Vermelho forte, com raios'],
 [255,10,8,1,'Vermelho vivo pulsando'],[255,20,10,1,'Vermelho com clarão branco e dourado, raios e faíscas']];
 const P=(s)=>new Path2D(s),W=[
-{r:-.62,g:'M-42-9L92-8L130 0L92 8L-42 9ZM-52-27Q-36-13-40 0Q-36 13-52 27L-59 21Q-50 0-59-21Z',c:[-46,0],q:[['M-98-4H-52V4H-98Z','#5b3a24'],['M-108 0L-100-8L-92 0L-100 8Z','#b98a35'],['M-52-27Q-36-13-40 0Q-36 13-52 27L-59 21Q-50 0-59-21Z','#b98a35'],['M-42-9L92-8L130 0L-42 0Z','#d5dbe2'],['M-42 0L130 0L92 8L-42 9Z','#929ca8']]},
+{r:-.62,g:'M-42-9L92-8L130 0L92 8L-42 9ZM-52-27Q-36-13-40 0Q-36 13-52 27L-59 21Q-50 0-59-21Z',c:[-46,0],q:[['M-98-4H-52V4H-98Z','#5b3a24'],['M-108 0L-100-8L-92 0L-100 8Z','#b98a35'],['M-52-27Q-36-13-40 0Q-36 13-52 27L-59 21Q-50 0-59-21Z','#b98a35'],['M-42-9L92-8L130 0L-42 0Z','#d5dbe2'],['M-42 0L130 0L92 8L-42 9Z','#8791a0'],['M-42-.7L122 0L-42 .7Z','#5d6776']]},
 {r:0,g:'M-132-30Q-95 8-52 14Q-22 16 0 30Q22 16 52 14Q95 8 132-30Q104 24 56 28Q22 30 0 46Q-22 30-56 28Q-104 24-132-30Z',c:[0,30],q:[['M-132-31L0-28L132-31L132-29.500L0-26.500L-132-29.500Z','#cfc8b8'],['M-132-30Q-95 8-52 14Q-22 16 0 30Q22 16 52 14Q95 8 132-30Q104 24 56 28Q22 30 0 46Q-22 30-56 28Q-104 24-132-30Z','#7a4e2c'],['M-12 24L0 16L12 24L8 42L0 50L-8 42Z','#c79a45']]},
 {r:-.95,g:'M62-5H78Q74-34 104-36Q88-24 94-12Q112-12 112 0Q112 12 94 12Q88 24 104 36Q74 34 78 5H62Z',c:[98,0],q:[['M-128-4H72V4H-128Z','#6b4529'],['M62-6H80V6H62Z','#b98a35'],['M78-5Q74-34 104-36Q88-24 92-5ZM78 5Q74 34 104 36Q88 24 92 5Z','#b98a35'],['M87 0A12 12 0 1 0 111 0A12 12 0 1 0 87 0Z','#cfe0ea']]}];
 W.forEach(w=>{w.g=P(w.g);w.q=w.q.map(a=>[P(a[0]),a[1]])});
@@ -30,15 +30,22 @@ const pu=l>=14?.82+.18*Math.sin(t*4):l>=9?.94+.06*Math.sin(t*2.5):1,col=a=>`rgba
 x.setTransform(s,0,0,s,0,0);x.globalCompositeOperation='source-over';x.fillStyle='#17150f';x.fillRect(0,0,340,270);
 x.strokeStyle='#231f16';x.lineWidth=2;for(let i=0;i<8;i++){x.beginPath();x.moveTo(0,i*42-10);x.lineTo(340,i*42+18);x.moveTo(i*52,0);x.lineTo(i*52-30,270);x.stroke()}
 x.translate(170,w==1?125:135);x.rotate(p.r);
-if(k){x.save();x.globalCompositeOperation='lighter';const F=6000;const co=Math.cos(p.r),si=Math.sin(p.r);
-const halo=(bl,a,wd)=>{x.save();x.shadowColor=col(a*pu);x.shadowBlur=bl*s;x.shadowOffsetX=F;x.shadowOffsetY=0;x.translate(-F/s*co,F/s*si);x.fillStyle=x.strokeStyle='#000';x.lineWidth=wd;x.lineJoin='round';x.fill(p.g);if(wd)x.stroke(p.g);x.restore()};
-halo(16+22*k,k,4+16*k);halo(10+8*k,k,2+8*k);if(l>=8)halo(12,.8*k,8);if(l>=10){const e=l==12?.4:l==13?.7:.95;halo(34,e,26);halo(5,e,9)}x.restore()}
+const mx=(m,al)=>`rgba(${r+(255-r)*m|0},${g+(255-g)*m|0},${b+(255-b)*m|0},${al})`,hi=l>=10?1:0;
+if(k){x.save();x.lineJoin='round';x.globalCompositeOperation='lighter';
+// 1) fora: halo da cor do nivel (so a sombra do contorno; no maximo 5 sombras por quadro)
+const F=6000,u=(l==12?.62:1)*pu,co=Math.cos(p.r),si=Math.sin(p.r),halo=(bl,cl,wd)=>{x.save();x.shadowColor=cl;x.shadowBlur=bl*s;x.shadowOffsetX=F;x.shadowOffsetY=0;x.translate(-F/s*co,F/s*si);x.strokeStyle='#000';x.lineWidth=wd;x.stroke(p.g);x.restore()};
+halo(16+20*k,col(k*u),6+16*k);halo(9+7*k,col(k*u),4+9*k);if(l>=8)halo(10,col(.8*k*u),10);if(hi)halo(30,col((l==12?.35:.85)*pu),24);halo(4,mx(l==12?0:.2,k*u),3+4*k);
+// 2) clarao e raios saem de tras da arma
+x.save();x.translate(p.c[0],p.c[1]);if(l>=9){const R=(14+(l-9)*3.5)*pu,q=x.createRadialGradient(0,0,0,0,0,R);q.addColorStop(0,mx(.7,.7));q.addColorStop(.5,col(.4));q.addColorStop(1,col(0));x.fillStyle=q;x.beginPath();x.arc(0,0,R,0,7);x.fill()}
+if(l>=13)for(let i=0;i<12;i++){const a=i*2.399+t*.12,e=(26+(i*37)%16+(l-13)*5)*(.85+.15*Math.sin(t*3+i)),q=x.createLinearGradient(0,0,Math.cos(a)*e,Math.sin(a)*e);q.addColorStop(0,mx(.8,.8));q.addColorStop(.5,mx(.45,.5));q.addColorStop(1,col(0));x.fillStyle=q;x.beginPath();x.moveTo(Math.cos(a+1.57)*1.8,Math.sin(a+1.57)*1.8);x.lineTo(Math.cos(a)*e,Math.sin(a)*e);x.lineTo(Math.cos(a-1.57)*1.8,Math.sin(a-1.57)*1.8);x.fill()}x.restore();
+// 3) borda clara: a arma cobre a metade de dentro do traco
+x.globalCompositeOperation='source-over';x.strokeStyle=mx(l==12?.66:.86,Math.min(1,.2+.95*k)*(.7+.3*pu));x.lineWidth=1.4+3.8*k;x.stroke(p.g);x.restore()}
+// 4) a arma, opaca, por cima de tudo
 for(const[a,f]of p.q){x.fillStyle=f;x.fill(a)}
-if(k){x.save();x.clip(p.g);x.globalCompositeOperation='lighter';x.fillStyle=col(.18+.42*k);x.fillRect(-150,-60,300,120);
-const o=((t*.45)%1.5)*300-190,gr=x.createLinearGradient(o,0,o+70,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,255,255,${.15+.55*k})`);gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(-150,-60,300,120);x.restore();
-x.save();x.globalCompositeOperation='lighter';if(l>=10){x.strokeStyle=col(.75*pu);x.lineWidth=1.5;x.stroke(p.g)}
-x.translate(p.c[0],p.c[1]);if(l>=9){const R=(l-7)*6*pu,q=x.createRadialGradient(0,0,0,0,0,R);q.addColorStop(0,`rgba(255,255,255,${.45+.06*(l-9)})`);q.addColorStop(.35,col(.5));q.addColorStop(1,col(0));x.fillStyle=q;x.beginPath();x.arc(0,0,R,0,7);x.fill()}
-if(l>=13)for(let i=0;i<14;i++){const a=i*2.399+t*.12,e=(26+((i*37)%30))*(l-10)/3*(.8+.2*Math.sin(t*3+i));const q=x.createLinearGradient(0,0,Math.cos(a)*e,Math.sin(a)*e);q.addColorStop(0,'rgba(255,255,255,.7)');q.addColorStop(1,col(0));x.fillStyle=q;x.beginPath();x.moveTo(Math.cos(a+1.57)*2,Math.sin(a+1.57)*2);x.lineTo(Math.cos(a)*e,Math.sin(a)*e);x.lineTo(Math.cos(a-1.57)*2,Math.sin(a-1.57)*2);x.fill()}x.restore();
+// 5) luz de dentro: forte na beirada, some antes do centro
+if(k){x.save();x.clip(p.g);x.lineJoin='round';
+for(const[wd,al]of[[8,.12],[5,.22],[2.6,.45]]){x.strokeStyle=col(al*k*pu);x.lineWidth=wd;x.stroke(p.g)}
+x.globalCompositeOperation='lighter';const o=((t*.45)%1.5)*300-190,gr=x.createLinearGradient(o,0,o+16,5);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,255,255,${.06+.12*k})`);gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(-150,-60,300,120);x.restore();
 if(l==15){x.setTransform(s,0,0,s,170*s,135*s);x.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const f=(t*.35+i*.137)%1,a=i*2.399,q=40+((i*53)%95);x.fillStyle=`rgba(255,${190+i%60},120,${Math.sin(f*3.14)})`;x.beginPath();x.arc(Math.cos(a)*q,Math.sin(a)*q*.75-f*34,1.2+i%3*.5,0,7);x.fill()}x.globalCompositeOperation='source-over'}}}
 function say(){v.textContent='+'+n.value;d.textContent=L[n.value][4];c.setAttribute('aria-label',bs[w].textContent+' no nível +'+n.value+': '+L[n.value][4]);if(still)draw(.9)}
 n.oninput=say;bs.forEach((e,i)=>e.onclick=()=>{w=i;bs.forEach((f,j)=>f.setAttribute('aria-pressed',j==i));mark();say()});
