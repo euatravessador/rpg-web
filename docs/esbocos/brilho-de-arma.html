@@ -1,0 +1,46 @@
+<h2 class="sr-only">Esboço do brilho da arma do nível 0 ao 15, com espada, arco e cajado</h2>
+<canvas id="c" role="img" aria-label="Espada no nível +5, azul clarinho" style="width:100%;display:block;border-radius:12px;background:#17150f"></canvas>
+<div style="display:flex;align-items:center;gap:12px;margin:16px 0 4px">
+<label for="n" style="font-size:14px;color:var(--text-secondary)">Nível</label>
+<input id="n" type="range" min="0" max="15" step="1" value="5" style="flex:1;min-width:0">
+<span id="v" style="font-size:22px;font-weight:500;min-width:44px;text-align:right">+5</span></div>
+<p id="d" aria-live="polite" aria-atomic="true" style="font-size:14px;margin:0 0 12px;color:var(--text-secondary)"></p>
+<div id="b" style="display:flex;gap:8px"><button aria-pressed="true" style="flex:1;min-height:44px">Espada</button><button aria-pressed="false" style="flex:1;min-height:44px">Arco</button><button aria-pressed="false" style="flex:1;min-height:44px">Cajado</button></div>
+<script>
+(()=>{
+const L=[...Array(5).fill([0,0,0,0,'Sem brilho']),
+[150,205,255,.22,'Azul clarinho, quase sumindo'],[125,190,255,.36,'Azul claro suave'],[95,165,255,.5,'Azul claro firme'],
+[50,110,255,.62,'Azul'],[34,85,255,.74,'Azul médio'],[22,62,255,.87,'Azul forte'],[15,40,255,1,'Azul escuro intenso'],
+[70,22,255,1,'Azul virando roxo, com membrana'],[112,8,255,1,'Roxo intenso, com membrana e raios'],
+[255,35,35,1,'Vermelho vivo pulsando'],[225,0,20,1,'Vermelho e dourado alternando, com faíscas']];
+const P=(s)=>new Path2D(s),W=[
+{r:-.62,g:'M-42-9L92-8L130 0L92 8L-42 9ZM-52-27Q-36-13-40 0Q-36 13-52 27L-59 21Q-50 0-59-21Z',c:[-46,0],q:[['M-98-4H-52V4H-98Z','#5b3a24'],['M-108 0L-100-8L-92 0L-100 8Z','#b98a35'],['M-52-27Q-36-13-40 0Q-36 13-52 27L-59 21Q-50 0-59-21Z','#b98a35'],['M-42-9L92-8L130 0L-42 0Z','#d5dbe2'],['M-42 0L130 0L92 8L-42 9Z','#929ca8']]},
+{r:0,g:'M-132-30Q-95 8-52 14Q-22 16 0 30Q22 16 52 14Q95 8 132-30Q104 24 56 28Q22 30 0 46Q-22 30-56 28Q-104 24-132-30Z',c:[0,30],q:[['M-132-31L0-28L132-31L132-29.500L0-26.500L-132-29.500Z','#cfc8b8'],['M-132-30Q-95 8-52 14Q-22 16 0 30Q22 16 52 14Q95 8 132-30Q104 24 56 28Q22 30 0 46Q-22 30-56 28Q-104 24-132-30Z','#7a4e2c'],['M-12 24L0 16L12 24L8 42L0 50L-8 42Z','#c79a45']]},
+{r:-.95,g:'M62-5H78Q74-34 104-36Q88-24 94-12Q112-12 112 0Q112 12 94 12Q88 24 104 36Q74 34 78 5H62Z',c:[98,0],q:[['M-128-4H72V4H-128Z','#6b4529'],['M62-6H80V6H62Z','#b98a35'],['M78-5Q74-34 104-36Q88-24 92-5ZM78 5Q74 34 104 36Q88 24 92 5Z','#b98a35'],['M87 0A12 12 0 1 0 111 0A12 12 0 1 0 87 0Z','#cfe0ea']]}];
+W.forEach(w=>{w.g=P(w.g);w.q=w.q.map(a=>[P(a[0]),a[1]])});
+const c=document.getElementById('c'),x=c.getContext('2d'),n=document.getElementById('n'),v=document.getElementById('v'),d=document.getElementById('d'),bs=[...document.querySelectorAll('#b button')];
+let w=0,s=1;const still=document.documentElement.hasAttribute('data-reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){s=(c.clientWidth||340)/340*Math.min(devicePixelRatio||1,2);c.width=340*s;c.height=270*s}
+function draw(t){const l=+n.value;let[r,g,b,k]=L[l];const p=W[w];
+if(l==15){const m=(Math.sin(t*2.2)+1)/2;r=225+30*m;g=165*m;b=20+30*m}
+const pu=l>=14?.82+.18*Math.sin(t*4):l>=9?.94+.06*Math.sin(t*2.5):1,col=a=>`rgba(${r|0},${g|0},${b|0},${a})`;
+x.setTransform(s,0,0,s,0,0);x.globalCompositeOperation='source-over';x.fillStyle='#17150f';x.fillRect(0,0,340,270);
+x.strokeStyle='#231f16';x.lineWidth=2;for(let i=0;i<8;i++){x.beginPath();x.moveTo(0,i*42-10);x.lineTo(340,i*42+18);x.moveTo(i*52,0);x.lineTo(i*52-30,270);x.stroke()}
+x.translate(170,w==1?125:135);x.rotate(p.r);
+if(k){x.save();x.globalCompositeOperation='lighter';const F=6000;const co=Math.cos(p.r),si=Math.sin(p.r);
+const halo=(bl,a,wd)=>{x.save();x.shadowColor=col(a*pu);x.shadowBlur=bl*s;x.shadowOffsetX=F;x.shadowOffsetY=0;x.translate(-F/s*co,F/s*si);x.fillStyle=x.strokeStyle='#000';x.lineWidth=wd;x.lineJoin='round';x.fill(p.g);if(wd)x.stroke(p.g);x.restore()};
+halo(16+22*k,k,4+16*k);halo(10+8*k,k,2+8*k);if(l>=8)halo(12,.8*k,8);if(l>=12){halo(34,.9,26);halo(5,.95,9)}x.restore()}
+for(const[a,f]of p.q){x.fillStyle=f;x.fill(a)}
+if(k){x.save();x.clip(p.g);x.globalCompositeOperation='lighter';x.fillStyle=col(.18+.42*k);x.fillRect(-150,-60,300,120);
+const o=((t*.45)%1.5)*300-190,gr=x.createLinearGradient(o,0,o+70,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,255,255,${.15+.55*k})`);gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(-150,-60,300,120);x.restore();
+x.save();x.globalCompositeOperation='lighter';if(l>=12){x.strokeStyle=col(.75*pu);x.lineWidth=1.5;x.stroke(p.g)}
+x.translate(p.c[0],p.c[1]);if(l>=10){const R=(l-8)*7*pu,q=x.createRadialGradient(0,0,0,0,0,R);q.addColorStop(0,`rgba(255,255,255,${.5+.06*(l-10)})`);q.addColorStop(.35,col(.5));q.addColorStop(1,col(0));x.fillStyle=q;x.beginPath();x.arc(0,0,R,0,7);x.fill()}
+if(l>=13)for(let i=0;i<14;i++){const a=i*2.399+t*.12,e=(26+((i*37)%30))*(l-10)/3*(.8+.2*Math.sin(t*3+i));const q=x.createLinearGradient(0,0,Math.cos(a)*e,Math.sin(a)*e);q.addColorStop(0,'rgba(255,255,255,.7)');q.addColorStop(1,col(0));x.fillStyle=q;x.beginPath();x.moveTo(Math.cos(a+1.57)*2,Math.sin(a+1.57)*2);x.lineTo(Math.cos(a)*e,Math.sin(a)*e);x.lineTo(Math.cos(a-1.57)*2,Math.sin(a-1.57)*2);x.fill()}x.restore();
+if(l==15){x.setTransform(s,0,0,s,170*s,135*s);x.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const f=(t*.35+i*.137)%1,a=i*2.399,q=40+((i*53)%95);x.fillStyle=`rgba(255,${190+i%60},120,${Math.sin(f*3.14)})`;x.beginPath();x.arc(Math.cos(a)*q,Math.sin(a)*q*.75-f*34,1.2+i%3*.5,0,7);x.fill()}x.globalCompositeOperation='source-over'}}}
+function say(){v.textContent='+'+n.value;d.textContent=L[n.value][4];c.setAttribute('aria-label',bs[w].textContent+' no nível +'+n.value+': '+L[n.value][4]);if(still)draw(.9)}
+n.oninput=say;bs.forEach((e,i)=>e.onclick=()=>{w=i;bs.forEach((f,j)=>f.setAttribute('aria-pressed',j==i));mark();say()});
+function mark(){bs.forEach((e,i)=>e.style.background=i==w?'var(--bg-accent)':'')}
+addEventListener('resize',()=>{size();if(still)draw(.9)});size();mark();say();window.__draw=draw;
+if(!still)requestAnimationFrame(function f(t){draw(t/1000);requestAnimationFrame(f)});
+})();
+</script>

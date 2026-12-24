@@ -15,17 +15,26 @@ A arma é o cartão de visita do jogador. Ela sempre aparece no boneco e vai de 
 8. Qualquer arma pode chegar ao +15; a cor depende do nível, não da arma.
 
 ## Cores
-Sequência inspirada no Lineage 2 High Five (prata +4, azul +7, violeta +12, vermelho +15), adaptada para começar no +5.
+O brilho parece nascer de dentro da arma: a peça acende por dentro, o contorno segue o formato dela e a luz vaza em volta, ficando fraca nas pontas. A cor vem só do nível; a mesma arma passa por todas.
 
 | Nível | Cor | Efeito |
 |---|---|---|
 | +0 a +4 | nenhuma | arma normal |
-| +5 e +6 | prata azulado | contorno suave |
-| +7 e +8 | azul claro | contorno visível |
-| +9 a +11 | azul forte | contorno grosso, luz correndo na lâmina |
-| +12 e +13 | violeta | membrana de luz em volta |
+| +5 | azul clarinho | luz quase sumindo |
+| +6 | azul claro | suave |
+| +7 | azul claro | firme, já dá para ver de longe |
+| +8 | azul | halo do formato da arma |
+| +9 | azul médio | halo maior, luz correndo na lâmina |
+| +10 | azul forte | ponto de luz no centro da arma |
+| +11 | azul escuro | intenso, halo cheio |
+| +12 | azul virando roxo | membrana em volta |
+| +13 | roxo intenso | membrana e raios saindo do centro |
 | +14 | vermelho vivo | membrana pulsando |
-| +15 | vermelho escuro alternando com dourado | membrana dupla, faíscas, rastro ao atacar |
+| +15 | vermelho e dourado alternando | membrana, raios fortes, faíscas, rastro ao atacar |
+
+Base: Lineage 2. O arquivo de brilho do jogo começa no +4 em cinza azulado fraco e fecha em azul forte por volta do +11; o guia High Five segue com violeta no +12, vermelho no +15 e vermelho escuro com faíscas no +16. Aqui tudo foi encaixado entre +5 e +15.
+
+Esboço para aprovar as cores: [brilho-de-arma.html](../../esbocos/brilho-de-arma.html).
 
 ## Números
 | Tentativa para | Chance | Média acumulada de tentativas desde +5 |
@@ -53,3 +62,4 @@ Chances são [ASSUMPTION] e valem para falha que só gasta o material. Se a arma
 
 ## History
 - 2026-12-24: designed.
+- 2026-12-24: cores refeitas nível a nível, a partir das imagens do dono.
