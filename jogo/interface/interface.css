@@ -18,7 +18,6 @@
 #interface .chapa svg, #falar svg { width: 24px; height: 24px; color: var(--ardosia); }
 #interface .chapa:active, #interface #falar:active { transform: translateY(1px) scale(.97); }
 #interface #deitar { height: 44px; font-size: 13px; opacity: .92; }
-#voltar { position: absolute; top: calc(var(--rc) + 10px); left: calc(var(--re) + 12px); }
 #falar { position: absolute; left: 50%; bottom: calc(var(--rb) + 16px); translate: -50% 0; }
 #interface #voltar, #interface.arrumando #falar { display: none; }
 #deitar { display: none !important; }
@@ -61,6 +60,7 @@
 .poder .falta { place-items: center; font-size: 19px; font-weight: 700; color: #fffaf0; text-shadow: 0 0 3px #26304f, 0 1px 3px #26304f, 0 0 6px #26304f; }
 .poder.recarrega .sombra { display: block; } .poder.recarrega .falta { display: grid; }
 #interface .poder.aperta { transform: scale(.9); box-shadow: inset 0 0 0 2px #fff6dc, 0 0 0 4px #b99b62, 0 0 0 7px #fff6dc80; }
+.poder.apagado .arte { filter: grayscale(.9) brightness(.62); } #interface .poder.apagado { opacity: .8; }
 .poder.aperta .arte { filter: brightness(1.12); }
 .poder.usou::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 3px solid #fff3cf; animation: onda .38s ease-out forwards; pointer-events: none; }
 .poder.negou { animation: nega .22s; }
@@ -85,7 +85,7 @@
 }
 :root:not(.deitado) #interface .poder { --lado: 50px; border-radius: 12px; }
 :root:not(.deitado) .poder .arte, :root:not(.deitado) .poder .sombra, :root:not(.deitado) .poder .falta { border-radius: 9px; }
-:root:not(.deitado) .poder .arte { background: #c9cfc6; } :root:not(.deitado) .poder .arte svg { scale: 1.32; }
+:root:not(.deitado) .poder .arte { background: #c9cfc6; }
 :root:not(.deitado) .poder.vazio .arte { background: none; } :root:not(.deitado) .poder.usou::after { border-radius: 14px; }
 :root:not(.deitado) .poder .falta { font-size: 19px; }
 .computador #interface .poder { margin-bottom: 15px; }
@@ -102,25 +102,27 @@
 #skills header { display: flex; align-items: center; justify-content: space-between; height: 34px; }
 #skills h2 { margin: 0; font-size: 17px; font-weight: 700; } #skills h2 small { font-size: 12px; font-weight: 500; opacity: .75; }
 #interface #fechar-skills { width: 44px; height: 44px; margin: -4px -8px -6px 0; box-sizing: border-box; padding: 11px; color: var(--ardosia); }
-#skills .lista { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-#interface .skill { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 56px; padding: 4px 6px 4px 5px; border-radius: 13px; text-align: left; background: #fffaf09c; box-shadow: inset 0 0 0 1px #b99b6266; cursor: grab; }
-.skill .arte { flex: none; width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 1.5px #b99b62; }
-.skill .nome { font-size: 13px; line-height: 1.15; } .skill small { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; color: #5a6379; }
+#skills .lista { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-x pan-y; scrollbar-width: thin; scrollbar-color: #b99b62 transparent; } #skills .lista p { margin: 8px 4px; font-size: 14px; }
+#interface .skill { flex: none; touch-action: pan-x pan-y; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 56px; padding: 4px 6px 4px 5px; border-radius: 13px; text-align: left; background: #fffaf09c; box-shadow: inset 0 0 0 1px #b99b6266; cursor: grab; }
+#interface .skill .arte { flex: none; width: 46px; height: 46px; border-radius: 12px; overflow: hidden; touch-action: none; box-shadow: 0 0 0 1.5px #b99b62; }
+.skill .nome { flex: 1; min-width: 0; font-size: 14px; line-height: 1.15; } .skill small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.2; font-weight: 500; color: #4d566c; } .skill .nome b { font-weight: 700; }
+.skill .custo { flex: none; padding: 3px 7px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #2c5688; background: #d5e2ef; } .skill .custo:empty { display: none; }
+#interface .skill.fechada { cursor: default; background: #d9d3c4a0; } .skill.fechada .arte { filter: grayscale(1) opacity(.55); } .skill.fechada .nome { opacity: .72; } .skill.fechada .custo { color: #fffaf0; background: #6c7483; }
 #interface .skill.usada { background: #dfe5dfb0; }
 #interface .skill.aperta { background: #fffaf0; } .saindo .arte { opacity: .35; }
 #interface .skill.escolhido { background: #fffaf0; box-shadow: inset 0 0 0 2.5px #a8772f; }
 #skills footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
 #skills footer p { margin: 0; font-size: 12px; line-height: 1.25; font-weight: 500; color: #465067; }
 #interface #tirar { flex: none; height: 44px; margin: -7px 0; padding: 0 14px; border-radius: 12px; font-size: 13px; color: #fffaf0; background: #7d5148; }
-.deitado #skills { left: calc(var(--re) + 14px); top: calc(var(--rc) + 12px); width: min(336px, calc(100% - var(--re) - var(--rd) - 270px)); }
+.deitado #skills { left: calc(var(--re) + 14px); top: calc(var(--rc) + 12px); bottom: calc(var(--rb) + 12px); width: min(410px, calc(100% - var(--re) - var(--rd) - 270px)); z-index: 1; }
 .deitado .arrumando #direcional, .deitado .arrumando #voltar { display: none !important; }
-.em-pe #skills { left: calc(var(--re) + 12px); right: calc(var(--rd) + 12px); bottom: calc(max(var(--rb), 8px) + 82px); }
-.computador #skills { right: 14px; bottom: 128px; width: 336px; }
+.em-pe #skills { left: calc(var(--re) + 12px); right: calc(var(--rd) + 12px); bottom: calc(max(var(--rb), 8px) + 82px); max-height: min(440px, calc(100% - var(--rc) - var(--rb) - 200px)); }
+.computador #skills { right: 14px; bottom: 128px; width: 400px; max-height: calc(100% - 210px); }
 
 /* Botões esperando uma skill. */
 .esperando .poder { animation: espera 1s ease-in-out infinite alternate; }
 @keyframes espera { to { box-shadow: inset 0 0 0 2px #fff6dc, 0 0 0 4px #c2a05f, 0 0 0 8px #fff3cf73; } }
 #interface .poder.alvo { animation: none; transform: scale(1.14); box-shadow: inset 0 0 0 2px #fff6dc, 0 0 0 5px #a8772f, 0 0 0 9px #fff3cf99; }
 #interface .poder.escolhido { animation: none; box-shadow: inset 0 0 0 2px #fff6dc, 0 0 0 5px #a8772f; }
-#fantasma { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -44px 0 0 -30px; border-radius: 50%; z-index: 3; box-shadow: 0 0 0 2px #fff6dc, 0 0 0 4px #b99b62, 0 8px 18px 3px #26304f66; will-change: transform; }
+#fantasma { overflow: hidden; position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -44px 0 0 -30px; border-radius: 50%; z-index: 3; box-shadow: 0 0 0 2px #fff6dc, 0 0 0 4px #b99b62, 0 8px 18px 3px #26304f66; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .esperando .poder, .poder.negou { animation: none; } }

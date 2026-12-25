@@ -2,6 +2,7 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as P from './planta.js';
 import * as Tex from './texturas.js';
+import { criarPortal } from '../portal.js';
 
 const BRANCO = [0.18, 0.004]; // pontinho branco da textura do pacote: serve às peças de cor pura
 const ARQUIVOS = ['home_A', 'home_B', 'church', 'tavern', 'market', 'castle', 'barracks', 'blacksmith', 'tower_A', 'tower_B', 'well', 'watermill', 'windmill'].map((n) => [n, `building_${n}_blue`])
@@ -549,6 +550,9 @@ export async function criarCapital(THREE) {
     var texJato = tj;
   }
 
+  // ---- Portais ----
+  const luzes = P.portais.map((p) => { const l = criarPortal(THREE, p.x + 0.5, P.altura(p.x + 0.5, p.z + 0.5) + 0.06, p.z + 0.5); grupo.add(l.objeto); return l; });
+
   // ---- Luz ----
   grupo.add(new THREE.HemisphereLight(0xf6f7f8, 0xd6cec0, 2.6));
   const sol = new THREE.DirectionalLight(0xfff6ea, 1.55);
@@ -560,11 +564,12 @@ export async function criarCapital(THREE) {
   grupo.add(sol, sol.target);
 
   return {
-    grupo, tamanho: P.TAM, anda: P.anda, altura: P.altura, area: P.area, inicio: { ...P.inicio }, pontos: P.pontos.map((p) => ({ ...p })), chao, obstrui,
+    id: 'capital', nome: 'Capital', portais: P.portais.map((p) => ({ ...p, chega: { ...p.chega } })), grupo, tamanho: P.TAM, anda: P.anda, altura: P.altura, area: P.area, inicio: { ...P.inicio }, pontos: P.pontos.map((p) => ({ ...p })), chao, obstrui,
     atualizar(dt) {
       tempo.value = (tempo.value + dt) % 6283;
       texAgua.offset.y = (texAgua.offset.y - dt * 0.05) % 1;
       texJato.offset.y = (texJato.offset.y + dt * 1.1) % 1;
+      for (const l of luzes) l.atualizar(dt);
       for (const g of giros) g.m.rotation[g.eixo] += g.vel * dt;
     },
   };

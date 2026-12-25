@@ -35,7 +35,7 @@ export function ruido(x, z) {
 
 export const canalX = (z) => 21.5 + 1.7 * Math.sin((z - 8) / 10.5) - 0.02 * (z - 40);
 
-function suave(pontos) { // Catmull-Rom, um ponto a cada ~1 unidade
+export function suave(pontos) { // Catmull-Rom, um ponto a cada ~1 unidade
   const s = [];
   for (let i = 0; i < pontos.length - 1; i++) {
     const a = pontos[Math.max(0, i - 1)], b = pontos[i], c = pontos[i + 1], d = pontos[Math.min(pontos.length - 1, i + 2)];
@@ -63,7 +63,7 @@ export const RUAS = [
   { id: 'artesaos', l: 3.4, p: [[40, 15], [47, 15.5], [50.5, 21], [50, 29], [47, 36]] },
 ].map((r) => ({ ...r, s: suave(r.p) }));
 
-function distSeg(x, z, a, b) {
+export function distSeg(x, z, a, b) {
   const dx = b[0] - a[0], dz = b[1] - a[1];
   let t = ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1);
   t = Math.max(0, Math.min(1, t));
@@ -370,3 +370,7 @@ export const pontos = alvos.map(([nome, x, z]) => {
   }
   return { nome, x: m.x, z: m.z };
 });
+
+// Portal do portão sul. Quem volta do campo nasce em VOLTA_SUL, ao lado dele.
+export const VOLTA_SUL = { x: 31, z: 75 };
+export const portais = [{ x: 31, z: 78, para: 'campo', chega: { x: 40, z: 6 } }];
