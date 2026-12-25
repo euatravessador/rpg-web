@@ -25,6 +25,15 @@ Os 11 primeiros vieram do [open-game-sfx-index](https://github.com/Mcamento8/ope
 
 - [pixelfx](https://github.com/patch-gg/pixelfx) 0.3.1, versão `5294518`: Copyright (c) 2026 Patch e Hugo Duprez, com partes de rehan-remade. A licença e o `NOTICE.md` precisam ir junto com o jogo.
 
+## Modelos 3D (CC0, domínio público)
+
+- [KayKit Medieval Hexagon Pack 1.0](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0), versão `84fa4e9`, de Kay Lousberg: prédios, muralha, árvores e objetos, em `bibliotecas/kaykit/cidade/`.
+- [KayKit Adventurers 1.0](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0), versão `672074b`, de Kay Lousberg: 5 personagens animados e armas, em `bibliotecas/kaykit/personagens/`.
+
+## Código (MIT)
+
+- [three.js](https://threejs.org) r187, em `jogo/vendor/three/`.
+
 ## Skills
 
 Origem e licença em [EQUIPE](EQUIPE.md).

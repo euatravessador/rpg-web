@@ -44,7 +44,7 @@ caçar → ganhar XP e itens → distribuir pontos → evoluir arma → mapa mai
 | Jogo online | idea | depois | outros jogadores, chat, grupo, troca | — |
 
 ## Milestones
-1. **[M1](etapas/m1-sala-de-teste.md), sala de teste:** um campo pequeno, o boneco andando em 8 direções e a arma na mão e nas costas · pronto quando: o dono aprova no iPhone o tamanho, a silhueta e o jeito de andar.
+1. **[M1](etapas/m1-sala-de-teste.md), cidade de teste:** uma cidade pequena com moradores, o boneco andando em 8 direções e a arma na mão e nas costas · pronto quando: o dono aprova no iPhone o tamanho, a silhueta e o jeito de andar.
 2. **M2, arma viva:** os brilhos de +0 a +15 · pronto quando: o dono aprova cada cor num mostruário.
 3. **M3, primeira caçada:** cidade pequena, campo, 3 monstros, 1 classe, itens e progresso salvo · pronto quando: dá para ir do nível 1 ao 10.
 4. **M4, mundo:** mais mapas, masmorra, classes iniciais, roupas e asas · pronto quando: todas as classes iniciais jogam a primeira masmorra.
@@ -61,6 +61,7 @@ caçar → ganhar XP e itens → distribuir pontos → evoluir arma → mapa mai
 | D-005 | 2026-12-24 | Diretor que só coordena, um agente por função, integrador e testador | um agente só; agentes sem chefe | pedido do dono | [EQUIPE](EQUIPE.md) |
 | D-006 | 2026-12-24 | Brilho nasce de dentro da arma e a cor depende só do nível, começando em azul clarinho no +5 | cor por arma; começar em prata; miolo limpo com luz só na borda | imagens e pedido do dono | evolucao-de-arma |
 | D-007 | 2026-12-24 | Cores seguem a tabela do Lineage clássico: azul fraco a azul puro, depois vermelho | incluir roxo | pesquisa pedida pelo dono | evolucao-de-arma |
+| D-008 | 2026-12-25 | Cenário e bonecos partem de modelos livres (KayKit, CC0), que depois ganham cara própria | desenhar tudo do zero; copiar mapas do Ragnarok | pedido do dono por uma base pronta e parecida | mundo-e-movimento |
 
 ## Open questions
 - **A confirmar com o dono:** falha na evolução da arma; quando entra o online; nome do jogo; classes.
