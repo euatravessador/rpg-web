@@ -104,7 +104,26 @@ export function criarCaminho(tamanho, anda, fechados = []) {
     return liso;
   }
 
-  return { pisa, cabe, retaLivre, livreMaisProximo, achar };
+  // Anda em linha reta sem entrar em parede: escorrega ao longo dela e contorna a quina que só pega o ombro.
+  // Muda pos; devolve quanto andou.
+  function deslizar(pos, rumo, distancia) {
+    const c = cabe(pos.x, pos.z) ? CORPO : 0.02; // no meio de uma rota ele pode estar rente demais à quina
+    const x0 = pos.x, z0 = pos.z, n = Math.max(1, Math.ceil(distancia / 0.05)), p = distancia / n;
+    const dx = Math.sin(rumo) * p, dz = Math.cos(rumo) * p;
+    const tenta = (i, j) => { if (Math.hypot(i, j) < p * 0.05 || !cabe(pos.x + i, pos.z + j, c)) return false; pos.x += i; pos.z += j; return true; };
+    const quina = () => {
+      for (const lado of [1, -1]) for (let o = 0.1; o <= 0.45; o += 0.1) {
+        const i = -dz / p * lado, j = dx / p * lado;
+        if (!cabe(pos.x + i * o, pos.z + j * o, c)) break;
+        if (cabe(pos.x + i * o + dx / p * 0.15, pos.z + j * o + dz / p * 0.15, c)) return tenta(i * p, j * p);
+      }
+      return false;
+    };
+    for (let k = 0; k < n; k++) if (!tenta(dx, dz) && !tenta(dx, 0) && !tenta(0, dz) && !quina()) break;
+    return Math.hypot(pos.x - x0, pos.z - z0);
+  }
+
+  return { pisa, cabe, retaLivre, livreMaisProximo, achar, deslizar };
 }
 
 // Anda por uma lista de pontos com velocidade constante. Muda pos e rota; devolve o rumo (radianos) ou null se não andou.

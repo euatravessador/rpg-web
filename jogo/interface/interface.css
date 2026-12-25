@@ -1,0 +1,126 @@
+/* Tudo que fica por cima do jogo. As medidas de recorte (--rc, --rd, --rb, --re) vêm de nucleo/estilo.css. */
+:root {
+  --creme: #f7efdb; --creme-2: #e6d9bc; --ardosia: #4b6079; --ardosia-2: #34455c; --ouro: #b99b62; --tinta: #34405a;
+}
+#interface { position: absolute; inset: 0; pointer-events: none; overflow: hidden; color: var(--tinta); }
+#interface [hidden] { display: none !important; }
+#interface button { font: inherit; color: inherit; border: 0; padding: 0; margin: 0; background: none; touch-action: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
+#interface button:focus { outline: none; }
+#interface button:focus-visible { outline: 3px solid #fff8e4; outline-offset: 2px; }
+#interface svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---- Chapinhas do alto ---- */
+#cantos { position: absolute; top: calc(var(--rc) + 10px); right: calc(var(--rd) + 12px); display: flex; flex-direction: column; align-items: flex-end; gap: 13px; }
+#interface .chapa, #interface #falar {
+  pointer-events: auto; display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 13px 0 10px; border-radius: 14px; white-space: nowrap; font-size: 14px;
+  background: linear-gradient(#f9f2e0e0, #eadfc6d6); box-shadow: 0 0 0 1.5px #b99b62cc, 0 0 0 4px #4b607999, 0 3px 9px 3px #26304f33;
+}
+#interface .chapa svg, #falar svg { width: 24px; height: 24px; color: var(--ardosia); }
+#interface .chapa:active, #interface #falar:active { transform: translateY(1px) scale(.97); }
+#interface #deitar { height: 44px; font-size: 13px; opacity: .92; }
+#voltar { position: absolute; top: calc(var(--rc) + 10px); left: calc(var(--re) + 12px); }
+#falar { position: absolute; left: 50%; bottom: calc(var(--rb) + 16px); translate: -50% 0; }
+#interface #voltar, #interface.arrumando #falar { display: none; }
+#deitar { display: none !important; }
+.em-pe #deitar { display: flex !important; }
+.girado #interface #voltar { display: flex; }
+
+/* ---- Direcional ---- */
+#direcional { display: none; position: absolute; left: 0; bottom: 0; width: calc(var(--re) + 208px); height: calc(var(--rb) + 196px); pointer-events: auto; touch-action: none; }
+.deitado #direcional { display: block; }
+#direcional .base {
+  position: absolute; left: calc(var(--re) + 26px); bottom: calc(var(--rb) + 20px); width: 132px; height: 132px; border-radius: 50%; opacity: .82; transition: opacity .15s;
+  background: radial-gradient(circle, #f7efdb8c 0 34%, #dfe3dc70 60%, #b9c5cc80 100%); box-shadow: inset 0 0 0 2px #b99b62b0, 0 0 0 5px #4b607999, 0 0 0 6px #f7efdb70, 0 4px 12px 4px #26304f2e;
+}
+#direcional.usando .base { opacity: 1; }
+#direcional i { /* oito marcas; a acesa mostra para onde o boneco vai */
+  position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px; background: var(--ardosia); opacity: .3; clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%);
+  transform: rotate(calc(var(--n) * 45deg)) translateX(53px);
+}
+#direcional i:nth-child(1) { --n: 0; } #direcional i:nth-child(2) { --n: 1; } #direcional i:nth-child(3) { --n: 2; } #direcional i:nth-child(4) { --n: 3; }
+#direcional i:nth-child(5) { --n: 4; } #direcional i:nth-child(6) { --n: 5; } #direcional i:nth-child(7) { --n: 6; } #direcional i:nth-child(8) { --n: 7; }
+#direcional i:nth-child(odd) { opacity: .7; scale: 1.15; }
+.base[data-lado="0"] i:nth-child(1), .base[data-lado="1"] i:nth-child(2), .base[data-lado="2"] i:nth-child(3), .base[data-lado="3"] i:nth-child(4),
+.base[data-lado="4"] i:nth-child(5), .base[data-lado="5"] i:nth-child(6), .base[data-lado="6"] i:nth-child(7), .base[data-lado="7"] i:nth-child(8) { opacity: 1 !important; background: #a8772f !important; }
+#direcional .pino {
+  position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fffaf0, #efe4ca 45%, #cdbf9f); box-shadow: inset 0 0 0 2px #b99b62, 0 0 0 3px #4b6079d0, 0 4px 8px 2px #26304f40;
+}
+
+/* ---- Botões de poder ---- */
+#atalhos { position: absolute; display: none; pointer-events: none; }
+#interface .poder {
+  --lado: 52px; position: relative; box-sizing: border-box; flex: none; width: var(--lado); height: var(--lado); border-radius: 50%; pointer-events: auto; opacity: .95;
+  background: radial-gradient(circle at 40% 30%, #fbf5e6e6, #e6d9bcd9); box-shadow: inset 0 0 0 1.5px #b99b62, 0 0 0 3px #4b6079d9, 0 0 0 4px #f7efdb80, 0 3px 8px 3px #26304f33; transition: transform .09s, box-shadow .15s;
+}
+.poder .arte { position: absolute; inset: 3.5px; border-radius: 50%; overflow: hidden; }
+#interface .poder.vazio { background: #eef0e78c; opacity: .85; box-shadow: inset 0 0 0 1.5px #b99b6299, 0 0 0 3px #4b607980, 0 3px 8px 2px #26304f22; }
+.poder.vazio .arte::after { content: "+"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 25px; font-weight: 500; line-height: 1; padding-bottom: 3px; color: var(--ardosia); }
+.poder .sombra, .poder .falta { position: absolute; inset: 3.5px; border-radius: 50%; display: none; pointer-events: none; }
+.poder .sombra { background: conic-gradient(#2b3850b8 var(--resta, 0deg), #2b385026 0); }
+.poder .falta { place-items: center; font-size: 19px; font-weight: 700; color: #fffaf0; text-shadow: 0 0 3px #26304f, 0 1px 3px #26304f, 0 0 6px #26304f; }
+.poder.recarrega .sombra { display: block; } .poder.recarrega .falta { display: grid; }
+#interface .poder.aperta { transform: scale(.9); box-shadow: inset 0 0 0 2px #fff6dc, 0 0 0 4px #b99b62, 0 0 0 7px #fff6dc80; }
+.poder.aperta .arte { filter: brightness(1.12); }
+.poder.usou::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 3px solid #fff3cf; animation: onda .38s ease-out forwards; pointer-events: none; }
+.poder.negou { animation: nega .22s; }
+@keyframes onda { to { transform: scale(1.4); opacity: 0; } }
+@keyframes nega { 30% { translate: -3px 0; } 70% { translate: 3px 0; } }
+.poder kbd { display: none; font: 700 11px/1 ui-rounded, system-ui, sans-serif; }
+.poder[data-lugar="0"] .falta { font-size: 27px; }
+
+/* Deitado: leque em volta do botão grande, no canto direito. --x e --y: distância do centro do grande. */
+.deitado #atalhos { display: block; right: calc(max(var(--rd), 10px) + 52px); bottom: calc(max(var(--rb), 6px) + 50px); width: 0; height: 0; }
+.deitado #interface .poder { position: absolute; left: calc(var(--x, 0px) - var(--lado) / 2); top: calc(var(--y, 0px) - var(--lado) / 2); }
+.deitado #interface .poder[data-lugar="0"] { --lado: 78px; }
+.poder[data-lugar="0"].vazio .arte::after { font-size: 36px; }
+.poder[data-lugar="1"] { --x: -84px; --y: 18px; } .poder[data-lugar="2"] { --x: -70px; --y: -50px; } .poder[data-lugar="3"] { --x: -12px; --y: -85px; }
+.poder[data-lugar="4"] { --x: -145px; --y: -18px; } .poder[data-lugar="5"] { --x: -117px; --y: -92px; } .poder[data-lugar="6"] { --x: -57px; --y: -140px; }
+:root:not(.computador) .poder:nth-child(n+8) { display: none; }
+
+/* Computador e celular em pé: barra embaixo, no centro. No computador são 9, com F1 a F9 escrito; em pé são os mesmos 7 do leque. */
+:root:not(.deitado) #atalhos {
+  display: flex; gap: 8px; left: 50%; bottom: 16px; translate: -50% 0; padding: 9px 12px 8px; border-radius: 18px; pointer-events: auto; z-index: 2;
+  background: linear-gradient(#f9f2e0cc, #e6d9bcc4); box-shadow: 0 0 0 1.5px #b99b62cc, 0 0 0 5px #4b607999, 0 5px 16px 4px #26304f33;
+}
+:root:not(.deitado) #interface .poder { --lado: 50px; border-radius: 12px; }
+:root:not(.deitado) .poder .arte, :root:not(.deitado) .poder .sombra, :root:not(.deitado) .poder .falta { border-radius: 9px; }
+:root:not(.deitado) .poder .arte { background: #c9cfc6; } :root:not(.deitado) .poder .arte svg { scale: 1.32; }
+:root:not(.deitado) .poder.vazio .arte { background: none; } :root:not(.deitado) .poder.usou::after { border-radius: 14px; }
+:root:not(.deitado) .poder .falta { font-size: 19px; }
+.computador #interface .poder { margin-bottom: 15px; }
+.computador .poder kbd { display: block; position: absolute; left: 0; right: 0; top: calc(100% + 5px); text-align: center; color: var(--ardosia-2); }
+.computador .poder[data-lugar="0"] kbd { color: #8a6426; }
+.em-pe #atalhos { gap: 5px !important; padding: 8px !important; bottom: calc(max(var(--rb), 8px) + 6px) !important; }
+:root.em-pe:not(.deitado) #interface .poder { --lado: 44px; box-shadow: inset 0 0 0 1.5px #b99b62, 0 0 0 2px #4b6079b0; }
+
+/* ---- Painel de Skills ---- */
+#skills {
+  position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 9px; border-radius: 18px; pointer-events: auto; touch-action: none;
+  background: linear-gradient(#faf4e4f0, #ece1c8ee); box-shadow: 0 0 0 1.5px #b99b62, 0 0 0 5px #4b6079b8, 0 0 0 6px #f7efdb80, 0 6px 20px 6px #26304f38;
+}
+#skills header { display: flex; align-items: center; justify-content: space-between; height: 34px; }
+#skills h2 { margin: 0; font-size: 17px; font-weight: 700; } #skills h2 small { font-size: 12px; font-weight: 500; opacity: .75; }
+#interface #fechar-skills { width: 44px; height: 44px; margin: -4px -8px -6px 0; box-sizing: border-box; padding: 11px; color: var(--ardosia); }
+#skills .lista { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#interface .skill { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 56px; padding: 4px 6px 4px 5px; border-radius: 13px; text-align: left; background: #fffaf09c; box-shadow: inset 0 0 0 1px #b99b6266; cursor: grab; }
+.skill .arte { flex: none; width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 1.5px #b99b62; }
+.skill .nome { font-size: 13px; line-height: 1.15; } .skill small { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; color: #5a6379; }
+#interface .skill.usada { background: #dfe5dfb0; }
+#interface .skill.aperta { background: #fffaf0; } .saindo .arte { opacity: .35; }
+#interface .skill.escolhido { background: #fffaf0; box-shadow: inset 0 0 0 2.5px #a8772f; }
+#skills footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
+#skills footer p { margin: 0; font-size: 12px; line-height: 1.25; font-weight: 500; color: #465067; }
+#interface #tirar { flex: none; height: 44px; margin: -7px 0; padding: 0 14px; border-radius: 12px; font-size: 13px; color: #fffaf0; background: #7d5148; }
+.deitado #skills { left: calc(var(--re) + 14px); top: calc(var(--rc) + 12px); width: min(336px, calc(100% - var(--re) - var(--rd) - 270px)); }
+.deitado .arrumando #direcional, .deitado .arrumando #voltar { display: none !important; }
+.em-pe #skills { left: calc(var(--re) + 12px); right: calc(var(--rd) + 12px); bottom: calc(max(var(--rb), 8px) + 82px); }
+.computador #skills { right: 14px; bottom: 128px; width: 336px; }
+
+/* Botões esperando uma skill. */
+.esperando .poder { animation: espera 1s ease-in-out infinite alternate; }
+@keyframes espera { to { box-shadow: inset 0 0 0 2px #fff6dc, 0 0 0 4px #c2a05f, 0 0 0 8px #fff3cf73; } }
+#interface .poder.alvo { animation: none; transform: scale(1.14); box-shadow: inset 0 0 0 2px #fff6dc, 0 0 0 5px #a8772f, 0 0 0 9px #fff3cf99; }
+#interface .poder.escolhido { animation: none; box-shadow: inset 0 0 0 2px #fff6dc, 0 0 0 5px #a8772f; }
+#fantasma { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -44px 0 0 -30px; border-radius: 50%; z-index: 3; box-shadow: 0 0 0 2px #fff6dc, 0 0 0 4px #b99b62, 0 8px 18px 3px #26304f66; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .esperando .poder, .poder.negou { animation: none; } }

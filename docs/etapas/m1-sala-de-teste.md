@@ -11,7 +11,7 @@
 | 1 | Cidade murada, com praça, ruas, casas, igreja, castelo e feira | `mapas` | — | pronta |
 | 2 | Bonecos 2D em 8 direções, parado e andando, a partir dos modelos livres | `personagem` | — | pronta |
 | 3 | Juntar: câmera, tocar para andar, desviar, moradores passeando | `integrador` | 1, 2 | em revisão |
-| 4 | Jogar em tela de iPhone e apontar defeitos | `testador` | 3 | fazendo |
+| 4 | Jogar em tela de iPhone e apontar defeitos | `testador` | 3 | pronta, falta o dono testar no iPhone |
 | 5 | Revisar e mostrar ao dono | diretor | 4 | a fazer |
 | 6 | Espada na mão e nas costas, com o brilho aprovado | `armas` | dono gostar da base | a fazer |
 | 7 | Sons de passo e de sacar a espada | `sons` | 6 | a fazer |
@@ -25,6 +25,6 @@ A tarefa 2 inclui parado e andando porque os modelos já vêm animados; os próx
 | Tarefa | Agente | Como saber que ficou pronta | Situação |
 |---|---|---|---|
 | Bonecos na proporção e no tom do print dele (3 primeiros) | personagem | silhueta de cerca de 3,2 cabeças, corpo fino, pixel pintado | pronta, falta o dono aprovar |
-| Refazer os outros 8 no mesmo estilo | personagem | nenhum boneco antigo na cidade | fazendo |
+| Refazer os outros 8 no mesmo estilo | personagem | nenhum boneco antigo na cidade | pronta, falta o dono aprovar |
 | Cores da cidade mais suaves e opacas | mapas | tom claro, pouca saturação | pronta, falta o dono aprovar |
-| Controles com o celular deitado | interface | direcional à esquerda, botões de poder à direita, arrastar skill para o botão; em pé segue o toque no chão; no computador só a barra F1 a F9 | fazendo |
+| Controles com o celular deitado | interface | direcional à esquerda, botões de poder à direita, arrastar skill para o botão; em pé segue o toque no chão; no computador só a barra F1 a F9 | pronta, falta o dono testar no iPhone |

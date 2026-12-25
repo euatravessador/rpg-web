@@ -7,11 +7,15 @@ import { criarCamera, criarTransparencia } from './camera.js';
 import { ligarToque } from './toque.js';
 import { criarMoradores, PARADOS } from './moradores.js';
 import { criarAvisos } from './avisos.js';
+import { criarInterface } from '../interface/interface.js';
+import { criarPoderes } from '../poderes/poderes.js';
+import { SKILLS } from '../poderes/provisorios.js';
 
 const aviso = window.__aviso;
 const VELOCIDADE = 1 / 0.15;   // 150 ms por quadradinho
 const ALTURA = 1.8;            // boneco, igual a bonecos.js
 const PISO = 0.08;             // o piso desenhado da ponte, do cais e dos portões fica até 0,1 acima de cidade.altura
+const PERTO = 2.3;             // distância para falar sem dar mais um passo
 const CONVERSA = 6;            // segundos de balão
 const ARQUIVOS = 79;           // modelos da cidade + folhas dos bonecos, só para a barra
 
@@ -92,7 +96,7 @@ async function comecar() {
   }
   function conversar(m) {
     const longe = Math.hypot(m.x - eu.x, m.z - eu.z);
-    const rota = longe <= 2.3 ? [] : caminho.achar(eu, m, 2.1);
+    const rota = longe <= PERTO ? [] : caminho.achar(eu, m, 2.1);
     if (!rota) return;
     avisos.calar(); eu.rota = rota; eu.conversa = m; marca.visible = false;
     moradores.olharPara(m, null, 30); // espera o jogador chegar
@@ -124,10 +128,13 @@ async function comecar() {
     }
     return melhor;
   }
-  ligarToque(renderer.domElement, {
+  const perto = (m) => Math.hypot(m.x - eu.x, m.z - eu.z) <= PERTO;
+  const toque = ligarToque(renderer.domElement, {
+    ponto: (x, y) => controles.ponto(x, y),
     tocar(x, y) {
-      largarConversa();
       const m = moradorEm(x, y);
+      if (controles.direcao && !(m && perto(m))) return; // com o polegar no direcional, só fala com quem está ao lado
+      largarConversa();
       if (m) return conversar(m);
       const p = chaoEm(x, y); if (p) irPara(p.x, p.z);
     },
@@ -135,6 +142,28 @@ async function comecar() {
     soltar(parar) { dedo = null; if (parar) irPara(eu.x, eu.z); },
     girar: vista.girar, aproximar: vista.aproximar,
   });
+
+  // ---- Direcional e poderes ----
+  const quem = { get x() { return eu.x; }, get z() { return eu.z; }, get rumo() { return eu.rumo; }, chao: (x, z) => cidade.altura(x, z) + PISO };
+  const poderes = criarPoderes(THREE, cena, SKILLS);
+  const controles = criarInterface({
+    poderes, usar: (id) => poderes.usar(id, quem), falar: conversar,
+    aoComecarAndar: () => { largarConversa(); eu.rota = []; }, aoSoltar: () => toque.largar(),
+  });
+  // Direção da tela virada para o mundo conforme a câmera. Devolve se o direcional está em uso.
+  function seguirDirecional(dt) {
+    const d = controles.direcao;
+    if (!d) return false;
+    if (eu.rota.length) eu.rota = [];
+    eu.rumo = Math.atan2(d.x, d.y) + vista.giro;
+    eu.estado = caminho.deslizar(eu, eu.rumo, VELOCIDADE * dt) > 1e-4 ? 'andando' : 'parado';
+    return true;
+  }
+  function vizinho() { // morador mais perto, ao alcance da fala
+    let melhor = null, d = PERTO;
+    for (const m of moradores.todos) { const q = Math.hypot(m.x - eu.x, m.z - eu.z); if (q < d && m !== avisos.falante) { d = q; melhor = m; } }
+    return melhor;
+  }
   function seguirDedo(dt) { // refaz também com o dedo parado: a câmera anda e o chão debaixo dele muda
     if (!dedo || (esperaDedo -= dt) > 0) return;
     esperaDedo = 0.1;
@@ -144,10 +173,12 @@ async function comecar() {
   // ---- Passo do jogo ----
   function passo(dt) {
     tempo += dt;
-    seguirDedo(dt);
-    const rumo = seguirRota(eu, eu.rota, VELOCIDADE * dt);
-    if (rumo !== null) eu.rumo = rumo;
-    eu.estado = eu.rota.length ? 'andando' : 'parado';
+    if (!seguirDirecional(dt)) {
+      seguirDedo(dt);
+      const rumo = seguirRota(eu, eu.rota, VELOCIDADE * dt);
+      if (rumo !== null) eu.rumo = rumo;
+      eu.estado = eu.rota.length ? 'andando' : 'parado';
+    }
     if (!eu.rota.length && eu.conversa) falar(eu.conversa);
     if (avisos.falante && Math.hypot(avisos.falante.x - eu.x, avisos.falante.z - eu.z) > 5) avisos.calar();
 
@@ -156,7 +187,7 @@ async function comecar() {
     heroi.mostrar(eu.estado, eu.rumo, vista.giro); heroi.atualizar(dt, camera);
     moradores.atualizar(dt, camera, eu);
     vidro.atualizar(dt, camera, heroi.objeto.position, ALTURA);
-    cidade.atualizar(dt);
+    cidade.atualizar(dt); poderes.atualizar(dt); controles.atualizar(vizinho());
 
     if (marca.visible) {
       marca.material.opacity = Math.max(0, Math.min(0.85, marca.material.opacity + (eu.rota.length ? 6 : -5) * dt));
@@ -184,7 +215,9 @@ async function comecar() {
   Object.defineProperty(teste, 'moradores', { get: () => moradores.todos.map((m) => ({ id: m.id, nome: m.nome, x: m.x, z: m.z, estado: m.estado, anda: m.anda, rumo: m.rumo, tela: avisos.naTela(m, ALTURA / 2) })) });
   Object.defineProperty(teste, 'camera', { get: () => ({ giro: vista.giro, distancia: vista.distancia }) });
   Object.defineProperty(teste, 'transparentes', { get: () => cidade.obstrui.filter((m) => m.material.transparent).map((m) => m.name) });
+  Object.defineProperty(teste, 'tela', { get: () => ({ modo: controles.modo, girado: controles.girado, direcao: controles.direcao, lugares: controles.lugares, poderes: poderes.ativos, balao: avisos.falante?.nome ?? null }) });
   Object.assign(teste, {
+    girar: vista.girar,
     irPara: (x, z) => { largarConversa(); return irPara(x, z); },
     pisa: caminho.cabe,
     naTela: (x, z) => { const p = onde.set(x, cidade.altura(x, z), z).project(camera); return { x: (p.x + 1) / 2 * larg, y: (1 - p.y) / 2 * alt }; },

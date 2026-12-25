@@ -12,6 +12,7 @@ O que os agentes combinam para as peças se encaixarem. O integrador cuida deste
 | Camadas, visto de costas | corpo, roupa, cabelo, chapéu, asas, arma nas costas | integrador | todos os visuais |
 | Área do mapa | `segura` ou `risco` | mapas | armas, monstros |
 | Nível da arma | número de 0 a 15 vindo das regras | regras-do-jogo | armas, interface, sons |
+| Skill e atalhos | formato em [Skills e atalhos](#skills-e-atalhos) | regras-do-jogo | poderes, interface |
 | Acontecimentos | nomes como `golpe`, `acerto`, `passo`, `subiu-nivel`, `arma-evoluiu`, `skill-usada` | integrador | sons, poderes, interface |
 | Nomes de arquivo | minúsculas, sem acento, com hífen | todos | todos |
 
@@ -47,6 +48,8 @@ Tudo em JavaScript de navegador (ES modules, sem compilar), three.js r187 em `jo
 
 `anguloCamera` é a direção da câmera vista do boneco, na mesma medida.
 
+Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5 = pontos da folha por pixel do quadro (128 lógicos = 192 na folha; encaixes sempre em pixels lógicos); `pixel: true` = ponto nítido na tela; `estados.andando.passo` = unidades do mundo por volta dos 8 quadros (4) e `ritmo` = [mínimo, máximo] de voltas por segundo (1,1 a 1,9).
+
 ## Núcleo da M1
 
 `jogo/index.html` abre a página e `jogo/nucleo/` junta as peças: `principal.js` (laço e regras de toque), `caminho.js` (por onde andar, sem three.js), `toque.js` (dedos e mouse), `camera.js` (câmera e prédio transparente), `moradores.js` (quem são, onde ficam, falas, passeio), `avisos.js` (nomes, balão, área). A pasta `jogo/` é publicada como está.
@@ -55,4 +58,24 @@ Tudo em JavaScript de navegador (ES modules, sem compilar), three.js r187 em `jo
 - **Boneco no chão:** o núcleo inclina `objeto` como o piso e o põe 0,08 acima de `altura`, porque ponte, cais e portões são desenhados até 0,1 acima dela.
 - **Morador que passeia** com figura igual à de um parado tem `rota`, uma lista de `pontos` longe dele.
 - **Morador parado** ocupa o quadradinho: o caminho desvia dele. Quem passeia não bloqueia ninguém.
-- **Teste:** `window.__jogo` tem `pronto`, `jogador {x, z, estado}`, `irPara(x, z)`, `area`, `moradores`, `fps`, `camera`, `transparentes`, `naTela(x, z)`, `pausar(sim)`, `avancar(segundos)` e `desenhar()`. Com `pausar(true)`, `avancar` adianta o relógio sem esperar.
+- **Tela:** `jogo/interface/tela.js` põe no `<html>` a classe `computador`, `em-pe` ou `deitado` (e `girado` no "Deitar a tela"). Todo ponto de toque passa por `ponto(x, y)`, e o CSS usa `--rc`, `--rd`, `--rb` e `--re` (recorte de cima, direita, baixo e esquerda) no lugar de `env()`; largura cheia é `100%`, não `100vw`.
+- **Efeito de poder** usa `renderOrder` 1,5 atrás do boneco e 2,5 na frente.
+- **Teste:** `window.__jogo` tem `pronto`, `jogador {x, z, estado}`, `irPara(x, z)`, `area`, `moradores`, `fps`, `camera`, `transparentes`, `naTela(x, z)`, `pausar(sim)`, `avancar(segundos)` e `desenhar()`, `girar(radianos)` e `tela` (`modo`, `girado`, `direcao`, `lugares`, `poderes` na tela, `balao`). Com `pausar(true)`, `avancar` adianta o relógio sem esperar.
+
+## Skills e atalhos
+
+**Skill**, igual para todas as classes. A lista de teste está em `jogo/poderes/provisorios.js` e será trocada pela das regras:
+
+| Campo | O que é |
+|---|---|
+| `id` | nome fixo, minúsculo, com hífen; é o que fica salvo |
+| `nome` | texto que o jogador lê |
+| `icone` | nome do desenho em `jogo/interface/icones.js` |
+| `recarga` | segundos até poder usar de novo |
+| `efeito` | só o visual: `nome` (chave em `jogo/poderes/poderes.js`), `onde` (`em-volta` ou `a-frente`), `segue` (acompanha o boneco), `dura` (segundos, só para efeito que se repete), `luz` (0 a 1), `opcoes` (do pixelfx) |
+
+Dano, custo e alcance entram em campos novos, entregues por regras-do-jogo; interface e poderes não os calculam.
+
+**Atalhos:** 9 lugares, os mesmos em todas as telas. O lugar 0 é o botão grande e o F1; 1 a 6 são os botões menores e F2 a F7; 7 e 8 (F8 e F9) só aparecem no computador. Ficam em `localStorage`, chave `rpg-web.atalhos`: `{ "versao": 1, "lugares": [id ou null, 9 vezes] }`. Uma skill ocupa um lugar só; `id` desconhecido é ignorado.
+
+**Uso:** `poderes.usar(id, quem)` devolve `false` durante a recarga. Quando vale, a interface avisa com `document` → `CustomEvent('skill-usada', { detail: { id, lugar } })`, que os sons podem ouvir.

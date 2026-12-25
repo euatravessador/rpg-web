@@ -6,7 +6,8 @@ const TREME = 12;       // px que o dedo pode mexer e ainda ser um toque
 const SEGURA = 180;     // ms até virar "seguir"
 const GIRO = 0.0065;    // radianos por px
 
-export function ligarToque(el, { tocar, seguir, soltar, girar, aproximar }) {
+// ponto(x, y): do vidro para o jogo; muda quando a página está girada (interface/tela.js).
+export function ligarToque(el, { ponto = (x, y) => ({ x, y }), tocar, seguir, soltar, girar, aproximar }) {
   const dedos = new Map();
   let modo = null, relogio = 0; // null, 'espera', 'segue', 'dois', 'giro', 'nada'
   let antes = null;
@@ -24,7 +25,8 @@ export function ligarToque(el, { tocar, seguir, soltar, girar, aproximar }) {
     e.preventDefault();
     if (e.pointerType === 'mouse' && dedos.size) return;
     try { el.setPointerCapture(e.pointerId); } catch { /* o ponteiro já saiu */ }
-    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+    const p = ponto(e.clientX, e.clientY);
+    dedos.set(e.pointerId, { x: p.x, y: p.y, x0: p.x, y0: p.y });
     clearTimeout(relogio);
     if (e.pointerType === 'mouse' && (e.button === 2 || e.ctrlKey)) { modo = 'giro'; return; }
     if (dedos.size === 1) { modo = 'espera'; relogio = setTimeout(comecaSeguir, SEGURA); }
@@ -34,7 +36,7 @@ export function ligarToque(el, { tocar, seguir, soltar, girar, aproximar }) {
   el.addEventListener('pointermove', (e) => {
     const d = dedos.get(e.pointerId);
     if (!d) return;
-    const dx = e.clientX - d.x; d.x = e.clientX; d.y = e.clientY;
+    const q = ponto(e.clientX, e.clientY), dx = q.x - d.x; d.x = q.x; d.y = q.y;
     if (modo === 'giro') girar(-dx * GIRO);
     else if (modo === 'espera') { if (Math.hypot(d.x - d.x0, d.y - d.y0) > TREME) { clearTimeout(relogio); comecaSeguir(); } }
     else if (modo === 'segue') seguir(d.x, d.y);
@@ -56,11 +58,13 @@ export function ligarToque(el, { tocar, seguir, soltar, girar, aproximar }) {
   el.addEventListener('pointerup', fim(false));
   el.addEventListener('pointercancel', fim(true));
   el.addEventListener('lostpointercapture', fim(true));
-  addEventListener('blur', () => { clearTimeout(relogio); if (modo === 'segue') soltar(true); dedos.clear(); modo = null; });
+  function largar() { clearTimeout(relogio); if (modo === 'segue') soltar(true); dedos.clear(); modo = null; }
+  addEventListener('blur', largar);
 
   el.addEventListener('wheel', (e) => { e.preventDefault(); aproximar(Math.exp(Math.max(-100, Math.min(100, e.deltaY)) * 0.0016)); }, { passive: false });
   // o Safari ainda tenta dar zoom e abrir menu por conta própria
   for (const n of ['contextmenu', 'gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(n, (e) => e.preventDefault(), { passive: false });
   el.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
   el.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+  return { largar };
 }

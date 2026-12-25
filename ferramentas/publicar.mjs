@@ -17,11 +17,13 @@ for (const [de, para] of [['personagem/corpo/folhas', 'folhas'], ['mapas/capital
   }
 }
 fs.writeFileSync(S + '/pacote.json', '[\n' + pacote.map(p => JSON.stringify(p)).join(',\n') + '\n]\n');
-fs.copyFileSync(J + '/nucleo/estilo.css', S + '/estilo.css');
-fs.writeFileSync(S + '/licencas.txt', 'Modelos: KayKit, de Kay Lousberg (CC0).\n\nthree.js\n\n' + fs.readFileSync(J + '/vendor/three/LICENSE', 'utf8'));
+fs.writeFileSync(S + '/estilo.css', ['nucleo/estilo.css', 'interface/interface.css'].map(f => fs.readFileSync(`${J}/${f}`, 'utf8')).join('\n'));
+fs.writeFileSync(S + '/licencas.txt', 'Modelos: KayKit, de Kay Lousberg (CC0).\n\nthree.js\n\n' + fs.readFileSync(J + '/vendor/three/LICENSE', 'utf8')
+  + '\n\npixelfx (efeitos dos poderes)\n\n' + ['LICENSE', 'NOTICE.md'].map(f => fs.readFileSync(`${J}/poderes/pixelfx/${f}`, 'utf8')).join('\n'));
 const troca = (t, a, b) => { if (!t.includes(a)) throw new Error('não achei no index.html: ' + a); return t.replace(a, () => b); };
 let h = fs.readFileSync(J + '/index.html', 'utf8');
 h = troca(h, './nucleo/estilo.css', './estilo.css');
+h = troca(h, '<link rel="stylesheet" href="./interface/interface.css">\n', ''); // já está dentro do estilo.css
 h = h.replace(/<script type="importmap">.*?<\/script>\n?/s, '');
 h = troca(h, '<script type="module" src="./nucleo/principal.js"', `<script>
 // Entrega os arquivos do pacote.json quando o jogo pede por eles.
