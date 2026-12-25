@@ -12,13 +12,13 @@ const PASSO = 4, RITMO = [1.1, 1.9];
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
 
 function encaixes(f, giro) {
-  const R = new THREE.Matrix4().makeRotationY(giro), w = (v) => v.applyMatrix4(R), b = f.bracos[1];
+  const R = new THREE.Matrix4().makeRotationY(giro).scale(V(f.escala, f.escala, f.escala)), w = (v) => v.applyMatrix4(R), b = f.bracos[1];
   const seg = (a, d) => { const [x, y] = naFolha(a), [x2, y2] = naFolha(a.clone().addScaledVector(d, 10)); return { x: r1(x), y: r1(y), angulo: r2(Math.atan2(y2 - y, x2 - x)), comprimento: r2(Math.hypot(x2 - x, y2 - y) / 10 / PX) }; };
   const centro = w(V(0, 58, 0).applyMatrix4(f.Mp)), mao = w(b.h.clone().addScaledVector(b.d, 2.4)), costas = w(V(0, 58, -6.5).applyMatrix4(f.Mp)), topo = w(V(0, 68, -6.5).applyMatrix4(f.Mp));
-  return { mao: { ...seg(mao, w(b.cima.clone())), frente: mao.z > centro.z }, costas: { ...seg(costas, topo.sub(costas).normalize()), frente: costas.z > centro.z } };
+  return { mao: { ...seg(mao, w(b.cima.clone()).normalize()), frente: mao.z > centro.z }, costas: { ...seg(costas, topo.sub(costas).normalize()), frente: costas.z > centro.z } };
 }
 function olhos(f, giro, dir, mat) {
-  const R = new THREE.Matrix4().makeRotationY(giro), saida = [];
+  const R = new THREE.Matrix4().makeRotationY(giro).scale(V(f.escala, f.escala, f.escala)), saida = [];
   for (const s of [1, -1]) {
     const p = f.cranio(-3.2, s * 0.43).applyMatrix4(f.Mc).applyMatrix4(R), n = f.cranio(-3.2, s * 0.43).sub(V(0, M.cranio - 3.2, 0)).transformDirection(f.Mc).transformDirection(R);
     if (n.z < 0.12) continue; const [x, y] = naFolha(p);
@@ -29,13 +29,13 @@ function olhos(f, giro, dir, mat) {
 }
 
 window.gerar = async (id) => {
-  const p = PERSONAGENS.find((x) => x.id === id), cols = PARADO + ANDANDO, nomes = Object.keys(p.cores), rampas = nomes.map((n) => rampa(p.cores[n], n === 'olhos'));
+  const p = PERSONAGENS.find((x) => x.id === id), cols = PARADO + ANDANDO, nomes = Object.keys(p.cores), rampas = nomes.map((n) => rampa(p.cores[n], n === 'olhos', p.contorno));
   nomes.forEach((n, i) => { if (/cabelo/.test(n)) rampas[i].cabelo = true; }); rampas.pele = nomes.indexOf('pele');
   const num = (n) => { const i = nomes.indexOf(n); if (i < 0) throw new Error(`${id}: cor ${n} não existe`); return i; };
   const cv = document.createElement('canvas'); cv.width = L * cols; cv.height = L * 8; const cx = cv.getContext('2d');
   const enc = { parado: Array.from({ length: 8 }, () => []), andando: Array.from({ length: 8 }, () => []) }, ordem = []; let topo = Q, fundo = 0, larg = 0;
   for (const [est, qtd, c0, pose] of [['parado', PARADO, 0, parado], ['andando', ANDANDO, PARADO, andando]]) for (let i = 0; i < qtd; i++) {
-    const f = new Figura(p, pose(i / qtd), num); f.cabeca(); p.vestir(f); const geo = f.m.geometria();
+    const f = new Figura(p, pose(i / qtd), num); f.cabeca(); p.vestir(f); const geo = f.m.geometria(); geo.scale(f.escala, f.escala, f.escala);
     for (let dir = 0; dir < 8; dir++) {
       const giro = -dir * Math.PI / 4, im = pintar(geo, rampas, giro, olhos(f, giro, dir, num('olhos')));
       for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) if (im[(y * L + x) * 4 + 3]) { topo = Math.min(topo, y / D); fundo = Math.max(fundo, y / D); larg = Math.max(larg, Math.abs(x / D - 63.5)); }

@@ -22,7 +22,9 @@ export class Malha {
     for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
       const i0 = i > 0 ? i - 1 : fecha ? nu - 1 : 0, i1 = i < nu ? i + 1 : fecha ? 1 : nu;
       a.subVectors(P[i1 * w + j], P[i0 * w + j]); b.subVectors(P[i * w + Math.min(nv, j + 1)], P[i * w + Math.max(0, j - 1)]);
-      const n = V().crossVectors(b, a); if (n.lengthSq() < 1e-9) n.copy(b); N.push(n.normalize());
+      const n = V().crossVectors(b, a); if (n.lengthSq() < 1e-9) { const q = j ? j - 1 : 1; a.subVectors(P[i1 * w + q], P[i0 * w + q]); n.crossVectors(b, a); } // ponta fechada: usa o anel vizinho
+      if (Number.isNaN(n.x)) throw new Error(`ponto inválido em ${typeof mat === 'function' ? mat(0.5, 0.5) : mat} (${tipo})`);
+      N.push(n.normalize());
     }
     const T = { pano: 0, pele: 1, cabelo: 2, metal: 3, couro: 4, dobra: 5, manga: 6 }[tipo];
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {

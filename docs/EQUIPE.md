@@ -48,3 +48,7 @@ Um agente de servidor entra na M5, quando o jogo for para o online.
 - **Plandex** (plandex-ai/plandex `e2d7720`, MIT, avaliado em 25/12/2026): não é skill, é outro programa de IA para terminal. Precisa de servidor próprio ligado e de chave de IA, e está sem atualização desde 03/10/2025. Ficamos com o método: plano escrito por tarefa, mudanças separadas até a aprovação e revisão antes de juntar. Está na skill `diretor` e em `docs/etapas/`.
 
 Antes de instalar outra: ler o conteúdo, conferir licença e origem, e anotar aqui.
+| `ponytail`, `ponytail-review`, `ponytail-audit`, `ponytail-debt` | escrever só o código necessário e achar sobra no que já existe | DietrichGebert/ponytail `c018488` (MIT); só as skills, sem o painel de custos, que não aparece na nuvem |
+| `skill-inspector` | examina uma skill antes de instalar; comando em `ferramentas/conferir-skill.sh` | NVIDIA/SkillSpector `c41a67a` (Apache 2.0) |
+
+Exame de 25/12 nas skills ativas: nenhum código malicioso encontrado. Os alertas altos vieram de arquivos grandes lidos em parte, de texto de exemplo e de um instalador citado em `pixelfx` (`curl ... | sh`), que não usamos: não rode.

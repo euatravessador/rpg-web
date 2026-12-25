@@ -35,7 +35,7 @@ const mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: V
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mistura = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 const fosco = (c, k = 1) => { const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return mistura(mistura(c, [l, l, l], 0.2 * k), [226, 214, 198], 0.13 * k); };
-export function rampa(r, vivo) {
+export function rampa(r, vivo, contorno = 1) { // contorno < 1 escurece só a linha de fora
   let t;
   if (Array.isArray(r)) { // tons escolhidos à mão: aproxima os escuros do tom principal
     t = r.map(hex); if (!vivo) { const m = t[3]; t = t.map((c, i) => fosco(mistura(c, m, [0.16, 0.38, 0.26, 0, 0, 0.12][i]), 0.8)); }
@@ -43,6 +43,7 @@ export function rampa(r, vivo) {
     const c = fosco(hex(r)), vezes = (...k) => c.map((v, i) => v * k[i]);
     t = [mistura(vezes(0.46, 0.37, 0.38), [84, 52, 46], 0.25), mistura(vezes(0.68, 0.60, 0.61), [128, 92, 84], 0.12), vezes(0.80, 0.74, 0.74), vezes(0.91, 0.88, 0.87), c, mistura(c, [255, 247, 228], 0.38)];
   }
+  t[0] = t[0].map((v) => v * contorno);
   return [t[0], t[1], mistura(t[1], t[2], 0.6), t[2], t[3], mistura(t[3], t[4], 0.55), t[4], t[5]].map((q) => q.map((v) => Math.round(Math.min(255, Math.max(0, v)))));
 }
 
