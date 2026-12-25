@@ -85,12 +85,27 @@ O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/inter
 
 | Peça | Onde | Formato |
 |---|---|---|
-| Arma | `jogo/armas/armas.js` + folha | `ARMAS`: `{ id, nome, tipo, degrau }`; `criarArmas(THREE)` devolve `criar(id)` com `objeto`, `por(encaixe, camera)` e `icone(id)` (mesma arte, para mochila) |
+| Arma | `jogo/armas/armas.js` | `ARMAS`: `{ id, nome, tipo, degrau }`; `criarArmas(THREE).criar(id)` tem `objeto`, `por(encaixe, camera, { costas, mao2 })`, `puxar(k)` no arco, `nivel(n)`, `atualizar(dt)` e `soltar()`; `icone(id, lado)` devolve canvas com a mesma arte |
 | Movimento de ação | `jogo/personagem/` | estados novos na folha do aventureiro: `espada`, `magia`, `tiro`, `flecha`, `soco`, `adaga`; cada um com `quadros`, `fps`, `uma: true` (não repete) e `acerto` (quadro do golpe). `encaixes` ganha `mao2`, a mão esquerda |
-| Ação no boneco | `bonecos.js` | `agir(estado, velocidade)` toca uma vez e volta ao que estava; `agindo` diz se está em ação |
+| Ação no boneco | `bonecos.js` | `preparar(estado)` baixa a folha; `agir(estado, velocidade)` toca uma vez, volta ao que estava e devolve `{ acertos: [segundos], dura }`; `agindo` diz se está em ação |
 | Regras | `jogo/regras/` | sem desenho e sem three.js: `CLASSES`, `SKILLS`, níveis, dano, `estado` do jogador que se salva |
 | Efeito | `jogo/poderes/efeitos/<classe>.js` | `export default { 'id-da-skill': [partes] }` |
 
 **Parte de efeito:** `nome` (efeito do pixelfx ou nosso) e, opcionais, `atraso` (s), `onde` (`em-volta`, `a-frente`, `no-alvo`, `projetil`), `distancia`, `altura` (unidades acima do chão), `velocidade` (projétil), `angulo` (graus a partir do rumo, para leques), `aoChegar` (lista de partes no fim do projétil), `vira` (`gira` ou `espelha` conforme a direção na tela), `escala`, `segue`, `dura`, `luz`, `opcoes`. Efeitos do pixelfx são desenhados virados para a direita.
 
 **Encaixe da arma:** a arte aponta para a direita, com a empunhadura na origem. `angulo` e `comprimento` do encaixe giram e encurtam a arma.
+
+## Campo, monstros e telas de luta
+
+**Mapa:** todo mapa devolve os mesmos campos da capital, mais `id`, `nome` e `portais` (`[{ x, z, para, chega: { x, z } }]`). O campo é `jogo/mapas/campo/campo.js`, `criarCampo(THREE)`, e também devolve `covas`: `[{ especie, x, z, raio, quantos }]`, os lugares onde cada monstro nasce.
+
+**Monstros:** `jogo/monstros/`.
+- `especies.js`: `ESPECIES`, por id: `{ id, nome, nivel, chefe, bravo, velocidade, visao, altura, voltaEm }`. Os números de luta vêm de `fichaDeMonstro(nivel)`.
+- `corpos.js`: `async carregarMonstros(THREE)` devolve `{ criar(especie) }`, com a mesma forma do boneco: `objeto`, `mostrar(estado, direcao, anguloCamera)`, `atualizar(dt, camera)`, `agir('ataque')`, `piscar()` ao apanhar, `cair()` que devolve uma Promise, `alturaNaTela`.
+- `cabeca.js`: a cabeça do bicho, sem desenho e sem three.js. `criarBicho(especie, cova, sorte)` e `pensar(bicho, { jogador, dt, agora, anda })`, que devolve o que ele quer: `{ mover: { x, z } | null, atacar: bool, rumo }`.
+
+**Telas:** `jogo/interface/`. Cada uma recebe funções e não importa o núcleo.
+- `criarPlacar()`: vida, mana, XP, nível e nome, com `mostrar(j, lutador, agora)`.
+- `criarMochila({ jogador, equipar, ponto })`, `criarAtributos({ jogador, gastar, ponto })`, `criarEscolha({ escolher, ponto })`: todas com `abrir()`, `fechar()` e `aberto`.
+- `iconeSkill(id)` cobre as 48 skills e `ataque`.
+- `numero(xTela, yTela, texto, tipo)` para dano, cura, crítico e erro.
