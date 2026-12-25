@@ -5,8 +5,8 @@
 A arma é o cartão de visita do jogador. Ela sempre aparece no boneco e vai de +0 a +15, mudando de cor como no Lineage 2.
 
 ## Regras
-1. **Área de risco:** arma na mão, com a mão fechada nela, parado, andando e atacando.
-2. **Área segura:** arma presa nas costas, balançando de leve com o passo.
+1. **Na ação:** arma na mão, com a mão fechada nela.
+2. **No resto do tempo:** arma nas costas ou na cintura, balançando de leve com o passo.
 3. Um botão deixa sacar a arma na cidade para exibir.
 4. O brilho aparece nos dois casos, para todos os jogadores.
 5. Nas costas, a arma fica por cima da capa e das asas.

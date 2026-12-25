@@ -1,6 +1,6 @@
 # RPG Web (nome a definir): documento do jogo
 
-**Versão:** 0.1 · **Atualizado:** 2026-12-24 · [Features](#feature-index) · [Decisões](#decisions) · [Histórico](#change-log) · [Referências](REFERENCIAS.md)
+**Versão:** 0.1 · **Atualizado:** 2026-12-25 · [Features](#feature-index) · [Decisões](#decisions) · [Histórico](#change-log) · [Referências](REFERENCIAS.md)
 
 ## Resumo
 RPG de navegador no estilo do Ragnarok clássico: você explora campos e masmorras, derrota monstros, sobe de nível, distribui pontos e troca de classe. A diferença é a arma: ela aparece no boneco e muda de cor conforme evolui, e todo mundo vê quem tem uma arma forte.
@@ -37,7 +37,8 @@ caçar → ganhar XP e itens → distribuir pontos → evoluir arma → mapa mai
 | Níveis e atributos | designed | MVP | nível de base e de classe, 6 atributos, pontos de skill | [design](features/niveis-e-atributos/design.md) |
 | Evolução de arma | designed | MVP | arma na mão ou nas costas, +0 a +15 com cor por nível | [design](features/evolucao-de-arma/design.md) |
 | Combate | idea | MVP | tocar no monstro ataca; skills em botões | — |
-| Classes | idea | MVP com 1 | classes próprias, a definir em conversa | — |
+| Classes, armas e skills | designed | MVP | todos começam iguais; no nível 20, uma de 6 classes | [design](features/classes/design.md) |
+| Conta e personagem | idea | MVP | login, nome, cabelo e progresso salvo | [design](features/conta-e-personagem/design.md) |
 | Itens, mochila e loja | idea | MVP | equipar, vender, comprar poções | — |
 | Visual | idea | depois | chapéus, asas, capas, roupas e cores | — |
 | Cartas | idea | depois | monstro solta carta que encaixa no equipamento | — |
@@ -62,9 +63,12 @@ caçar → ganhar XP e itens → distribuir pontos → evoluir arma → mapa mai
 | D-006 | 2026-12-24 | Brilho nasce de dentro da arma e a cor depende só do nível, começando em azul clarinho no +5 | cor por arma; começar em prata; miolo limpo com luz só na borda | imagens e pedido do dono | evolucao-de-arma |
 | D-007 | 2026-12-24 | Cores seguem a tabela do Lineage clássico: azul fraco a azul puro, depois vermelho | incluir roxo | pesquisa pedida pelo dono | evolucao-de-arma |
 | D-008 | 2026-12-25 | Cenário e bonecos partem de modelos livres (KayKit, CC0), que depois ganham cara própria | desenhar tudo do zero; copiar mapas do Ragnarok | pedido do dono por uma base pronta e parecida | mundo-e-movimento |
+| D-009 | 2026-12-25 | Seis classes escolhidas no nível 20, com o mesmo boneco | uma classe só na primeira versão | pedido do dono | classes |
+| D-010 | 2026-12-25 | Arma na mão durante a ação e nas costas ou cintura no resto (ajusta a D-003) | na mão o tempo todo em área de risco | pedido do dono | classes, evolucao-de-arma |
+| D-011 | 2026-12-25 | Senha nunca no GitHub, no Drive ou em e-mail | guardar no Drive do dono | qualquer jogador conseguiria copiar a chave | conta-e-personagem |
 
 ## Open questions
-- **A confirmar com o dono:** falha na evolução da arma; quando entra o online; nome do jogo; classes.
+- **A confirmar com o dono:** falha na evolução da arma; quando entra o online; nome do jogo.
 - **Riscos:**
   - Arte: cada peça precisa de 8 direções e várias poses. A M1 mede isso com um boneco só.
   - Online: precisa de servidor ligado 24h; o GitHub só hospeda a parte do navegador.

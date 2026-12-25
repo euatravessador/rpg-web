@@ -79,3 +79,17 @@ Dano, custo e alcance entram em campos novos, entregues por regras-do-jogo; inte
 **Atalhos:** 9 lugares, os mesmos em todas as telas. O lugar 0 é o botão grande e o F1; 1 a 6 são os botões menores e F2 a F7; 7 e 8 (F8 e F9) só aparecem no computador. Ficam em `localStorage`, chave `rpg-web.atalhos`: `{ "versao": 1, "lugares": [id ou null, 9 vezes] }`. Uma skill ocupa um lugar só; `id` desconhecido é ignorado.
 
 **Uso:** `poderes.usar(id, quem)` devolve `false` durante a recarga. Quando vale, a interface avisa com `document` → `CustomEvent('skill-usada', { detail: { id, lugar } })`, que os sons podem ouvir.
+
+## Classes: quem escreve o quê
+
+| Peça | Onde | Formato |
+|---|---|---|
+| Arma | `jogo/armas/armas.js` + folha | `ARMAS`: `{ id, nome, tipo, degrau }`; `criarArmas(THREE)` devolve `criar(id)` com `objeto`, `por(encaixe, camera)` e `icone(id)` (mesma arte, para mochila) |
+| Movimento de ação | `jogo/personagem/` | estados novos na folha do aventureiro: `espada`, `magia`, `tiro`, `flecha`, `soco`, `adaga`; cada um com `quadros`, `fps`, `uma: true` (não repete) e `acerto` (quadro do golpe). `encaixes` ganha `mao2`, a mão esquerda |
+| Ação no boneco | `bonecos.js` | `agir(estado, velocidade)` toca uma vez e volta ao que estava; `agindo` diz se está em ação |
+| Regras | `jogo/regras/` | sem desenho e sem three.js: `CLASSES`, `SKILLS`, níveis, dano, `estado` do jogador que se salva |
+| Efeito | `jogo/poderes/efeitos/<classe>.js` | `export default { 'id-da-skill': [partes] }` |
+
+**Parte de efeito:** `nome` (efeito do pixelfx ou nosso) e, opcionais, `atraso` (s), `onde` (`em-volta`, `a-frente`, `no-alvo`, `projetil`), `distancia`, `altura` (unidades acima do chão), `velocidade` (projétil), `angulo` (graus a partir do rumo, para leques), `aoChegar` (lista de partes no fim do projétil), `vira` (`gira` ou `espelha` conforme a direção na tela), `escala`, `segue`, `dura`, `luz`, `opcoes`. Efeitos do pixelfx são desenhados virados para a direita.
+
+**Encaixe da arma:** a arte aponta para a direita, com a empunhadura na origem. `angulo` e `comprimento` do encaixe giram e encurtam a arma.

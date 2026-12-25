@@ -9,7 +9,7 @@ Dois níveis sobem ao mesmo tempo, como no Ragnarok clássico: o de base dá pon
 2. Subir do nível x para x+1 dá `arredonda para baixo(x / 5) + 3` pontos de atributo.
 3. Aumentar um atributo de x para x+1 custa `arredonda para baixo((x - 1) / 10) + 2` pontos.
 4. Cada nível de classe dá 1 ponto de skill. Algumas skills exigem outra antes.
-5. Todo mundo começa aprendiz, escolhe a primeira classe e depois a segunda.
+5. Todo mundo começa Peregrino e escolhe a classe no nível 20 de base: ver [classes](../classes/design.md).
 
 ## Atributos (nomes nossos a definir)
 | Papel | O que faz |
@@ -28,7 +28,7 @@ Dois níveis sobem ao mesmo tempo, como no Ragnarok clássico: o de base dá pon
 | Pontos ganhos do 1 ao 99 | 1225 | pontos | |
 | Custo de um atributo do 1 ao 99 | 628 | pontos | dá para focar em 2 |
 | Nível máximo de base | 99 | nível | |
-| Nível de classe do aprendiz | 10 | nível | [ASSUMPTION] |
+| Nível de classe do Peregrino | 10 | nível | [ASSUMPTION] |
 | Nível máximo de classe | 50 | nível | [ASSUMPTION] |
 
 ## Casos especiais
