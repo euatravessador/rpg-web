@@ -10,18 +10,24 @@ Pedido do dono em 25/12/2026. Plano em [classes](../features/classes/design.md).
 | 4 | Efeitos de Montante, Ferrabrás e Vulto | poderes | motor de efeitos da 3 | idem | pronta, aprovada em 25/12 |
 | 5 | Regras: níveis, classes, dano, progresso | regras-do-jogo | nada | testes passam; do nível 1 ao 20 | pronta, aprovada em 25/12 |
 | 6 | Mostrar armas, movimentos e skills ao dono | diretor | 1 a 4 | o dono aprova | a fazer |
-| 7 | Juntar no jogo: arma na ação, ataque, skills, escolha de classe, dois mapas, Aprimorador | integrador | 8, 12 e 13 | joga no iPhone | fazendo |
+| 7 | Juntar no jogo: arma na ação, ataque, skills, escolha de classe, dois mapas, Aprimorador | integrador | 8, 12 e 13 | joga no iPhone | pronta, falta testar no iPhone |
 | 8 | Campo com áreas do nível 1 ao 18 e canto do chefe | mapas | nada | tudo alcançável, bonito, leve | pronta |
 | 9 | Criar personagem: nome, cabelo e cor | personagem, interface | 6 | aparência salva no aparelho | a fazer |
 | 10 | Conta e login | a definir | serviço escolhido pelo dono | entra de outro aparelho e acha tudo | a fazer |
-| 11 | Pedras Bless, Soul e Esmeralda, NPC Aprimorador e tela das duas lacunas | regras-do-jogo, npcs-e-missoes, interface | regras e desenho já; ligar no jogo, 7 | arma vai do +0 ao +15 com as cores aprovadas | pronta, falta ligar no jogo |
+| 11 | Pedras Bless, Soul e Esmeralda, NPC Aprimorador e tela das duas lacunas | regras-do-jogo, npcs-e-missoes, interface | regras e desenho já; ligar no jogo, 7 | arma vai do +0 ao +15 com as cores aprovadas | pronta, no jogo |
 | 12 | 6 monstros e 1 chefe: corpo, animação e comportamento | monstros | nada | silhuetas próprias, perseguem e voltam | pronta |
 | 13 | Placar, mochila, atributos, escolha de classe, 48 ícones, números de dano | interface | nada | toque em pé, deitado e computador | pronta |
+| 14 | Três campos novos: Costa, Mata e Serra | mapas | nada | um por saída, entrada do lado oposto, cenários diferentes | pronta |
+| 15 | 7 monstros novos da região 1, com chefe Mapinguari | monstros | nada | silhuetas próprias | pronta |
+| 16 | Mulher do teleporte, vendedor de armas e moedas | npcs-e-missoes, regras-do-jogo | cidade 2 | compra e viaja | a fazer |
+| 17 | Placas nos portões, trechos altos, vegetação variada, mistura de monstros | mapas | nada | tudo alcançável, trilhas diferentes | fazendo |
+| 18 | Guia da praça e tamanho dos monstros por força | integrador, monstros | nada | fala sozinho e abre a explicação | fazendo |
+| 19 | Vídeo por classe: 8 skills com as 5 armas | diretor | nada | o dono vê todas | fazendo |
 
 ## Notas para a tarefa 7
 - **Ação:** `heroi.preparar(tipo)` ao equipar; `heroi.agir(estado, velocidade)` devolve os instantes do golpe. Folha própria por movimento, baixada só quando usada.
 - **Arma:** todo quadro, `a.por(encaixe, camera, opcoes)`. Arco usa `mao2` e `puxar(k)`; soqueira usa as duas mãos; guardada é `costas` com `{ costas: true }`.
-- **Efeito:** `poderes.usar(id, quem, alvos, aoAcertar)`; `tocar` é o mesmo sem recarga. `aoAcertar` dá a hora do dano, mas também dispara em algumas vantagens, que não causam dano. `aquecer(ids)` na escolha da classe. `quem.figura` é preciso para a silhueta.
+- **Efeito:** `poderes.tocar(id, quem, alvos, aoAcertar, semEstado)`. `aoAcertar` dá a hora do dano, mas também dispara em algumas vantagens, que não causam dano. `aquecer(ids)` na escolha da classe. `quem.figura` é preciso para a silhueta.
 - **Passo Sombrio:** esconder o boneco em 0,10 s e mostrar atrás do alvo em 0,75 s. **Investida:** parar em 0,30 s, a 2,4 unidades ou menos. **Rasteira:** alvo tomba em 0,40 s.
 - **Falta no motor:** `segue: 'alvo'`, para veneno, Marca da Sombra e Quebra-Guarda andarem com o monstro.
 - **Interface:** atalhos passam para `j.atalhos`; faltam os ícones das 48 skills.

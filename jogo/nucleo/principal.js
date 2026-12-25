@@ -1,22 +1,39 @@
-// Junta cidade, bonecos, câmera e toque. Interfaces em docs/CONTRATOS.md.
+// Junta mapas, bonecos, luta, telas e toque. Interfaces em docs/CONTRATOS.md.
 import * as THREE from 'three';
-import { criarCapital } from '../mapas/capital/capital.js';
 import { carregarBonecos } from '../personagem/corpo/bonecos.js';
-import { criarCaminho, seguirRota } from './caminho.js';
-import { criarCamera, criarTransparencia } from './camera.js';
-import { ligarToque } from './toque.js';
-import { criarMoradores, PARADOS } from './moradores.js';
-import { criarAvisos } from './avisos.js';
-import { criarInterface } from '../interface/interface.js';
+import { criarArmas } from '../armas/armas.js';
 import { criarPoderes } from '../poderes/poderes.js';
-import { SKILLS } from '../poderes/provisorios.js';
+import { ARMAS, ATAQUE, CLASSES, NIVEL_DA_ESCOLHA, armaDe } from '../regras/classes.js';
+import { PEDRAS, aprimorar, avaliar } from '../regras/aprimorar.js';
+import { ATRIBUTOS, xpParaSubir } from '../regras/progresso.js';
+import { abrir, criarJogador, equipar, escolherClasse, ganharArma, ganharXp, gastarPonto, pontosLivres, salvar, skillsAbertas } from '../regras/jogador.js';
+import { criarInterface } from '../interface/interface.js';
+import { criarPlacar } from '../interface/placar.js';
+import { criarMochila } from '../interface/mochila.js';
+import { criarAtributos } from '../interface/atributos.js';
+import { criarEscolha } from '../interface/escolha.js';
+import { criarAprimorador } from '../interface/aprimorador.js';
+import { criarModoTeste } from '../interface/modo-teste.js';
+import { criarAvisosDeLuta } from '../interface/luta.js';
+import { seguirRota } from './caminho.js';
+import { criarCamera } from './camera.js';
+import { ligarToque } from './toque.js';
+import { criarAvisos } from './avisos.js';
+import { EM_OBRAS, MAPAS, criarLugar } from './lugar.js';
+import { criarCombate } from './combate.js';
+import { criarAchados } from './achados.js';
 
 const aviso = window.__aviso;
 const VELOCIDADE = 1 / 0.15;   // 150 ms por quadradinho
 const ALTURA = 1.8;            // boneco, igual a bonecos.js
-const PISO = 0.08;             // o piso desenhado da ponte, do cais e dos portões fica até 0,1 acima de cidade.altura
 const PERTO = 2.3;             // distância para falar sem dar mais um passo
 const CONVERSA = 6;            // segundos de balão
+const SALVA = 5;               // segundos entre uma gravação e outra enquanto só o XP muda
+const SEM_PROGRESSO = {        // o progresso existe e não abriu: joga sem gravar por cima
+  estragado: 'Seu progresso guardado não abriu. Nada foi apagado, mas hoje o jogo não vai salvar.',
+  'versao-nova': 'Seu progresso é de uma versão mais nova. Atualize a página; até lá o jogo não salva.',
+  'sem-acesso': 'Este navegador não deixa guardar o progresso. Dá para jogar, mas nada fica salvo.',
+};
 const ARQUIVOS = 79;           // modelos da cidade + folhas dos bonecos, só para a barra
 
 const teste = window.__jogo = { pronto: false, jogador: { x: 0, z: 0, estado: 'parado' }, irPara() {}, area: '', moradores: [], fps: 0 };
@@ -42,10 +59,10 @@ function contarArquivos() {
   return () => o.disconnect();
 }
 
-function criarMarca() {
+function criarMarca(color = '#fff3c4') {
   const m = new THREE.Mesh(
     new THREE.RingGeometry(0.27, 0.36, 28).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }),
   );
   m.renderOrder = 1; m.visible = false;
   return m;
@@ -55,76 +72,141 @@ async function comecar() {
   const renderer = criarRenderer();
   if (!renderer) return;
   aviso.progresso(0.05, 'Carregando a cidade');
-  const parar = contarArquivos();
-  const [cidade, bonecos] = await Promise.all([criarCapital(THREE), carregarBonecos(THREE)]);
+  const parar = contarArquivos(), lugares = new Map();
+  const [bonecos, salvo] = await Promise.all([carregarBonecos(THREE), abrir()]);
+  let lugar = await criarLugar(THREE, 'capital', bonecos); lugares.set('capital', lugar);
   parar(); aviso.progresso(0.85, 'Chamando os moradores');
 
-  const cena = new THREE.Scene(); cena.background = new THREE.Color('#c6d3d9'); cena.add(cidade.grupo);
-  const caminho = criarCaminho(cidade.tamanho, cidade.anda, PARADOS); // morador parado ocupa o quadradinho
+  const cena = new THREE.Scene(); cena.background = new THREE.Color('#c6d3d9');
   const vista = criarCamera(THREE), { camera } = vista;
-  const vidro = criarTransparencia(THREE, cidade.obstrui);
   const avisos = criarAvisos(THREE, camera, ALTURA);
-  // Põe um objeto no chão, inclinado como o chão: na ponte e na escada a sombra não entra no piso.
-  const normal = new THREE.Vector3();
-  function assentar(o, x, z) {
-    const f = 0.3, h = cidade.altura;
-    o.position.set(x, h(x, z) + PISO, z);
-    normal.set(h(x - f, z) - h(x + f, z), 2 * f, h(x, z - f) - h(x, z + f)).normalize();
-    o.quaternion.setFromUnitVectors(o.up, normal);
-  }
-  const moradores = criarMoradores({ cidade, bonecos, caminho, assentar });
-  for (const m of moradores.todos) { cena.add(m.objeto); if (!m.anda) avisos.nomear(m); }
 
-  const heroi = bonecos.criar('aventureiro'); cena.add(heroi.objeto);
-  const eu = { x: cidade.inicio.x + 0.5, z: cidade.inicio.z + 0.5, estado: 'parado', rumo: 0, rota: [], conversa: null };
-  assentar(heroi.objeto, eu.x, eu.z); vista.ir(heroi.objeto.position);
-  const marca = criarMarca(); cena.add(marca);
-  let area = '', noLimite = false, tempo = 0, dedo = null, esperaDedo = 0;
+  // ---- Jogador ----
+  const j = salvo.jogador ?? criarJogador({ nome: 'Aventureiro' }), naoSalva = SEM_PROGRESSO[salvo.motivo];
+  let sujo = 0, reclamou = false;
+  function guardar() {
+    sujo = 0; if (naoSalva) return;
+    salvar(j).then((r) => { if (!r.ok && !reclamou) { reclamou = true; avisos.avisar(r.texto, 'risco', 6); } });
+  }
+  const heroi = bonecos.criar('aventureiro'), figura = heroi.objeto.getObjectByName('figura'); cena.add(heroi.objeto);
+  const eu = { x: 0, z: 0, estado: 'parado', rumo: 0, rota: [], conversa: null, corrida: null, caido: false };
+  const marca = criarMarca(), mira = criarMarca('#ff6a4a'); cena.add(marca, mira);
+  let area = '', tempo = 0, dedo = null, esperaDedo = 0, trocando = false, naPorta = null, tombo = 0;
+
+  // ---- Luta ----
+  const poderes = criarPoderes(THREE, cena);
+  const achados = criarAchados(THREE, cena, ({ tipo, id }) => {
+    if (tipo === 'pedra') j.pedras[id]++; else ganharArma(j, id);
+    avisos.avisar(tipo === 'pedra' ? `+1 ${PEDRAS[id].nome}` : `Você achou: ${ARMAS[id].nome}`, 'achado', 4); guardar();
+  });
+  const combate = criarCombate({
+    eu, jogador: () => j, heroi, armas: criarArmas(THREE), poderes, camera, lugar: () => lugar, direcional: () => !!controles.direcao, naTela: avisos.naTela, avisar: avisos.avisar,
+    aoMatar: ganhar, aoLargar: (tipo, id, x, z) => achados.soltar(tipo, id, x, z, lugar.chao(x, z)), aoCair: () => { marca.visible = false; avisosDeLuta.cair(); },
+  });
+  const encaixarSkills = () => controles.encaixar(skillsAbertas(j).map((s) => s.id)); // já salva
+  function ganhar(xp) {
+    const r = ganharXp(j, xp);
+    if (!r.subiu) { sujo ||= tempo + SALVA; return; }
+    combate.mudou(); combate.descansar(); encaixarSkills(); avisosDeLuta.subiu(j.nivel, r);
+    if (j.classe === 'peregrino' && j.nivel >= NIVEL_DA_ESCOLHA && j.nivel - r.subiu < NIVEL_DA_ESCOLHA) combate.em(3, escolha.abrir);
+  }
+
+  // ---- Telas ----
+  const mudar = (fazer) => (...a) => { const r = fazer(...a); if (r?.ok ?? true) { combate.mudou(); guardar(); } return r; };
+  const mochila = criarMochila({ jogador: () => j, equipar: mudar((n) => equipar(j, n)) });
+  const atributos = criarAtributos({ jogador: () => j, gastar: mudar((a) => gastarPonto(j, a)) });
+  const escolha = criarEscolha({ escolher: mudar((id) => { const r = escolherClasse(j, id); if (r.ok) encaixarSkills(); return r; }) });
+  const aprimorador = criarAprimorador({ jogador: () => j, avaliar, aprimorar: mudar((n, pedra) => aprimorar(j, n, pedra, Math.random)), ponto: (x, y) => controles.ponto(x, y) });
+  // PROVISÓRIO: Modo teste
+  function irAoNivel(n) { Object.assign(j, { nivel: 1, xp: 0, atributos: Object.fromEntries(ATRIBUTOS.map((a) => [a, 1])) }); while (j.nivel < n) ganharXp(j, xpParaSubir(j.nivel)); }
+  const modoTeste = criarModoTeste({
+    nivel: mudar((n) => { irAoNivel(n); encaixarSkills(); combate.mudou(); combate.descansar(); }),
+    classe: mudar((id) => {
+      if (id !== 'peregrino' && j.nivel < NIVEL_DA_ESCOLHA) irAoNivel(NIVEL_DA_ESCOLHA);
+      j.classe = 'peregrino'; if (id !== 'peregrino') escolherClasse(j, id); else equipar(j, j.itens.find((i) => i.id === 'espada-de-treino').n);
+      encaixarSkills(); combate.mudou(); combate.descansar();
+    }),
+    pedras: mudar(() => { for (const id in j.pedras) j.pedras[id] += 20; }),
+    armas: mudar(() => { for (let d = 1; d <= 5; d++) { const { id } = armaDe(CLASSES[j.classe].tipo, d); if (!j.itens.some((i) => i.id === id)) ganharArma(j, id); } }),
+  });
+  const avisosDeLuta = criarAvisosDeLuta({ voltar: () => { combate.levantar(); trocarMapa('capital'); } });
+  const telas = [mochila, atributos, escolha, aprimorador, modoTeste], telaAberta = () => telas.some((t) => t.aberto);
+
+  // ---- Mapas ----
+  function entrar(novo, onde) { // põe o lugar na cena e o jogador nele
+    if (novo !== lugar) { lugar.soltar(renderer); achados.limpar(); combate.limpar(); }
+    lugar = novo; cena.add(lugar.grupo);
+    avisos.esquecer(); for (const m of lugar.moradores?.todos ?? []) if (!m.anda) avisos.nomear(m);
+    Object.assign(eu, { x: onde.x + 0.5, z: onde.z + 0.5, rota: [], conversa: null }); marca.visible = false; area = ''; dedo = null;
+    lugar.assentar(heroi.objeto, eu.x, eu.z); vista.ir(heroi.objeto.position);
+  }
+  async function trocarMapa(id, chega) {
+    if (trocando) return;
+    trocando = true; toque.largar();
+    const cortina = document.getElementById('troca'); cortina.firstElementChild.textContent = MAPAS[id] ?? ''; cortina.hidden = false; void cortina.offsetWidth; cortina.classList.add('cheia');
+    await new Promise((r) => setTimeout(r, 230)); // a cortina fecha antes do trabalho pesado
+    try {
+      if (!lugares.has(id)) lugares.set(id, await criarLugar(THREE, id, bonecos));
+      for (const [k, l] of lugares) if (!['capital', id, lugar.mapa.id].includes(k)) { l.soltar(renderer, true); lugares.delete(k); } // guarda só a cidade e os dois últimos
+      const novo = lugares.get(id); cortina.firstElementChild.textContent = novo.mapa.nome; entrar(novo, chega ?? novo.mapa.inicio);
+      await renderer.compileAsync(cena, camera);
+    } catch (e) {
+      if (e.message !== EM_OBRAS) console.error(e);
+      avisos.avisar(e.message === EM_OBRAS ? EM_OBRAS : 'Não consegui abrir o caminho. Confira a internet e tente de novo.', 'risco', 5);
+    }
+    trocando = false; passo(1 / 60); renderer.render(cena, camera); ligar();
+    cortina.classList.remove('cheia'); setTimeout(() => { if (!trocando) cortina.hidden = true; }, 220);
+  }
 
   // ---- Pedidos ----
   function marcar(p) {
-    assentar(marca, p.x, p.z);
+    const normal = lugar.assentar(marca, p.x, p.z);
     marca.position.y += 0.05 + (1 - marca.up.dot(normal)) * 1.6; // na escada, passa por cima da quina dos degraus
     marca.visible = true;
   }
   function irPara(x, z, perto) {
-    const alvo = caminho.livreMaisProximo(x, z, eu, perto), rota = alvo && caminho.achar(eu, alvo);
+    if (eu.caido) return false;
+    const { caminho } = lugar, alvo = caminho.livreMaisProximo(x, z, eu, perto), rota = alvo && caminho.achar(eu, alvo);
     if (!rota) return false;
-    eu.conversa = null; eu.rota = rota;
+    eu.conversa = null; combate.parar(); eu.rota = rota;
     if (rota.length) marcar(alvo);
     return true;
   }
   function conversar(m) {
     const longe = Math.hypot(m.x - eu.x, m.z - eu.z);
-    const rota = longe <= PERTO ? [] : caminho.achar(eu, m, 2.1);
+    const rota = longe <= PERTO ? [] : lugar.caminho.achar(eu, m, 2.1);
     if (!rota) return;
-    avisos.calar(); eu.rota = rota; eu.conversa = m; marca.visible = false;
-    moradores.olharPara(m, null, 30); // espera o jogador chegar
+    avisos.calar(); combate.parar(); eu.rota = rota; eu.conversa = m; marca.visible = false;
+    lugar.moradores.olharPara(m, null, 30); // espera o jogador chegar
   }
   function falar(m) {
+    const { moradores } = lugar;
     eu.rumo = Math.atan2(m.x - eu.x, m.z - eu.z); eu.conversa = null;
     moradores.olharPara(m, eu, CONVERSA); avisos.falar(m, moradores.frase(m), CONVERSA);
+    if (m.abre) combate.em(1.1, () => { if (avisos.falante === m) aprimorador.abrir(); }); // dá tempo de ler a fala
   }
   function largarConversa() { if (eu.conversa) { eu.conversa.atento = 0.01; eu.conversa = null; } }
+  function largarTudo() { largarConversa(); combate.parar(); eu.rota = []; }
 
   // ---- Toque ----
   const raio = new THREE.Raycaster(), ponta = new THREE.Vector2(), piso = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), onde = new THREE.Vector3();
   let larg = 1, alt = 1;
   function chaoEm(px, py) {
     raio.setFromCamera(ponta.set(px / larg * 2 - 1, 1 - py / alt * 2), camera);
-    const [b] = raio.intersectObject(cidade.chao, false);
-    const p = b ? b.point : raio.ray.intersectPlane(piso, onde), t = cidade.tamanho - 0.01;
+    const [b] = raio.intersectObject(lugar.mapa.chao, false);
+    const p = b ? b.point : raio.ray.intersectPlane(piso, onde), t = lugar.mapa.tamanho - 0.01;
     return p && { x: Math.min(t, Math.max(0, p.x)), z: Math.min(t, Math.max(0, p.z)) };
   }
   const peito = new THREE.Vector3();
-  const escondido = (m) => vidro.escondido(camera, peito.copy(m.objeto.position).setY(m.objeto.position.y + 1));
-  function moradorEm(px, py) {
+  const escondido = (m) => lugar.vidro.escondido(camera, peito.copy(m.objeto.position).setY(m.objeto.position.y + 1));
+  // Quem da lista está debaixo do dedo, o mais perto da câmera primeiro.
+  function noDedo(lista, px, py, altura, tapa) {
     let melhor = null, perto = Infinity;
-    for (const m of moradores.todos) {
-      const pe = avisos.naTela(m, 0), topo = avisos.naTela(m, ALTURA), meia = Math.max(20, (pe.y - topo.y) * 0.3);
-      if (pe.z > 1 || Math.abs(px - pe.x) > meia || py < topo.y - 6 || py > pe.y + 14) continue;
+    for (const m of lista) {
+      const pe = avisos.naTela(m, 0), topo = avisos.naTela(m, altura(m)), meia = Math.max(22, (pe.y - topo.y) * 0.35);
+      if (pe.z > 1 || Math.abs(px - pe.x) > meia || py < Math.min(topo.y, pe.y - 36) - 6 || py > pe.y + 14) continue;
       const d = camera.position.distanceTo(m.objeto.position);
-      if (d < perto && !escondido(m)) { perto = d; melhor = m; }
+      if (d < perto && !tapa(m)) { perto = d; melhor = m; }
     }
     return melhor;
   }
@@ -132,36 +214,44 @@ async function comecar() {
   const toque = ligarToque(renderer.domElement, {
     ponto: (x, y) => controles.ponto(x, y),
     tocar(x, y) {
-      const m = moradorEm(x, y);
+      if (eu.caido || trocando) return;
+      const { moradores, bichos } = lugar, b = bichos && noDedo(bichos.todos.filter((q) => q.perto && bichos.vivo(q)), x, y, (q) => q.corpo.alturaNaTela, () => false);
+      if (b) { largarConversa(); return combate.mandar(b); } // com o polegar no direcional só marca e bate se alcançar
+      const m = moradores && noDedo(moradores.todos, x, y, () => ALTURA, escondido);
       if (controles.direcao && !(m && perto(m))) return; // com o polegar no direcional, só fala com quem está ao lado
       largarConversa();
       if (m) return conversar(m);
-      const p = chaoEm(x, y); if (p) irPara(p.x, p.z);
+      const a = noDedo(achados.todos, x, y, () => 0.9, () => false), p = a ?? chaoEm(x, y); if (p) irPara(p.x, p.z);
     },
     seguir(x, y) { if (!dedo) { largarConversa(); esperaDedo = 0; } dedo = { x, y }; },
     soltar(parar) { dedo = null; if (parar) irPara(eu.x, eu.z); },
     girar: vista.girar, aproximar: vista.aproximar,
   });
 
-  // ---- Direcional e poderes ----
-  const quem = { get x() { return eu.x; }, get z() { return eu.z; }, get rumo() { return eu.rumo; }, chao: (x, z) => cidade.altura(x, z) + PISO };
-  const poderes = criarPoderes(THREE, cena, SKILLS);
+  // ---- Botões ----
   const controles = criarInterface({
-    poderes, usar: (id) => poderes.usar(id, quem), falar: conversar,
-    aoComecarAndar: () => { largarConversa(); eu.rota = []; }, aoSoltar: () => toque.largar(),
+    jogador: () => j, usar: (id) => { largarConversa(); marca.visible = false; return combate.pedir(id); }, pode: combate.pode, resta: combate.resta, guardar, falar: conversar,
+    aoComecarAndar: largarTudo, aoSoltar: () => toque.largar(),
+    menu: [
+      { nome: 'Escolher classe', icone: 'classe', abrir: escolha.abrir, visivel: () => j.classe === 'peregrino' && j.nivel >= NIVEL_DA_ESCOLHA, marca: () => true },
+      { nome: 'Mochila', icone: 'mochila', abrir: mochila.abrir }, { nome: 'Atributos', icone: 'atributos', abrir: atributos.abrir, marca: () => pontosLivres(j) > 0 },
+      { nome: 'Modo teste', icone: 'teste', abrir: modoTeste.abrir, provisorio: true },
+    ],
   });
+  const placar = criarPlacar();
   // Direção da tela virada para o mundo conforme a câmera. Devolve se o direcional está em uso.
-  function seguirDirecional(dt) {
+  function seguirDirecional(anda) {
     const d = controles.direcao;
     if (!d) return false;
-    if (eu.rota.length) eu.rota = [];
+    eu.rota = [];
+    if (!anda) { eu.estado = 'parado'; return true; }
     eu.rumo = Math.atan2(d.x, d.y) + vista.giro;
-    eu.estado = caminho.deslizar(eu, eu.rumo, VELOCIDADE * dt) > 1e-4 ? 'andando' : 'parado';
+    eu.estado = lugar.caminho.deslizar(eu, eu.rumo, anda) > 1e-4 ? 'andando' : 'parado';
     return true;
   }
   function vizinho() { // morador mais perto, ao alcance da fala
     let melhor = null, d = PERTO;
-    for (const m of moradores.todos) { const q = Math.hypot(m.x - eu.x, m.z - eu.z); if (q < d && m !== avisos.falante) { d = q; melhor = m; } }
+    for (const m of lugar.moradores?.todos ?? []) { const q = Math.hypot(m.x - eu.x, m.z - eu.z); if (q < d && m !== avisos.falante) { d = q; melhor = m; } }
     return melhor;
   }
   function seguirDedo(dt) { // refaz também com o dedo parado: a câmera anda e o chão debaixo dele muda
@@ -169,35 +259,50 @@ async function comecar() {
     esperaDedo = 0.1;
     const p = chaoEm(dedo.x, dedo.y); if (p) irPara(p.x, p.z, 0.3);
   }
+  function andar(dt) {
+    if (eu.caido) { eu.estado = 'parado'; return; }
+    if (eu.corrida) { // Investida
+      const c = eu.corrida, k = Math.min(1, (c.t += dt) / c.dura);
+      eu.x = c.de.x + (c.ate.x - c.de.x) * k; eu.z = c.de.z + (c.ate.z - c.de.z) * k; eu.estado = 'andando'; if (k === 1) eu.corrida = null;
+      return;
+    }
+    const anda = VELOCIDADE * combate.ritmo() * dt;
+    if (seguirDirecional(anda)) return;
+    seguirDedo(dt);
+    const rumo = anda ? seguirRota(eu, eu.rota, anda) : null;
+    if (rumo !== null) eu.rumo = rumo;
+    eu.estado = rumo !== null && eu.rota.length ? 'andando' : 'parado';
+  }
 
   // ---- Passo do jogo ----
   function passo(dt) {
+    if (trocando) return;
     tempo += dt;
-    if (!seguirDirecional(dt)) {
-      seguirDedo(dt);
-      const rumo = seguirRota(eu, eu.rota, VELOCIDADE * dt);
-      if (rumo !== null) eu.rumo = rumo;
-      eu.estado = eu.rota.length ? 'andando' : 'parado';
-    }
+    combate.pensar(dt); andar(dt);
     if (!eu.rota.length && eu.conversa) falar(eu.conversa);
     if (avisos.falante && Math.hypot(avisos.falante.x - eu.x, avisos.falante.z - eu.z) > 5) avisos.calar();
+    const { mapa, moradores } = lugar, porta = eu.caido ? null : mapa.portais.find((p) => Math.hypot(p.x + 0.5 - eu.x, p.z + 0.5 - eu.z) < 1.1);
+    if (!porta) naPorta = null; else if (porta !== naPorta) { naPorta = porta; eu.rota = []; trocarMapa(porta.para, porta.chega); return; } // caminho fechado: só chama de novo depois de sair dela
 
-    assentar(heroi.objeto, eu.x, eu.z);
-    vista.atualizar(dt, heroi.objeto.position);
+    lugar.assentar(heroi.objeto, eu.x, eu.z);
+    vista.atualizar(dt, heroi.objeto.position, poderes.tremor);
     heroi.mostrar(eu.estado, eu.rumo, vista.giro); heroi.atualizar(dt, camera);
-    moradores.atualizar(dt, camera, eu);
-    vidro.atualizar(dt, camera, heroi.objeto.position, ALTURA);
-    cidade.atualizar(dt); poderes.atualizar(dt); controles.atualizar(vizinho());
+    tombo = eu.caido ? Math.min(1, tombo + dt * 3) : 0; if (tombo) figura.rotateZ(-1.45 * tombo * tombo); // caiu: deita
+    combate.desenhar(dt, 12 + vista.distancia * 0.6); achados.atualizar(dt, eu.caido ? null : eu);
+    moradores?.atualizar(dt, camera, eu);
+    lugar.vidro.atualizar(dt, camera, heroi.objeto.position, ALTURA);
+    mapa.atualizar(dt); controles.atualizar(vizinho()); placar.mostrar(j, combate.noPlacar(), combate.agora);
+    if (sujo && tempo > sujo) guardar();
 
     if (marca.visible) {
-      marca.material.opacity = Math.max(0, Math.min(0.85, marca.material.opacity + (eu.rota.length ? 6 : -5) * dt));
+      marca.material.opacity = Math.max(0, Math.min(0.85, marca.material.opacity + (eu.rota.length && !combate.ordem ? 6 : -5) * dt));
       const s = 1 + 0.08 * Math.sin(tempo * 7); marca.scale.set(s, 1, s);
       if (!eu.rota.length && marca.material.opacity === 0) marca.visible = false;
     }
-    const agora = cidade.area(eu.x, eu.z);
+    const { alvo } = combate; mira.visible = !!alvo && !alvo.fora;
+    if (mira.visible) { lugar.assentar(mira, alvo.x, alvo.z); mira.position.y += 0.05; mira.material.opacity = 0.8; mira.scale.setScalar(alvo.especie.corpo * 2.4 + 0.1 * Math.sin(tempo * 6)); }
+    const agora = mapa.area(eu.x, eu.z);
     if (agora !== area) { area = agora; avisos.area(area); }
-    const falta = Math.min(eu.x, eu.z, cidade.tamanho - eu.x, cidade.tamanho - eu.z); // até a borda do mapa
-    if (!noLimite && falta < 1.6) { noLimite = true; avisos.limite(); } else if (falta > 4) noLimite = false;
     avisos.atualizar(dt, escondido, heroi);
   }
 
@@ -210,20 +315,31 @@ async function comecar() {
   new ResizeObserver(() => { ajustar(); if (teste.pronto) renderer.render(cena, camera); }).observe(tela);
   ajustar();
 
-  Object.defineProperties(teste.jogador, { x: { get: () => eu.x }, z: { get: () => eu.z }, estado: { get: () => eu.estado } });
-  Object.defineProperty(teste, 'area', { get: () => area });
-  Object.defineProperty(teste, 'moradores', { get: () => moradores.todos.map((m) => ({ id: m.id, nome: m.nome, x: m.x, z: m.z, estado: m.estado, anda: m.anda, rumo: m.rumo, tela: avisos.naTela(m, ALTURA / 2) })) });
-  Object.defineProperty(teste, 'camera', { get: () => ({ giro: vista.giro, distancia: vista.distancia }) });
-  Object.defineProperty(teste, 'transparentes', { get: () => cidade.obstrui.filter((m) => m.material.transparent).map((m) => m.name) });
-  Object.defineProperty(teste, 'tela', { get: () => ({ modo: controles.modo, girado: controles.girado, direcao: controles.direcao, lugares: controles.lugares, poderes: poderes.ativos, balao: avisos.falante?.nome ?? null }) });
+  Object.defineProperties(teste.jogador, { x: { get: () => eu.x }, z: { get: () => eu.z }, estado: { get: () => eu.estado }, rumo: { get: () => eu.rumo }, caido: { get: () => eu.caido }, salvo: { get: () => j }, lutador: { get: () => eu.lutador } });
+  const ler = (nome, get) => Object.defineProperty(teste, nome, { get });
+  ler('area', () => area);
+  ler('mapa', () => lugar.mapa.id);
+  ler('trocando', () => trocando);
+  ler('moradores', () => (lugar.moradores?.todos ?? []).map((m) => ({ id: m.id, nome: m.nome, x: m.x, z: m.z, estado: m.estado, anda: m.anda, rumo: m.rumo, tela: avisos.naTela(m, ALTURA / 2) })));
+  ler('monstros', () => (lugar.bichos?.todos ?? []).map((b) => ({ id: b.especie.id, x: b.x, z: b.z, vida: b.lutador.vida, estado: b.estado, estados: b.lutador.estados, fora: b.fora, perto: b.perto, tela: b.perto ? avisos.naTela(b, b.corpo.alturaNaTela / 2) : null, bicho: b })));
+  ler('alvo', () => combate.alvo);
+  ler('achados', () => achados.todos.map(({ tipo, id, x, z }) => ({ tipo, id, x, z })));
+  ler('camera', () => ({ giro: vista.giro, distancia: vista.distancia }));
+  ler('transparentes', () => lugar.mapa.obstrui.filter((m) => m.material.transparent).map((m) => m.name));
+  ler('tela', () => ({ modo: controles.modo, girado: controles.girado, direcao: controles.direcao, lugares: controles.lugares, poderes: poderes.ativos, balao: avisos.falante?.nome ?? null, aberta: telaAberta() }));
+  ler('memoria', () => ({ ...renderer.info.memory, programas: renderer.info.programs.length }));
   Object.assign(teste, {
-    girar: vista.girar,
+    girar: vista.girar, aproximar: vista.aproximar,
     irPara: (x, z) => { largarConversa(); return irPara(x, z); },
-    pisa: caminho.cabe,
-    naTela: (x, z) => { const p = onde.set(x, cidade.altura(x, z), z).project(camera); return { x: (p.x + 1) / 2 * larg, y: (1 - p.y) / 2 * alt }; },
+    irParaMapa: trocarMapa,
+    por: (x, z) => { Object.assign(eu, { x, z, rota: [] }); lugar.assentar(heroi.objeto, x, z); vista.ir(heroi.objeto.position); }, // sem andar
+    usar: combate.pedir, atacar: combate.mandar, largar: (tipo, id) => achados.soltar(tipo, id, eu.x + 2, eu.z, lugar.chao(eu.x + 2, eu.z)), ganhar,
+    nivel: (n, classe) => { irAoNivel(n); j.classe = 'peregrino'; if (classe) escolherClasse(j, classe); encaixarSkills(); combate.mudou(); combate.descansar(); },
+    pisa: (...a) => lugar.caminho.cabe(...a),
+    naTela: (x, z) => { const p = onde.set(x, lugar.mapa.altura(x, z), z).project(camera); return { x: (p.x + 1) / 2 * larg, y: (1 - p.y) / 2 * alt }; },
     // Para testes: pausa o laço, adianta o relógio em passos de 1/60 s e desenha um quadro.
     pausar: (sim) => { travado = sim; ligar(); },
-    avancar: (s, cada) => { for (let t = 0; t < s - 1e-9; t += 1 / 60) { passo(1 / 60); cada?.(); } },
+    avancar: (s, cada) => { for (let t = 0; t < s - 1e-9; t += 1 / 60) { if (!telaAberta()) passo(1 / 60); cada?.(); } },
     desenhar: () => { renderer.render(cena, camera); return { ...renderer.info.render }; },
   });
 
@@ -231,7 +347,8 @@ async function comecar() {
   let travado = false, antes = 0, quadros = 0, soma = 0, lento = 0;
   function quadro(agora) {
     const real = antes ? (agora - antes) / 1000 : 1 / 60; antes = agora;
-    try { passo(Math.min(0.1, Math.max(0, real))); renderer.render(cena, camera); }
+    if (trocando || telaAberta()) return; // com uma tela por cima o mundo espera, e a placa de vídeo fica para ela
+    try { passo(Math.min(0.1, Math.max(0, real))); if (trocando) return; renderer.render(cena, camera); }
     catch (e) { renderer.setAnimationLoop(null); aviso.falha('O jogo travou. Toque para abrir de novo.', e); return; }
     if (real > 0.25) return; // engasgo isolado não conta
     quadros++; soma += real;
@@ -245,15 +362,17 @@ async function comecar() {
     antes = 0; quadros = soma = lento = 0;
     renderer.setAnimationLoop(document.hidden || travado ? null : quadro);
   }
-  document.addEventListener('visibilitychange', ligar);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && sujo) guardar(); ligar(); });
   addEventListener('pageshow', ligar);
   renderer.domElement.addEventListener('webglcontextrestored', () => cena.traverse((o) => { if (o.isLight && o.shadow) o.shadow.needsUpdate = true; }));
 
   aviso.progresso(0.92, 'Acendendo as luzes');
+  entrar(lugar, lugar.mapa.inicio);
   await new Promise((r) => setTimeout(r, 30)); // deixa a barra aparecer antes do trabalho pesado
   await renderer.compileAsync(cena, camera);
   passo(1 / 60); renderer.render(cena, camera);
   aviso.progresso(1); aviso.pronto(); teste.pronto = true;
+  if (naoSalva) avisos.avisar(naoSalva, 'risco', 12); else if (salvo.motivo === 'copia') avisos.avisar('Abri a cópia anterior do seu progresso.', 'recado', 6);
   ligar();
 }
 

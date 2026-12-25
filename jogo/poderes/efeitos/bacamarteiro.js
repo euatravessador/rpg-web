@@ -35,7 +35,7 @@ export default {
   'bala-de-rede': depois([
     { ...boca(1.1), treme: 0.15 },
     bala({ velocidade: 17, sombra: 0.2, opcoes: { raio: 5, rastro: 34, palette: ['#54432f', '#8d7350', '#b99c6c', '#dcc698', '#f1e5c8', '#fffaf0'] }, aoChegar: [
-      { nome: 'rede', onde: 'no-alvo', dura: 3, luz: 0.3 }, { ...chao('anel', 44, 0.4, PO), onde: 'no-alvo', atraso: 0.26, treme: 0.3 },
+      { nome: 'rede', onde: 'no-alvo', segue: 'alvo', dura: 3, luz: 0.3 }, { ...chao('anel', 44, 0.4, PO), onde: 'no-alvo', atraso: 0.26, treme: 0.3 },
     ] }),
   ]),
   'barril-de-polvora': depois([

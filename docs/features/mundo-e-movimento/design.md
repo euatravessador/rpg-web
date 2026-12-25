@@ -15,7 +15,7 @@ Andar pelo mundo com a sensação do Ragnarok: terreno 3D com relevo, dividido e
 8. A estrutura segue a lógica do clássico: capital murada com portões, campos em volta, cidades distantes e masmorras em andares. O desenho de cada mapa é nosso.
 
 ## Cenários
-Capital e campo de grama na M3. Depois: floresta, praia e caverna, deserto, montanha, neve.
+Cidades, mapas, níveis e monstros: ver [regiões](../regioes/design.md).
 
 ## Números
 | Nome | Valor | Unidade | O que observar |
@@ -24,7 +24,7 @@ Capital e campo de grama na M3. Depois: floresta, praia e caverna, deserto, mont
 | Velocidade inicial | 150 | ms por quadradinho | padrão do servidor aberto rAthena |
 | Altura do boneco | 3 | cabeças | [ASSUMPTION] comparar lado a lado na M1 |
 | Campo da M1 | 40 x 40 | quadradinhos | [ASSUMPTION] |
-| Mapa normal | 200 x 200 | quadradinhos | [ASSUMPTION] atravessar em 30 s |
+| Campos da capital | 80 x 80 | quadradinhos | [ASSUMPTION] atravessar em 12 s |
 
 ## Casos especiais
 - Toque em lugar bloqueado: anda até o ponto livre mais próximo.
@@ -32,3 +32,4 @@ Capital e campo de grama na M3. Depois: floresta, praia e caverna, deserto, mont
 
 ## History
 - 2026-12-24: designed.
+- 2026-12-25: quatro saídas da cidade, um campo por lado, a pedido do dono.

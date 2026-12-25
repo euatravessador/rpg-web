@@ -26,16 +26,22 @@ try {
       const r = await pg.evaluate((i) => window.gerar(i), id); let t = 0;
       for (const [nome, png] of Object.entries(r.folhas)) {
         const webp = path.join(saida, nome + '.webp');
-        // a cor da borda vaza dois pontos para o transparente, para o contorno não escurecer nem clarear na tela
+        // a cor da borda vaza um ponto para o transparente, para o contorno não escurecer nem clarear na tela
         execFileSync('python3', ['-c', `import sys, io, os, numpy as np
 from PIL import Image
 c=np.array(Image.open(io.BytesIO(sys.stdin.buffer.read())).convert('RGBA')); ok=c[...,3]>0
-for _ in range(2):
-  novo=ok.copy()
-  for d,e in ((0,1),(0,-1),(1,0),(-1,0)):
-    v=np.roll(ok,e,d)&~novo; c[v,:3]=np.roll(c,e,d)[v,:3]; novo|=v
-  ok=novo
-Image.fromarray(c).save(sys.argv[1]+'.tmp',lossless=True,exact=True,quality=100,method=6,format='WEBP'); os.replace(sys.argv[1]+'.tmp',sys.argv[1])`, webp], { input: Buffer.from(png, 'base64') });
+novo=ok.copy()
+for d,e in ((0,1),(0,-1),(1,0),(-1,0)):
+  v=np.roll(ok,e,d)&~novo; c[v,:3]=np.roll(c,e,d)[v,:3]; novo|=v
+D=int(sys.argv[2])
+if D: # junta cores quase iguais na mais usada: arquivo menor, mesmo aspecto
+  k=novo; cs,inv,n=np.unique(c[k][:,:3],axis=0,return_inverse=True,return_counts=True); rep=[]; mp=np.zeros(len(cs),int)
+  for i in np.argsort(-n):
+    j=next((r for r in rep if np.abs(cs[i].astype(int)-cs[r]).max()<=D),None)
+    if j is None: rep.append(i); j=i
+    mp[i]=j
+  x=c[k]; x[:,:3]=cs[mp[inv.ravel()]]; c[k]=x
+Image.fromarray(c).save(sys.argv[1]+'.tmp',lossless=True,exact=True,quality=100,method=6,format='WEBP'); os.replace(sys.argv[1]+'.tmp',sys.argv[1])`, webp, String(r.junta)], { input: Buffer.from(png, 'base64') });
         t += fs.statSync(webp).size;
       }
       fs.writeFileSync(path.join(saida, id + '.json'), JSON.stringify(r.dados)); total += t;

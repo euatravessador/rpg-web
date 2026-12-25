@@ -1,17 +1,7 @@
-// Os sete monstros da primeira leva. Cada `montar(c, estado, i, t)` desenha um quadro; i = quadro, t = i / quadros.
+// Os primeiros sete monstros; os outros da região do mato estão em bichos-mato.js. Cada `montar(c, estado, i, t)` desenha um quadro; i = quadro, t = i / quadros.
 import * as THREE from 'three';
-import { V, TAU, mt, em, tomba } from './bicho.js';
-
-export const ESTADOS = {
-  parado: { quadros: 4, fps: 5 },
-  andando: { quadros: 6 },
-  ataque: { quadros: 6, fps: 11, uma: true, acerto: 3 },
-  cai: { quadros: 5, fps: 9, uma: true },
-};
-const sen = (t) => Math.sin(t * TAU), LADOS = [1, -1];
-// passo de uma pata: [avanço, altura] na fase t
-const pata = (t, longe, alto) => [sen(t + 0.25) * longe, Math.max(0, -sen(t)) * alto];
-const CONTORNO = 0.85;
+import { V, TAU, mt, em, tomba, sen, LADOS, pata, CONTORNO } from './bicho.js';
+import { NOVOS } from './bichos-mato.js';
 
 // ---------------------------------------------------------------- Tatu-Bolota: a casca é uma bolota, com o cabinho no rabo
 const tatu = {
@@ -232,7 +222,7 @@ const boitata = {
     fechado: ['c........c', 'cc......cc', '.cccccccc.', '...cccc...'],
   },
   montar(c, est, i, t) {
-    const cai = est === 'cai', at = est === 'ataque', an = est === 'andando', morre = cai ? [0, 0.25, 0.6, 0.95, 1][i] : 0, f0 = an ? t : 0.1 + (est === 'parado' ? sen(t) * 0.015 : 0);
+    const gelo = this.gelo, cai = est === 'cai', at = est === 'ataque', an = est === 'andando', morre = cai ? [0, 0.25, 0.6, 0.95, 1][i] : 0, f0 = an ? t : 0.1 + (est === 'parado' ? sen(t) * 0.015 : 0);
     // cabeça: y, z, e quanto olha para baixo
     const [hy, hz, hx, giro] = at ? [[138, -6, 0, -0.1], [150, -26, 0, -0.35], [128, 22, 0, 0.1], [74, 66, 0, 0.3], [84, 52, 0, 0.2], [124, 16, 0, 0.05]][i]
       : cai ? [[142, -14, 6, -0.3], [118, -4, 16, 0.1], [66, 22, 30, 0.4], [21, 34, 38, 0.1], [18, 34, 38, 0.06]][i] : [136 + (est === 'parado' ? sen(t) * 2.5 : Math.abs(sen(t)) * 3), 8, an ? sen(t + 0.1) * 5 : sen(t) * 2, 0];
@@ -245,9 +235,17 @@ const boitata = {
     // fogo nas costas e olhos guardados nos lados: seguem o mesmo caminho do corpo
     const curva = new THREE.CatmullRomCurve3(pts.map((p) => V(...p)), false, 'centripetal'), p = V(), d = V(), la = V(), up = V();
     const lingua = (M, base, dir, tras, alt, larg, k) => { // três camadas: brasa, chama e miolo
-      const g = sen(t + k * 0.31) * 0.16, h = alt * (1 + sen(t + k * 0.37) * 0.16) * (1 - morre * 0.92); if (h < 3) return;
+      const g = sen(t + k * 0.31) * 0.16, h = alt * (1 + sen(t + k * 0.37) * 0.16) * (1 - morre * 0.92); if (h < 3 && !gelo) return;
       const lado = V().crossVectors(dir, tras).normalize();
-      for (const [gx, e, z] of [[0, 1, 0], [1, 0.62, 0.6], [-1, 0.72, 0.4]]) { // uma língua grande e duas pequenas; amarelo na raiz, brasa na ponta
+      if (gelo) { // espeto reto de seis faces: branco na raiz, azul na ponta
+        for (const [gx, e] of [[0, 1], [k % 2 ? 1 : -1, 0.6]]) {
+          const o = base.clone().addScaledVector(lado, gx * larg * 0.6), eixo2 = dir.clone().addScaledVector(tras, 0.35).addScaledVector(lado, gx * 0.35).normalize(), x = V().crossVectors(eixo2, tras).normalize(), y = V().crossVectors(x, eixo2).normalize(), H2 = alt * 1.12 * e * (1 - morre * 0.35), R2 = larg * 0.72 * (gx ? 0.7 : 1), giro2 = k * 0.7;
+          let parte; for (let f = 0; f < 6; f++) parte = c.m.grade(2, 14, (u, v, r) => { const a0 = giro2 + f * TAU / 6, a1 = a0 + TAU / 6, w = R2 * (v < 0.22 ? 0.78 + v : 1.28 * (1 - v)), co = Math.cos(a0) + (Math.cos(a1) - Math.cos(a0)) * u, si = Math.sin(a0) + (Math.sin(a1) - Math.sin(a0)) * u; r.copy(o).addScaledVector(eixo2, v * H2).addScaledVector(x, co * w).addScaledVector(y, si * w); if (M) r.applyMatrix4(M); },
+            { mat: (u, v) => { const q = v + (f % 2) * 0.06; return q < 0.28 ? 'neve' : q < 0.5 ? 'gelo' : q < 0.74 ? 'gelo2' : 'gelo3'; }, tipo: 'metal', tom: (f % 2) * 0.12 + (est === 'parado' && (k + i) % 4 === 0 ? 0.3 : 0), parte });
+        }
+        return;
+      }
+      for (const [gx, e, z] of M ? [[0, 1, 0], [1, 0.62, 0.6], [-1, 0.72, 0.4]] : [[0, 1, 0], [k % 2 ? 1 : -1, 0.7, 0.5]]) { // uma língua grande e as pequenas do lado; amarelo na raiz, brasa na ponta
         const o = base.clone().addScaledVector(lado, gx * larg * 0.75), q = g * (gx < 0 ? -1.6 : 1.3), H2 = h * e;
         c.tubo(M, [o, o.clone().addScaledVector(dir, H2 * 0.36).addScaledVector(tras, H2 * -0.06).addScaledVector(lado, gx * larg * 0.45), o.clone().addScaledVector(dir, H2 * 0.7).addScaledVector(tras, H2 * (0.3 + q)).addScaledVector(lado, gx * larg * 0.3), o.clone().addScaledVector(dir, H2 * 1.12).addScaledVector(tras, H2 * (0.36 - q * 1.2) + z).addScaledVector(lado, gx * larg * 0.9)],
           (v) => { const w = (0.62 + 0.38 * Math.sin(Math.min(1, v * 2.6) * Math.PI / 2)) * (1 - v ** 1.5) * larg * (gx ? 0.62 : 0.85); return [w * 0.62 + 0.2, w + 0.2]; },
@@ -263,7 +261,11 @@ const boitata = {
     c.bola(H, 0, 4, 0, 21, 16, 20, 'corpo', { nu: 30, nv: 22, tipo: 'pele' });
     c.tubo(H, [[0, 2, 8], [0, 0, 22], [0, -2.5, 33]], (v) => [18 - v * 7, 10.5 - v * 4.5], (u) => (u > 0.56 && u < 0.94 ? 'boca' : 'corpo'), { nu: 28, nv: 16, tipo: 'pele', e1: 0.3 });
     const J = em(H, 0, -7, 2, ab); c.tubo(J, [[0, -1, 0], [0, -2, 16], [0, -1, 27]], (v) => [16.5 - v * 6, 5.5 - v * 1.5], (u) => (u < 0.5 ? 'boca' : 'ventre'), { nu: 28, nv: 14, tipo: 'couro', e1: 0.35 });
-    if (at && i > 1 && i < 5) { lingua(J, V(0, 2, 14), V(0, 0.25, 1).normalize(), V(0, 1, 0), [0, 0, 20, 44, 24][i], [0, 0, 6, 9, 6][i], i); }
+    if (gelo && at && i > 1 && i < 5) { // sopro de geada: jatos que abrem em leque, com cristais no meio
+      const alc = [0, 0, 20, 50, 34][i];
+      for (let k = 0; k < 9; k++) { const a = k * 2.4 + i, l = (k % 3 + 1) * 0.13 * alc, z = alc * (1 - (k % 3) * 0.12), p = [Math.sin(a) * l, 4 + Math.cos(a) * l * 0.55 + z * 0.1]; c.tubo(J, [[p[0] * 0.2, 2 + p[1] * 0.1, 14], [p[0] * 0.75, p[1] * 0.6 + 2, 16 + z * 0.55], [p[0] * 1.15, p[1] + 2, 18 + z]], (v) => (1.6 + Math.sin(Math.min(1, v * 1.15) * 2.7) * (3.4 + alc * 0.05)) * (1 - v ** 5), (u, v) => (v < 0.45 ? 'neve' : v < 0.78 ? 'gelo' : 'gelo2'), { nu: 10, nv: 14, tipo: 'pele', e0: 0, e1: 0 }); }
+      for (let k = 0; k < i * 2; k++) { const a = k * 2.1 + 1, z = 20 + alc * (0.35 + (k % 4) * 0.2); lingua(J, V(Math.sin(a) * alc * 0.3, 6 + Math.cos(a) * alc * 0.2, z), V(Math.sin(a) * 0.4, 0.25 * Math.cos(a), 1).normalize(), V(0, 1, 0), 13, 3.6, k); }
+    } else if (at && i > 1 && i < 5) { lingua(J, V(0, 2, 14), V(0, 0.25, 1).normalize(), V(0, 1, 0), [0, 0, 20, 44, 24][i], [0, 0, 6, 9, 6][i], i); }
     for (const s of LADOS) {
       c.tubo(H, [[s * 8.5, -3, 27], [s * 8.8, -10.5, 28]], (v) => 2.4 * (1 - v) + 0.3, 'dente', { nu: 8, nv: 8 }); // presa
       c.bola(H, s * 4.5, 4.6, 31, 1.7, 1.4, 1.6, 'corpo2', { nu: 8, nv: 6 });
@@ -276,4 +278,13 @@ const boitata = {
   },
 };
 
-export const BICHOS = [tatu, sapo, carcara, lobo, capim, calango, boitata];
+// ---------------------------------------------------------------- Boiúna de Gelo: o corpo do Boitatá com espetos no lugar do fogo
+const boiuna = {
+  ...boitata, id: 'boiuna-de-gelo', gelo: true, vivos: ['corpo', 'corpo2', 'ventre', 'ventre2', 'osso', 'chifre', 'neve', 'gelo', 'gelo2', 'gelo3', 'olhinho'],
+  cores: { ...boitata.cores, corpo: ['#26446f', '#345d92', '#3f6ea6', '#4b7fb8', '#5a90c6', '#8bb8dd'], corpo2: ['#223c63', '#2c5080', '#355f94', '#3f6da4', '#4b7cb2', '#74a4cf'],
+    ventre: ['#6f8ba6', '#b4c8d8', '#cfdde7', '#e3ecf2', '#f3f7fa', '#ffffff'], ventre2: ['#6482a0', '#9fb8cc', '#b9cedd', '#cddde8', '#dce8f0', '#f0f6fa'], osso: ['#26446f', '#4f7fb2', '#6494c4', '#79a7d2', '#8fb9de', '#c3dff2'], chifre: ['#5b7fa5', '#a9c7dc', '#c6dcea', '#dcebf4', '#edf6fb', '#ffffff'],
+    neve: ['#6f93b5', '#b9d3e4', '#d3e5f0', '#e6f1f8', '#f5fafd', '#ffffff'], gelo: ['#5686b2', '#93c0dd', '#aed3e9', '#c5e2f2', '#daeffa', '#ffffff'], gelo2: ['#34689f', '#5795c9', '#6daad9', '#84bce6', '#a0cff1', '#e6f7ff'], gelo3: ['#234d88', '#346fb0', '#4383c4', '#5395d3', '#6ca9e0', '#c4e6fb'], olhinho: ['#7a2434', '#b43848', '#cf4a56', '#e2606a', '#f08a8c', '#ffd6d2'], boca: '#6f4a70' },
+  tintas: { ...boitata.tintas, c: '#1f2f52', e: '#3a0f1c', i: '#f0443e', a: '#b0283a' },
+};
+
+export const BICHOS = [tatu, sapo, carcara, lobo, capim, calango, boitata, boiuna, ...NOVOS];

@@ -12,7 +12,7 @@ export default {
   'muralha': [{ nome: 'mt-muralha', segue: true, dura: 12, acerto: true, luz: 0.4 }, { silhueta: '#dcae5e', atraso: 0.45, dura: 11.5, grossura: 6 }],
   'quebra-guarda': [
     { nome: 'mt-ataque', atraso: 0.16, segue: true, luz: 0.4 },
-    { nome: 'mt-quebra-guarda', onde: 'no-alvo', dura: 8, luz: 0.4 },
+    { nome: 'mt-quebra-guarda', onde: 'no-alvo', segue: 'alvo', dura: 8, luz: 0.4 },
     acerta(0.24, 11, { onde: 'no-alvo', distancia: 0, treme: 0.4 }),
   ],
   'racha-chao': [{ nome: 'mt-racha-chao', luz: 0.4 }, acerta(0.24, 16, { distancia: 1.8, treme: 0.9, opcoes: { r: 16, cor: ['#3a2a32', '#c06a44', '#e9b069', '#fbe6b4'] } })],

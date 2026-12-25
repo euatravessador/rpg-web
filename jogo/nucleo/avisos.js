@@ -14,9 +14,9 @@ export function criarAvisos(THREE, camera, alturaBoneco) {
     v.copy(m.objeto.position).addScaledVector(cima, h).project(camera);
     return { x: (v.x + 1) / 2 * larg, y: (1 - v.y) / 2 * alt, z: v.z };
   }
-  function avisar(texto, classe) { area.textContent = texto; area.className = `aparece ${classe}`; some = 3; }
+  function avisar(texto, classe = 'recado', segundos = 3) { area.textContent = texto; area.className = `aparece ${classe}`; some = segundos; }
   return {
-    naTela,
+    naTela, avisar,
     tamanho(l, a) {
       larg = l; alt = a;
       const s = getComputedStyle(pega('recorte'));
@@ -24,6 +24,7 @@ export function criarAvisos(THREE, camera, alturaBoneco) {
       if (falante) { lb = balao.offsetWidth; ab = balao.offsetHeight; }
     },
     nomear(m) { const e = document.createElement('span'); e.textContent = m.nome; e.style.visibility = 'hidden'; pega('rotulos').append(e); nomes.set(m, { e, visivel: false, tapado: false, cruza: false, n: nomes.size, l: e.offsetWidth, a: e.offsetHeight }); },
+    esquecer() { for (const { e } of nomes.values()) e.remove(); nomes.clear(); this.calar(); }, // trocou de mapa
     falar(m, frase, segundos) {
       falante = m; resta = segundos;
       balao.firstElementChild.textContent = m.nome; balao.lastElementChild.textContent = frase; balao.hidden = false;
@@ -34,7 +35,6 @@ export function criarAvisos(THREE, camera, alturaBoneco) {
     area(qual) {
       avisar(qual === 'segura' ? 'Área segura' : 'Área de risco', qual);
     },
-    limite() { avisar('A estrada continua em breve', 'limite'); },
     // escondido(m): diz se um prédio tapa o morador; conferido em rodízio, um nome por quadro
     atualizar(dt, escondido, heroi) {
       vez = (vez + 1) % Math.max(1, nomes.size);

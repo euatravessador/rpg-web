@@ -564,7 +564,7 @@ export async function criarCapital(THREE) {
   grupo.add(sol, sol.target);
 
   return {
-    id: 'capital', nome: 'Capital', portais: P.portais.map((p) => ({ ...p, chega: { ...p.chega } })), grupo, tamanho: P.TAM, anda: P.anda, altura: P.altura, area: P.area, inicio: { ...P.inicio }, pontos: P.pontos.map((p) => ({ ...p })), chao, obstrui,
+    id: 'capital', nome: 'Capital', portais: P.portais.map(({ volta, ...p }) => ({ ...p, chega: { ...p.chega } })), grupo, tamanho: P.TAM, anda: P.anda, altura: P.altura, area: P.area, inicio: { ...P.inicio }, pontos: P.pontos.map((p) => ({ ...p })), chao, obstrui,
     atualizar(dt) {
       tempo.value = (tempo.value + dt) % 6283;
       texAgua.offset.y = (texAgua.offset.y - dt * 0.05) % 1;

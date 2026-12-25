@@ -16,6 +16,7 @@ export const PARADOS = [
   { id: 'comerciante', nome: 'Zeca Trigueiro', x: 54, z: 53, olha: SE, falas: ['Fruta fresca! Colhida hoje, vendida hoje.', 'Pode olhar à vontade. Apertar o pêssego, não.'] },
   { id: 'moradora', nome: 'Lila', x: 44, z: 58, olha: S, falas: ['Tecido bom é aquele que aguenta chuva.', 'Hoje a feira está cheia. Adoro assim.'] },
   { id: 'sabio', nome: 'Mestre Anselmo', x: 30, z: 26, olha: S, falas: ['Toda arma guarda uma luz. Poucos sabem acordá-la.', 'Ouça o sino antes de sair da cidade.'] },
+  { id: 'sabio', nome: 'Aprimorador', x: 45, z: 47, olha: SO, abre: 'aprimorador', falas: ['Mostre a arma. A luz dela quer sair.', 'Traga pedras e eu acordo a sua arma.'] },
   { id: 'aprendiz', nome: 'Nina', x: 39, z: 47, olha: SE, falas: ['Joguei uma moeda na fonte. Não conto o pedido!', 'Se você toca no chão, seus pés obedecem. Legal, né?'] },
   { id: 'barbaro', nome: 'Torvaldo', x: 64, z: 40, olha: SO, falas: ['A forja está quente. Meu humor também.', 'Traga ferro bom que a gente conversa.'] },
   { id: 'andarilho', nome: 'Sombra', x: 36, z: 51, olha: SE, falas: ['A taverna tem a melhor sopa. E os piores bancos.', 'Já vi estradas demais. Esta cidade é diferente.'] },
@@ -38,7 +39,7 @@ export function criarMoradores({ cidade, bonecos, caminho, assentar, acaso = Mat
   const todos = [];
   const novo = (q, x, z, anda) => {
     const b = bonecos.criar(q.id);
-    const m = { id: q.id, nome: q.nome, falas: q.falas, pontos: q.rota ? pontos.filter((p) => q.rota.includes(p.nome)) : pontos, fala: 0, boneco: b, objeto: b.objeto, x, z, anda, rumo: q.olha || 0, casa: q.olha || 0, rota: [], estado: 'parado', pausa: acaso() * 5, preso: 0, vigia: 0, vx: x, vz: z, atento: 0, destino: null };
+    const m = { id: q.id, nome: q.nome, falas: q.falas, abre: q.abre, pontos: q.rota ? pontos.filter((p) => q.rota.includes(p.nome)) : pontos, fala: 0, boneco: b, objeto: b.objeto, x, z, anda, rumo: q.olha || 0, casa: q.olha || 0, rota: [], estado: 'parado', pausa: acaso() * 5, preso: 0, vigia: 0, vx: x, vz: z, atento: 0, destino: null };
     assentar(b.objeto, x, z);
     todos.push(m);
   };

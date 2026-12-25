@@ -8,7 +8,7 @@ export default {
   'lamina-de-veneno': [
     { nome: 'vu-lamina-de-veneno', luz: 0.4 },
     acerta(0.15, 13, { ...CONTATO, opcoes: { r: 13, cor: ['#2a3a2c', '#7a9a44', '#dfeaa0', '#fdfde8'] } }),
-    { nome: 'vu-veneno', onde: 'no-alvo', atraso: 0.4, dura: 6, luz: 0.4 },
+    { nome: 'vu-veneno', onde: 'no-alvo', segue: 'alvo', atraso: 0.4, dura: 6, luz: 0.4 },
   ],
   'passo-sombrio': [ // o boneco some em 0,10 s e reaparece em 0,36 s, a 1,1 unidade atrás do alvo
     { nome: 'vu-some', luz: 0.4 },
@@ -17,7 +17,7 @@ export default {
   ],
   'leque-de-adagas': [{ nome: 'vu-leque', luz: 0.4 }, ...[-28, -14, 0, 14, 28].map(voa)],
   'ligeireza': [{ nome: 'vu-ligeireza', segue: true, dura: 15, acerto: true, luz: 0.4 }, { silhueta: '#8f97c4', atraso: 0.2, dura: 14.8, grossura: 1.5 }],
-  'marca-da-sombra': [{ nome: 'vu-marca', onde: 'no-alvo', dura: 8, luz: 0.4 }, acerta(0.3, 10, { treme: 0.15 })],
+  'marca-da-sombra': [{ nome: 'vu-marca', onde: 'no-alvo', segue: 'alvo', dura: 8, luz: 0.4 }, acerta(0.3, 10, { treme: 0.15 })],
   'cortina-de-fumaca': [{ nome: 'vu-cortina', segue: true, acerto: true, treme: 0.15, luz: 0.4 }],
   'danca-do-vulto': [{ nome: 'vu-danca', luz: 0.4 }, ...[0.24, 0.38, 0.52, 0.66, 0.8, 1].map((h, i) => acerta(h, i === 5 ? 18 : 10, { ...CONTATO, treme: i === 5 ? 0.45 : 0 }))],
 };

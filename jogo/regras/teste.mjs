@@ -266,6 +266,8 @@ assert.deepEqual([A.sorteioDePedras(1, false, zero), A.sorteioDePedras(29, true,
 for (const [chefe, vezes] of [[false, 1], [true, 10]]) for (const [id, cai] of [['bless', 1 / 100], ['soul', vezes / 800], ['esmeralda', vezes / 4400]])
   for (const [n, cabe] of [[cai * 0.999, true], [cai * 1.001, false]]) assert.equal(A.sorteioDePedras(30, chefe, () => n).includes(id), cabe, `${id} ${chefe}`);
 
+assert.deepEqual([A.sorteioDeArma(1, false, 'espada', zero), A.sorteioDeArma(18, false, 'arco', zero), A.sorteioDeArma(30, true, 'adaga', () => 0.99), A.sorteioDeArma(18, false, 'arco', () => 1 / 60)], ['espada-de-treino', 'arco-de-caca', 'espinho-de-mandacaru', null]);
+
 // ---- Equilíbrio: monstro comum e monstro forte (3 vezes a vida) ----
 let fora = 0;
 for (const nivel of [20, 30, 45]) for (const [nome, vezes] of [['comum', 1], ['forte', 3]]) {

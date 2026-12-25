@@ -8,22 +8,23 @@ fs.rmSync(S, { recursive: true, force: true }); fs.mkdirSync(S, { recursive: tru
 await build({ entryPoints: [J + '/nucleo/principal.js'], outfile: S + '/jogo.js', bundle: true, format: 'esm', target: 'safari16', minify: true, legalComments: 'none',
   alias: { three: J + '/vendor/three/three.module.js' },
   plugins: [{ name: 'addons', setup(b) { b.onResolve({ filter: /^three\/addons\// }, a => ({ path: J + '/vendor/three/addons/' + a.path.slice(13) })); } }] });
-const pacote = [];
-for (const [de, para] of [['personagem/corpo/folhas', 'folhas'], ['mapas/capital/modelos', 'modelos']]) {
-  fs.mkdirSync(`${S}/${para}`);
+const pacote = [], folhasDeEstilo = ['nucleo/estilo.css', 'interface/interface.css', 'interface/telas.css', 'interface/aprimorador.css'];
+for (const [de, para] of [['personagem/corpo/folhas', 'folhas'], ['monstros/folhas', 'folhas'], ['mapas/capital/modelos', 'modelos']]) {
+  fs.mkdirSync(`${S}/${para}`, { recursive: true });
   for (const f of fs.readdirSync(`${J}/${de}`)) {
+    if (fs.existsSync(`${S}/${para}/${f}`) || pacote.some((p) => p.nome === `${para}/${f}`)) throw new Error(`dois arquivos com o mesmo nome: ${para}/${f}`);
     if (/\.(webp|png)$/.test(f)) fs.copyFileSync(`${J}/${de}/${f}`, `${S}/${para}/${f}`);
     else if (/\.(json|gltf|bin)$/.test(f)) pacote.push({ nome: `${para}/${f}`, dados: fs.readFileSync(`${J}/${de}/${f}`).toString('base64') });
   }
 }
 fs.writeFileSync(S + '/pacote.json', '[\n' + pacote.map(p => JSON.stringify(p)).join(',\n') + '\n]\n');
-fs.writeFileSync(S + '/estilo.css', ['nucleo/estilo.css', 'interface/interface.css'].map(f => fs.readFileSync(`${J}/${f}`, 'utf8')).join('\n'));
+fs.writeFileSync(S + '/estilo.css', folhasDeEstilo.map(f => fs.readFileSync(`${J}/${f}`, 'utf8')).join('\n'));
 fs.writeFileSync(S + '/licencas.txt', 'Modelos: KayKit, de Kay Lousberg (CC0).\n\nthree.js\n\n' + fs.readFileSync(J + '/vendor/three/LICENSE', 'utf8')
   + '\n\npixelfx (efeitos dos poderes)\n\n' + ['LICENSE', 'NOTICE.md'].map(f => fs.readFileSync(`${J}/poderes/pixelfx/${f}`, 'utf8')).join('\n'));
 const troca = (t, a, b) => { if (!t.includes(a)) throw new Error('não achei no index.html: ' + a); return t.replace(a, () => b); };
 let h = fs.readFileSync(J + '/index.html', 'utf8');
 h = troca(h, './nucleo/estilo.css', './estilo.css');
-h = troca(h, '<link rel="stylesheet" href="./interface/interface.css">\n', ''); // já está dentro do estilo.css
+for (const f of folhasDeEstilo.slice(1)) h = troca(h, `<link rel="stylesheet" href="./${f}">\n`, ''); // já estão dentro do estilo.css
 h = h.replace(/<script type="importmap">.*?<\/script>\n?/s, '');
 h = troca(h, '<script type="module" src="./nucleo/principal.js"', `<script>
 // Entrega os arquivos do pacote.json quando o jogo pede por eles.

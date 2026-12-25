@@ -1,8 +1,8 @@
-// Toca os poderes: confere a recarga e desenha as partes de cada skill em volta, à frente, no alvo ou voando até ele.
+// Toca os poderes: desenha as partes de cada skill em volta, à frente, no alvo ou voando até ele.
 // Cada parte é pintada em texturas pequenas (atrás e na frente do boneco), reaproveitadas de um poder para o outro.
 //
 // PARTE (as listas ficam em efeitos/<classe>.js; todos os campos menos `nome` são opcionais):
-//   nome       'melee/spin-slash' = pixelfx/fx/melee/spin-slash.js; 'flecha' = efeitos/fx/flecha.js (nosso, mesmo formato)
+//   nome       'fire/fireball' = pixelfx/fx/fire/fireball.js; 'flecha' = efeitos/fx/flecha.js (nosso, mesmo formato)
 //   atraso     segundos até começar
 //   onde       'em-volta' (padrão), 'a-frente', 'no-alvo' ou 'projetil'
 //   distancia  unidades do boneco no rumo do alvo (padrão 2,6 em 'a-frente', 0,6 em 'projetil', 0 nos outros)
@@ -13,11 +13,11 @@
 //   aoChegar   partes no fim do voo; `aoPassar` = partes ao cruzar o alvo, quando `alcance` vai além dele
 //   some       o projétil se apaga aos poucos no fim, em vez de sumir na hora; `sombra` = raio da sombra no chão (0 tira)
 //   vira       'gira' (aponta para o rumo na tela) ou 'espelha' (direita ou esquerda); `deitado` = desenhado no chão, em perspectiva
-//   escala, segue (acompanha o boneco), dura (s, para o que se repete), luz (0 a 1), opcoes (do pixelfx)
+//   escala, segue (true acompanha o boneco; 'alvo' acompanha o alvo e acaba quando ele cai), dura (s, para o que se repete), luz (0 a 1), opcoes (do pixelfx)
 //              todo efeito recebe em `o.rumo` a direção vista da câmera, em radianos: 0 = para a câmera, π/2 = direita da tela
 //   silhueta   no lugar de `nome`: cor de um contorno que segue o corpo por `dura` segundos, com `grossura`; pede quem.figura (malha do boneco)
 //   contorno   cor escura em volta das formas cheias, para ler no piso claro
-//   acerto     chama aoAcertar(id, ponto) quando a parte começa (no projétil, quando chega ou cruza o alvo); treme = 0 a 1, em `tremor`
+//   acerto     chama aoAcertar(id, ponto, alvo do projétil) quando a parte começa (no projétil, quando chega ou cruza o alvo); treme = 0 a 1, em `tremor`
 import { createFrame, clearFrame, createFx } from './pixelfx/core/fx.js';
 import { stockActor } from './pixelfx/core/actor.js';
 
@@ -26,10 +26,8 @@ const PASSO = 1 / 30;        // o efeito é redesenhado 30 vezes por segundo
 const ADIANTE = 2.6;         // distância dos poderes "a-frente"
 const MIRA = 5;              // sem alvo, mira esta distância à frente
 const CLASSES = ['tempestario', 'bacamarteiro', 'ventaneiro', 'montante', 'ferrabras', 'vulto'];
-const ANTIGOS = { 'spin-slash': 'melee', 'frost-nova': 'ice', heal: 'holy', 'divine-shield': 'holy', 'leaf-storm': 'nature', 'earth-spike': 'nature' };
 const modulos = new Map();
 function modulo(nome) {
-  if (ANTIGOS[nome]) nome = `${ANTIGOS[nome]}/${nome}`;
   if (!modulos.has(nome)) modulos.set(nome, import(nome.includes('/') ? `./pixelfx/fx/${nome}.js` : `./efeitos/fx/${nome}.js`).catch((e) => { modulos.delete(nome); throw e; }));
   return modulos.get(nome);
 }
@@ -109,8 +107,8 @@ function juntar(q, px, luz, borda) {
 }
 const corDaBorda = (h) => { const v = parseInt(h.slice(1), 16), k = 0.88; return ((255 * k) << 24) | (((v & 255) * k) << 16) | ((((v >> 8) & 255) * k) << 8) | ((v >> 16) * k); };
 
-export function criarPoderes(THREE, cena, skills) {
-  const lista = new Map(skills.map((s) => [s.id, s])), recargas = new Map();
+export function criarPoderes(THREE, cena) {
+  const prontos = new Map(); // id -> { partes, mods, tempos } já baixado
   const ativos = new Set(), fila = new Set(), livres = new Map(), sombras = [], silhuetas = new Set();
   const ator = { ...stockActor(2), pixels: null }; // só o contorno: o boneco da biblioteca não é desenhado
   let tremor = 0, efeitos = null, giroCam = 0;
@@ -175,6 +173,7 @@ export function criarPoderes(THREE, cena, skills) {
     try { iniciar(parte, u, ponto); } catch (e) { console.error('Parte com defeito:', u.id, parte.nome, e); }
   }
   function iniciar(parte, u, ponto) {
+    if (parte.segue === 'alvo' && (u.semEstado || !u.alvos[0] || u.alvos[0].fora)) return;
     if (parte.silhueta) return contornar(parte, u);
     const giro = (parte.angulo || 0) * Math.PI / 180, voa = parte.onde === 'projetil';
     const alvo = u.alvos[parte.alvo ?? 0];
@@ -192,7 +191,7 @@ export function criarPoderes(THREE, cena, skills) {
     if (parte.acerto && !voa) u.aoAcertar?.(u.id, lugar);
     const mod = u.mods.get(parte.nome), p = pegar(mod.meta);
     const a = { parte, u, p, lugar, rumo, sobra: 0, t: 0, borda: parte.contorno ? corDaBorda(parte.contorno) : 0,
-      fx: createFx(mod, { actor: ator, rumo: rumo - giroCam, ...parte.opcoes }), ini: lugar, fim, passou: false, altura: parte.altura || 0 };
+      fx: createFx(mod, { actor: ator, rumo: rumo - giroCam, ...parte.opcoes }), ini: lugar, fim, quemVai: parte.segue === 'alvo' ? alvo : parte.segue ? u.quem : null, passou: false, altura: parte.altura || 0 };
     for (const c of [p.atras, p.frente]) {
       const v = c.malha.material.uniforms;
       v.modo.value = parte.deitado ? 3 : parte.vira === 'gira' ? 1 : parte.vira === 'espelha' ? 2 : 0;
@@ -217,7 +216,7 @@ export function criarPoderes(THREE, cena, skills) {
   function largar(s) { s.f.remove(s.m); s.m.material.dispose(); silhuetas.delete(s); }
 
   function por(a) {
-    const l = a.parte.segue ? a.u.quem : a.lugar, y = a.u.quem.chao(l.x, l.z);
+    const l = a.quemVai || a.lugar, y = a.u.quem.chao(l.x, l.z);
     for (const c of [a.p.atras, a.p.frente]) {
       const v = c.malha.material.uniforms;
       c.malha.position.set(l.x, y, l.z); v.altura.value = a.altura;
@@ -235,7 +234,7 @@ export function criarPoderes(THREE, cena, skills) {
       marcar(parte.aoPassar, u, { x: u.mira.x, z: u.mira.z });
     }
     if (k < 1) return false;
-    if (parte.acerto && !parte.aoPassar) u.aoAcertar?.(u.id, a.lugar);
+    if (parte.acerto && !parte.aoPassar && (!parte.alvo || u.alvos[parte.alvo])) u.aoAcertar?.(u.id, a.lugar, u.alvos.includes(a.fim) ? a.fim : null);
     marcar(parte.aoChegar || [], u, a.lugar);
     return true;
   }
@@ -244,40 +243,39 @@ export function criarPoderes(THREE, cena, skills) {
   }
 
   async function preparar(id) {
-    const antigo = lista.get(id)?.efeito, partes = antigo ? [antigo].flat() : (await lerClasses())[id];
+    if (prontos.has(id)) return prontos.get(id);
+    const partes = (await lerClasses())[id];
     if (!partes) throw new Error('sem partes');
     const nomes = [...new Set(todas(partes).map((p) => p.nome).filter(Boolean))], ms = await Promise.all(nomes.map(modulo));
-    return { partes, mods: new Map(nomes.map((n, i) => [n, ms[i]])) };
+    const p = { partes, mods: new Map(nomes.map((n, i) => [n, ms[i]])), tempos: partes.filter((q) => q.acerto || todas([q]).some((r) => r.acerto)).map((q) => q.atraso || 0).sort((a, b) => a - b) };
+    prontos.set(id, p); return p;
   }
-  // quem: {x, z, rumo, chao(x, z) -> altura}. alvo: {x, z}, uma lista deles (o primeiro é o principal) ou nada.
-  function tocar(id, quem, alvo, aoAcertar) {
+  const daqui = (id, quem) => (a) => a.u.id === id && a.u.quem === quem;
+  // Tira o que acompanha o boneco: a vantagem acabou antes da hora ou começou de novo.
+  function parar(id, quem) {
+    const e = daqui(id, quem);
+    for (const a of ativos) if (e(a) && a.parte.segue === true) apagar(a);
+    for (const s of silhuetas) if (e(s)) largar(s);
+    for (const f of fila) if (e(f) && (f.parte.segue === true || f.parte.silhueta)) fila.delete(f);
+  }
+  // quem: {x, z, rumo, chao(x, z) -> altura}. alvo: {x, z}, uma lista deles (o primeiro é o principal) ou nada; `fora: true` = já caiu.
+  // semEstado: a skill não pegou no alvo, então o que ficaria preso nele não aparece.
+  function tocar(id, quem, alvo, aoAcertar, semEstado) {
     const alvos = alvo ? [alvo].flat() : [], mira = alvos[0] || andar(quem, quem.rumo, MIRA);
-    return preparar(id).then(({ partes, mods }) => {
-      for (const a of ativos) if (a.u.id === id && a.u.quem === quem && a.parte.segue) apagar(a); // o escudo novo troca o velho
-      for (const s of silhuetas) if (s.u.id === id && s.u.quem === quem) largar(s);
-      for (const f of fila) if (f.u.id === id && f.u.quem === quem && (f.parte.segue || f.parte.silhueta)) fila.delete(f);
-      marcar(partes, { id, quem, alvos, mira, mods, aoAcertar, rumo: rumoDe(quem, mira, quem.rumo) });
-    }).catch((e) => console.error('Poder sem efeito:', id, e)); // o jogo segue sem o desenho
+    const ja = ({ partes, mods }) => { parar(id, quem); marcar(partes, { id, quem, alvos, mira, mods, aoAcertar, semEstado, rumo: rumoDe(quem, mira, quem.rumo) }); };
+    if (prontos.has(id)) ja(prontos.get(id)); // no mesmo quadro
+    else preparar(id).then(ja).catch((e) => console.error('Poder sem efeito:', id, e)); // o jogo segue sem o desenho
   }
 
   return {
-    skills,
-    tocar, // sem recarga: ataque simples, outros jogadores e monstros
+    tocar, parar,
     aquecer: (ids) => Promise.allSettled(ids.map(preparar)), // baixa antes os efeitos da classe escolhida
-    // Devolve false se ainda está recarregando.
-    usar(id, quem, alvo, aoAcertar) {
-      const s = lista.get(id);
-      if (!s || recargas.get(id) > 0) return false;
-      recargas.set(id, s.recarga); tocar(id, quem, alvo, aoAcertar);
-      return true;
-    },
-    resta: (id) => Math.max(0, recargas.get(id) || 0),
-    recarga: (id) => lista.get(id)?.recarga || 1,
+    tempos: (id) => prontos.get(id)?.tempos ?? [], // segundos em que cada golpe sai, para casar com o movimento da arma
+    limpar() { for (const a of ativos) if (a.parte.segue !== true) apagar(a); for (const f of fila) if (f.parte.segue !== true && !f.parte.silhueta) fila.delete(f); tremor = 0; }, // trocou de mapa: fica só o que acompanha o boneco
     get ativos() { return [...new Set([...ativos, ...fila, ...silhuetas].map((a) => a.u.id))]; },
     get tremor() { return tremor; }, // 0 a 1, para a câmera
     atualizar(dt) {
       tremor = tremor < 0.02 ? 0 : tremor * Math.exp(-dt * 7);
-      for (const [id, r] of recargas) if (r > 0) recargas.set(id, r - dt);
       for (const f of fila) if ((f.falta -= dt) <= 1e-6) { fila.delete(f); comecar(f.parte, f.u, f.ponto); }
       for (const s of silhuetas) { // entra inchada, respira e se apaga no fim
         s.t += dt; const v = s.m.material.uniforms, falta = s.parte.dura - s.t; if (falta <= 0) { largar(s); continue; }
@@ -285,6 +283,7 @@ export function criarPoderes(THREE, cena, skills) {
         v.forca.value = Math.min(1, s.t * 8, falta < 1.2 ? 0.35 + 0.65 * Math.abs(Math.sin(falta * 9)) * Math.min(1, falta * 3) : 1);
       }
       for (const a of ativos) {
+        if (a.quemVai?.fora) { a.lugar = { x: a.quemVai.x, z: a.quemVai.z }; a.quemVai = null; a.fx.stop(); }
         if (a.fim && voar(a, dt)) { a.fim = null; if (a.parte.some) a.fx.stop(); else { apagar(a); continue; } }
         por(a); a.sobra += dt;
         const n = Math.floor(a.sobra / PASSO + 1e-6);

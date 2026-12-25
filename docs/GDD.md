@@ -38,6 +38,7 @@ caçar → ganhar XP e itens → distribuir pontos → evoluir arma → mapa mai
 | Evolução de arma | designed | MVP | arma na mão ou nas costas, +0 a +15 com cor por nível | [design](features/evolucao-de-arma/design.md) |
 | Combate | idea | MVP | tocar no monstro ataca; skills em botões | — |
 | Classes, armas e skills | designed | MVP | todos começam iguais; no nível 20, uma de 6 classes | [design](features/classes/design.md) |
+| Regiões do mundo | designed | MVP: região 1 | 4 cidades e 16 mapas, do mato ao gelo, cada vez mais fortes | [design](features/regioes/design.md) |
 | Conta e personagem | idea | MVP | login, nome, cabelo e progresso salvo | [design](features/conta-e-personagem/design.md) |
 | Itens, mochila e loja | idea | MVP | equipar, vender, comprar poções | — |
 | Visual | idea | depois | chapéus, asas, capas, roupas e cores | — |

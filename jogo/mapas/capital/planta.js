@@ -371,6 +371,8 @@ export const pontos = alvos.map(([nome, x, z]) => {
   return { nome, x: m.x, z: m.z };
 });
 
-// Portal do portão sul. Quem volta do campo nasce em VOLTA_SUL, ao lado dele.
-export const VOLTA_SUL = { x: 31, z: 75 };
-export const portais = [{ x: 31, z: 78, para: 'campo', chega: { x: 40, z: 6 } }];
+// Portais, um do lado de fora de cada portão. chega: onde se nasce no campo. volta: onde nasce, na cidade, quem vem de lá.
+export const portais = [
+  { x: 31, z: 78, para: 'campo', chega: { x: 40, z: 6 }, volta: { x: 31, z: 75 } }, { x: 78, z: 37, para: 'costa', chega: { x: 6, z: 40 }, volta: { x: 75, z: 37 } },
+  { x: 1, z: 46, para: 'mata', chega: { x: 73, z: 40 }, volta: { x: 4, z: 46 } }, { x: 38, z: 1, para: 'serra', chega: { x: 40, z: 73 }, volta: { x: 38, z: 3 } },
+];

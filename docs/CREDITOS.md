@@ -23,7 +23,7 @@ Os 11 primeiros vieram do [open-game-sfx-index](https://github.com/Mcamento8/ope
 
 ## Efeitos visuais (MIT)
 
-- [pixelfx](https://github.com/patch-gg/pixelfx) 0.3.1, versão `5294518`: Copyright (c) 2026 Patch e Hugo Duprez, com partes de rehan-remade. A licença e o `NOTICE.md` precisam ir junto com o jogo. Em uso em `jogo/poderes/pixelfx/`: `spin-slash`, `frost-nova`, `heal`, `divine-shield`, `leaf-storm` e `earth-spike`, com cores nossas. Os ícones das skills foram desenhados aqui.
+- [pixelfx](https://github.com/patch-gg/pixelfx) 0.3.1, versão `5294518`: Copyright (c) 2026 Patch e Hugo Duprez, com partes de rehan-remade. A licença e o `NOTICE.md` precisam ir junto com o jogo. Em uso em `jogo/poderes/pixelfx/`: `fireball` e `divine-shield`, com cores nossas. Os ícones das skills foram desenhados aqui.
 
 ## Modelos 3D (CC0, domínio público)
 

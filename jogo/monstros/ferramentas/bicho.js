@@ -5,6 +5,18 @@ export { V, TAU };
 
 export const mt = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')).setPosition(x, y, z);
 export const em = (pai, ...a) => pai.clone().multiply(mt(...a));
+
+export const ESTADOS = {
+  parado: { quadros: 4, fps: 5 },
+  andando: { quadros: 6 },
+  ataque: { quadros: 6, fps: 11, uma: true, acerto: 3 },
+  cai: { quadros: 5, fps: 9, uma: true },
+};
+export const sen = (t) => Math.sin(t * TAU), LADOS = [1, -1];
+// passo de uma pata: [avanço, altura] na fase t
+export const pata = (t, longe, alto) => [sen(t + 0.25) * longe, Math.max(0, -sen(t)) * alto];
+export const CONTORNO = 0.85;
+
 const I = mt();
 const ponta = (v, a, b) => Math.min(v < a ? Math.sqrt(Math.max(0, 1 - ((a - v) / a) ** 2)) : 1, v > 1 - b ? Math.sqrt(Math.max(0, 1 - ((v - 1 + b) / b) ** 2)) : 1);
 
@@ -29,6 +41,11 @@ export class Bicho {
   lamina(M, pts, larg, esp, mat, op) { return this.tubo(M, pts, (v) => { const k = Math.min(1, 0.45 + v * 2) * (1 - v ** 2.2); return [larg * k + 0.25, esp * k + 0.25]; }, mat, { nu: 8, e0: 0, e1: 0, ...op }); }
   // de (quadril) a (pé), com o joelho saindo `j` para a frente ou para trás
   perna(M, a, b, r0, r1, j, mat, op) { return this.tubo(M, [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 + j], b], (v) => r0 + (r1 - r0) * v, mat, { nv: 10, ...op }); }
+  // caixa com o canto de trás embaixo em (0,0,0) no meio da largura; mat(face, u, v); faces: frente, tras, esq, dir, cima, baixo
+  caixa(M, w, h, d, mat, faces = ['frente', 'tras', 'esq', 'dir', 'cima', 'baixo'], op = {}) {
+    const x = w / 2, P = { frente: (u, v) => [(u - 0.5) * w, h * (1 - v), d], tras: (u, v) => [(0.5 - u) * w, h * (1 - v), 0], esq: (u, v) => [x, h * (1 - v), d * (1 - u)], dir: (u, v) => [-x, h * (1 - v), d * u], cima: (u, v) => [(u - 0.5) * w, h, d * v], baixo: (u, v) => [(u - 0.5) * w, 0, d * v] };
+    let parte; for (const f of faces) parte = this.m.grade(op.nu || 24, op.nv || 18, (u, v, r) => r.set(...P[f](u, v)).applyMatrix4(M), { tipo: 'pano', ...op, mat: (u, v) => mat(f, u, v), parte });
+  }
   // carimbo de olho no ponto (x, y, z) da peça M, virado para n; lado +1 = esquerda dele
   olho(M, p, n, tipo, lado) { this.olhos.push({ p: V(...p).applyMatrix4(M), n: V(...n).transformDirection(M), tipo, lado }); }
   par(M, [x, y, z], [nx, ny, nz], tipo) { for (const s of [1, -1]) this.olho(M, [s * x, y, z], [s * nx, ny, nz], tipo, s); }

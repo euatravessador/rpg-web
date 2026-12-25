@@ -50,21 +50,34 @@ Tudo em JavaScript de navegador (ES modules, sem compilar), three.js r187 em `jo
 
 Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5 = pontos da folha por pixel do quadro (128 lógicos = 192 na folha; encaixes sempre em pixels lógicos); `pixel: true` = ponto nítido na tela; `estados.andando.passo` = unidades do mundo por volta dos 8 quadros (4) e `ritmo` = [mínimo, máximo] de voltas por segundo (1,1 a 1,9).
 
-## Núcleo da M1
+## Núcleo
 
-`jogo/index.html` abre a página e `jogo/nucleo/` junta as peças: `principal.js` (laço e regras de toque), `caminho.js` (por onde andar, sem three.js), `toque.js` (dedos e mouse), `camera.js` (câmera e prédio transparente), `moradores.js` (quem são, onde ficam, falas, passeio), `avisos.js` (nomes, balão, área). A pasta `jogo/` é publicada como está.
+`jogo/index.html` abre a página e `jogo/nucleo/` junta as peças. A pasta `jogo/` é publicada por `ferramentas/publicar.mjs`.
 
+| Arquivo | O que faz |
+|---|---|
+| `principal.js` | laço, toque, telas, progresso salvo, troca de mapa |
+| `lugar.js` | um mapa e o que só existe nele: caminho, prédio transparente, moradores, monstros; tira da placa de vídeo ao sair |
+| `combate.js` | alvo, ordem, arma na mão, skills, dano na hora do golpe, queda, o que cai do monstro |
+| `bichos.js` | cabeça, corpo e barra de cada monstro; longe do jogador ninguém pensa |
+| `achados.js` | pedra e arma no chão |
+| `caminho.js`, `toque.js`, `camera.js`, `moradores.js`, `avisos.js` | por onde andar; dedos e mouse; câmera; quem mora na cidade; nomes, balão e recados |
+
+- **Mapa novo:** `jogo/mapas/<id>/<id>.js` exporta `criar<Id>(THREE)` e o `id` entra em `MAPAS`, de `lugar.js`. Portal para mapa sem arquivo avisa "Caminho em obras". Espécie de cova desconhecida é ignorada. Fora da cidade, a altura do chão é guardada a cada meio quadradinho.
+- **Dano:** a conta sai no pedido; número, barra e queda esperam o `acerto` do efeito. `pendente` é o dano já feito que ainda não apareceu.
+- **Morador que abre tela:** campo `abre` em `moradores.js` (hoje só `aprimorador`).
+- **Tela aberta** (mochila, atributos, escolha, Aprimorador, Modo teste): o mundo espera.
 - **Ordem de desenho** (`renderOrder`): cenário 0, sombra e marca do destino 1, bonecos 2, prédio transparente 3. Efeitos e armas novos ficam entre 2 e 3.
 - **Boneco no chão:** o núcleo inclina `objeto` como o piso e o põe 0,08 acima de `altura`, porque ponte, cais e portões são desenhados até 0,1 acima dela.
 - **Morador que passeia** com figura igual à de um parado tem `rota`, uma lista de `pontos` longe dele.
 - **Morador parado** ocupa o quadradinho: o caminho desvia dele. Quem passeia não bloqueia ninguém.
 - **Tela:** `jogo/interface/tela.js` põe no `<html>` a classe `computador`, `em-pe` ou `deitado` (e `girado` no "Deitar a tela"). Todo ponto de toque passa por `ponto(x, y)`, e o CSS usa `--rc`, `--rd`, `--rb` e `--re` (recorte de cima, direita, baixo e esquerda) no lugar de `env()`; largura cheia é `100%`, não `100vw`.
 - **Efeito de poder** usa `renderOrder` 1,5 atrás do boneco e 2,5 na frente.
-- **Teste:** `window.__jogo` tem `pronto`, `jogador {x, z, estado}`, `irPara(x, z)`, `area`, `moradores`, `fps`, `camera`, `transparentes`, `naTela(x, z)`, `pausar(sim)`, `avancar(segundos)` e `desenhar()`, `girar(radianos)` e `tela` (`modo`, `girado`, `direcao`, `lugares`, `poderes` na tela, `balao`). Com `pausar(true)`, `avancar` adianta o relógio sem esperar.
+- **Teste:** `window.__jogo` tem `pronto`, `jogador` (com `salvo` e `lutador`), `mapa`, `trocando`, `moradores`, `monstros`, `alvo`, `achados`, `camera`, `tela`, `memoria`, `fps`, e as funções `irPara(x, z)`, `por(x, z)`, `irParaMapa(id)`, `atacar(bicho)`, `usar(id)`, `ganhar(xp)`, `nivel(n, classe)`, `largar(tipo, id)`, `naTela(x, z)`, `girar`, `pausar(sim)`, `avancar(segundos)` e `desenhar()`. Com `pausar(true)`, `avancar` adianta o relógio sem esperar.
 
 ## Skills e atalhos
 
-**Skill**, igual para todas as classes. A lista é `SKILLS` em `jogo/regras/classes.js`, um objeto com o `id` como chave. A lista de teste de `jogo/poderes/provisorios.js` sai quando a interface passar a usar esta:
+**Skill**, igual para todas as classes. A lista é `SKILLS` em `jogo/regras/classes.js`, um objeto com o `id` como chave:
 
 | Campo | O que é |
 |---|---|
@@ -79,7 +92,7 @@ O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/inter
 
 **Atalhos:** 9 lugares, os mesmos em todas as telas. O lugar 0 é o botão grande e o F1; 1 a 6 são os botões menores e F2 a F7; 7 e 8 (F8 e F9) só aparecem no computador. Ficam no jogador, em `j.atalhos` (`[id ou null, 9 vezes]`), e são salvos com ele por `salvar(j)` de `jogo/regras/jogador.js`. O `id` `ataque` é o ataque simples e começa no lugar 0. A chave antiga `rpg-web.atalhos` deixa de valer. Uma skill ocupa um lugar só; `id` desconhecido é ignorado.
 
-**Uso:** `poderes.usar(id, quem)` devolve `false` durante a recarga. Quando vale, a interface avisa com `document` → `CustomEvent('skill-usada', { detail: { id, lugar } })`, que os sons podem ouvir.
+**Uso:** o botão chama `combate.pedir(id)`, que devolve `false` se não dá. Quando vale, a interface avisa com `document` → `CustomEvent('skill-usada', { detail: { id, lugar } })`, que os sons podem ouvir.
 
 ## Classes: quem escreve o quê
 
@@ -91,7 +104,7 @@ O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/inter
 | Regras | `jogo/regras/` | sem desenho e sem three.js: `CLASSES`, `SKILLS`, níveis, dano, `estado` do jogador que se salva |
 | Efeito | `jogo/poderes/efeitos/<classe>.js` | `export default { 'id-da-skill': [partes] }` |
 
-**Parte de efeito:** `nome` (efeito do pixelfx ou nosso) e, opcionais, `atraso` (s), `onde` (`em-volta`, `a-frente`, `no-alvo`, `projetil`), `distancia`, `altura` (unidades acima do chão), `velocidade` (projétil), `angulo` (graus a partir do rumo, para leques), `aoChegar` (lista de partes no fim do projétil), `vira` (`gira` ou `espelha` conforme a direção na tela), `escala`, `segue`, `dura`, `luz`, `opcoes`. Efeitos do pixelfx são desenhados virados para a direita.
+**Parte de efeito:** `nome` (efeito do pixelfx ou nosso) e, opcionais, `atraso` (s), `onde` (`em-volta`, `a-frente`, `no-alvo`, `projetil`), `distancia`, `altura` (unidades acima do chão), `velocidade` (projétil), `angulo` (graus a partir do rumo, para leques), `aoChegar` (lista de partes no fim do projétil), `vira` (`gira` ou `espelha` conforme a direção na tela), `escala`, `segue`, `dura`, `luz`, `opcoes`. `segue: 'alvo'` acompanha o monstro e acaba quando ele cai. Efeitos do pixelfx são desenhados virados para a direita.
 
 **Encaixe da arma:** a arte aponta para a direita, com a empunhadura na origem. `angulo` e `comprimento` do encaixe giram e encurtam a arma.
 

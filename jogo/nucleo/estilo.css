@@ -39,6 +39,20 @@ html.em-pe #area { top: calc(var(--rc) + 64px); }
 #area.aparece { opacity: 1; transform: translate(-50%, 0); }
 #area.risco { background: #8c2f2ae0; }
 
+#area.recado { background: #26304fe6; }
+#area.achado { background: #7a5a1ee6; }
+#area { max-width: calc(100% - 40px); box-sizing: border-box; white-space: normal; text-align: center; width: max-content; }
+
+/* troca de mapa */
+#troca {
+  position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: #26304f; opacity: 0; transition: opacity .2s; touch-action: none;
+}
+#troca[hidden] { display: none; }
+#troca.cheia { opacity: 1; }
+#troca b { font-size: 24px; }
+#troca span { font-weight: 500; opacity: .85; }
+
 #carregando {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
   padding: max(24px, var(--rc)) max(24px, var(--rd)) max(24px, var(--rb)) max(24px, var(--re));

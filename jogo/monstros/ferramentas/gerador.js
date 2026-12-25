@@ -1,7 +1,7 @@
 // Gera a folha de um monstro com a mesma pintura dos bonecos. Quadros maiores que o do boneco são pintados em pedaços.
 import * as THREE from 'three';
-import { BICHOS, ESTADOS } from './bichos.js';
-import { Bicho, V } from './bicho.js';
+import { BICHOS } from './bichos.js';
+import { Bicho, ESTADOS } from './bicho.js';
 import { Q, PES, D, L, cam, pintar, rampa, naFolha, distancia } from '../../personagem/ferramentas/pintura.js';
 
 const LADO = 2048, MARGEM = 8, hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -61,6 +61,6 @@ window.gerar = (id) => {
   const alturaPx = Math.round(Math.max(...quadros.parado[0].map((q) => -q.oy)) / D);
   const estados = Object.fromEntries(Object.entries(ESTADOS).map(([k, e]) => [k, { ...e, ...(k === 'andando' && { passo: b.passo, ritmo: b.ritmo }) }]));
   for (const e in quadros) quadros[e] = quadros[e].map((l) => l.map((q) => q.em));
-  return { folhas: png, dados: { id, densidade: D, alturaPx, sombra: b.sombra, folhas: nomes, tamanhos: tam, estados, quadros } };
+  return { junta: b.junta || 0, folhas: png, dados: { id, densidade: D, alturaPx, sombra: b.sombra, folhas: nomes, tamanhos: tam, estados, quadros } };
 };
 window.IDS = BICHOS.map((b) => b.id); window.ok = 1;

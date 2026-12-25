@@ -32,7 +32,7 @@ export default {
   ],
   'flecha-raiz': [
     corda(4), flecha({ atraso: 0.4, velocidade: 16, opcoes: { palette: ['#4a6140', '#6f8f56', '#93b371', '#bed297', '#e6eec6', '#ffffff'] }, aoChegar: [
-      batida(0.9), { nome: 'raizes', ...noAlvo, dura: 3, luz: 0.3, treme: 0.3 }, chao('rachado', 34, 3.2, TERRA, noAlvo),
+      batida(0.9), { nome: 'raizes', ...noAlvo, segue: 'alvo', dura: 3, luz: 0.3, treme: 0.3 }, chao('rachado', 34, 3.2, TERRA, noAlvo),
     ] }),
   ],
   'chuva-de-flechas': [

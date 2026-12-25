@@ -5,7 +5,7 @@ const VISTO = 0.2; // opacidade do prédio que tapa
 export function criarCamera(THREE, { distancia = 30 } = {}) {
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 400);
   const foco = new THREE.Vector3();
-  let giro = 0, giroAlvo = 0, dist = distancia, distAlvo = distancia;
+  let giro = 0, giroAlvo = 0, dist = distancia, distAlvo = distancia, tempo = 0;
   function por() {
     const h = Math.cos(INCLINA) * dist;
     camera.position.set(foco.x + Math.sin(giro) * h, foco.y + OLHO + Math.sin(INCLINA) * dist, foco.z + Math.cos(giro) * h);
@@ -19,10 +19,12 @@ export function criarCamera(THREE, { distancia = 30 } = {}) {
     aproximar(f) { distAlvo = Math.min(LONGE, Math.max(PERTO, distAlvo * f)); },
     ir(p) { foco.copy(p); por(); },
     tamanho(l, a) { camera.aspect = l / a; camera.updateProjectionMatrix(); },
-    atualizar(dt, p) {
+    // tremor: 0 a 1, dos poderes
+    atualizar(dt, p, tremor = 0) {
       foco.lerp(p, 1 - Math.exp(-dt * 7));
       const k = 1 - Math.exp(-dt * 16); giro += (giroAlvo - giro) * k; dist += (distAlvo - dist) * k;
       por();
+      if (tremor) { tempo += dt; camera.position.x += Math.sin(tempo * 91) * tremor * 0.16; camera.position.y += Math.cos(tempo * 77) * tremor * 0.16; camera.updateMatrixWorld(); }
     },
   };
 }

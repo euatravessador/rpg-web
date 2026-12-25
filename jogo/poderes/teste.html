@@ -27,7 +27,7 @@ const alvos = Array.from({ length: 4 }, () => {
   por(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 8), pau, 1.15).rotation.z = Math.PI / 2; por(new THREE.SphereGeometry(0.22, 12, 10), palha, 1.6);
   cena.add(g); return g;
 });
-const poderes = criarPoderes(THREE, cena, []);
+const poderes = criarPoderes(THREE, cena);
 // Movimento e arma de cada classe. ACERTO = segundo em que o movimento acerta em velocidade 1.
 const JEITO = { tempestario: ['magia', 'cajado-da-mare', 0.45], bacamarteiro: ['tiro', 'canela-seca', 0.25], ventaneiro: ['flecha', 'asa-de-gaviao', 0.42], montante: ['espada', 'espada-do-ipe', 0.21], ferrabras: ['soco', 'garra-de-onca', 0.14], vulto: ['adaga', 'espinho-de-mandacaru', 0.13] };
 const oficina = criarArmas(THREE), daClasse = new Map(), armas = new Map(); let arma = null;

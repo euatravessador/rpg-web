@@ -1,5 +1,5 @@
 // Pedras do Aprimorador: onde caem, para que arma servem e o que acontece ao usar. `sorte` é uma função de 0 a 1 (sem o 1).
-import { ARMAS } from './classes.js';
+import { ARMAS, armaDe } from './classes.js';
 
 export const MAIS_MAXIMO = 15;
 const TROCA = 7, SEM_RISCO = 9; // Bless leva até o TROCA; dali em diante é Soul, que não falha até o SEM_RISCO
@@ -41,3 +41,8 @@ export function aprimorar(jogador, idDoItem, idDaPedra, sorte) {
 // Ids das pedras que o monstro soltou, uma de cada no máximo. Cada pedra tem seu próprio sorteio.
 export const sorteioDePedras = (nivelDoMonstro, chefe, sorte) => Object.values(PEDRAS)
   .filter((p) => nivelDoMonstro >= p.nivel && sorte() < p.cai * (chefe ? p.chefe : 1)).map((p) => p.id);
+
+// Arma que o monstro soltou, do tipo da classe do jogador, ou null. Chefe sempre larga uma. [ASSUMPTION] chance e degraus.
+const ARMA_CAI = 1 / 60;
+export const sorteioDeArma = (nivel, chefe, tipo, sorte) => (chefe || sorte() < ARMA_CAI
+  ? armaDe(tipo, nivel < 10 ? 1 : nivel < 25 ? 2 : nivel < 40 ? 3 : nivel < 55 ? 4 : 5).id : null);
