@@ -85,7 +85,7 @@ O preço do +15 depende de onde se guardam as Esmeraldas para os últimos nívei
 |---|---|---|---|
 | Bless | qualquer monstro | 1 em 100 | perto de 25 minutos cada |
 | Soul | monstro de nível 30 ou mais; chefe tem chance maior | 1 em 800 | perto de 3 horas cada |
-| Esmeralda | monstro de nível 30 ou mais; chefe tem chance maior | 1 em 4.400 (5,5 vezes mais rara que a Soul) | perto de 18 horas cada |
+| Esmeralda | só o chefe de cada região | ver [itens](../itens/design.md) | uma a cada 7 chefes do mato |
 
 Contas com cerca de 250 monstros por hora. As pedras caem todas na mesma caçada, por isso o tempo não se soma.
 

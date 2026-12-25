@@ -23,6 +23,9 @@ Pedido do dono em 25/12/2026. Plano em [classes](../features/classes/design.md).
 | 17 | Placas nos portões, trechos altos, vegetação variada, mistura de monstros | mapas | nada | tudo alcançável, trilhas diferentes | fazendo |
 | 18 | Guia da praça e tamanho dos monstros por força | integrador, monstros | nada | fala sozinho e abre a explicação | pronta |
 | 19 | Vídeo por classe: 8 skills com as 5 armas | diretor | nada | o dono vê todas | pronta |
+| 20 | Esboço dos 6 bichinhos em 3 formas | monstros | nada | o dono aprova | fazendo |
+| 21 | Desenho dos 44 itens | armas | nada | o dono aprova | fazendo |
+| 22 | Itens, loja, bancada, uso automático, quedas e XP de 15 h até o nível 30 | regras-do-jogo, interface, integrador | 21 | joga e mede | a fazer |
 
 ## Notas para a tarefa 7
 - **Ação:** `heroi.preparar(tipo)` ao equipar; `heroi.agir(estado, velocidade)` devolve os instantes do golpe. Folha própria por movimento, baixada só quando usada.
