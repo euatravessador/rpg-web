@@ -26,7 +26,7 @@ export function criarAtributos({ jogador, gastar }) {
       l.valor.textContent = v; l.custo.textContent = cheio ? 'máximo' : `${custo} pontos`; l.mais.disabled = cheio || livres < custo; l.bom.hidden = a !== t.principal;
       l.mais.setAttribute('aria-label', cheio ? `${TEXTO[a][0]} no máximo` : `Aumentar ${TEXTO[a][0]}, custa ${custo} pontos`);
     }
-    janela.q('.ficha').replaceChildren(...[['Vida', conta(f.vidaMax)], ['Mana', conta(f.manaMax)], ['Ataque', conta(f.ataque)], ['Defesa', conta(f.defesa)], ['Crítico', `${conta(f.critico)}%`], ['Golpes por segundo', (1 / f.intervalo).toFixed(2).replace('.', ',')]]
+    janela.q('.ficha').replaceChildren(...[['Vida', conta(f.vidaMax)], ['Mana', conta(f.manaMax)], ['Ataque', conta(f.ataque)], ['Defesa', conta(f.defesa)], ['Crítico', `${conta(f.critico)}%`], ['Golpes por s', (1 / f.intervalo).toFixed(2).replace('.', ',')]]
       .map(([n, v]) => { const d = el('dado'); d.append(el('', n, 'span'), el('', v, 'b')); return d; }));
   }
   return janela;

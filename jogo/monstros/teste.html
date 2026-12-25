@@ -1,0 +1,51 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teste dos monstros</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#9fd0ea;touch-action:none;font:600 14px system-ui}canvas{display:block}#b{position:fixed;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;padding:10px 12px;border:0;border-radius:8px;background:#fffd}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js"}}</script>
+<body><div id="b"></div><script type="module">
+// Toque no chão: o aventureiro anda. Botões: bater no mais perto, ficar invisível, trocar a espécie. Arraste para girar.
+// ?cena=desfile mostra os sete lado a lado; &longe=20 aproxima; ?manual deixa o relógio com window.avancar(dt).
+import * as THREE from 'three';
+import { carregarBonecos } from '../personagem/corpo/bonecos.js';
+import { carregarMonstros } from './corpos.js';
+import { ESPECIES, fichaDaEspecie } from './especies.js';
+import { criarBicho, pensar } from './cabeca.js';
+import { atacar, criarLutador, golpear, passar } from '../regras/luta.js';
+const op = new URLSearchParams(location.search), desfile = op.get('cena') === 'desfile';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: op.has('manual') }); r.setPixelRatio(Math.min(2, devicePixelRatio)); document.body.prepend(r.domElement);
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#9fd0ea'); cena.add(new THREE.HemisphereLight('#fff', '#a9b58a', 3));
+const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#b3c385'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#aebf80'; x.fillRect(0, 0, 64, 64); x.fillRect(64, 64, 64, 64);
+const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 30); t.colorSpace = THREE.SRGBColorSpace;
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: t })); cena.add(chao);
+const [bonecos, monstros] = await Promise.all([carregarBonecos(THREE), carregarMonstros(THREE)]);
+const cam = new THREE.PerspectiveCamera(30, 1, 1, 200), foco = new THREE.Vector3(); let giro = 0, agora = 0, id = op.get('especie') || 'lobo-guara', bichos = [];
+const eu = { x: 0, z: 6, destino: null, rumo: Math.PI, corpo: bonecos.criar('aventureiro'), lutador: criarLutador({ ...fichaDaEspecie(ESPECIES.boitata), vidaMax: 1e6, regenVida: 1e4 }) }; cena.add(eu.corpo.objeto);
+const cova = { x: -1, z: -4, raio: 4 }, anda = (a, b) => Math.abs(a) < 28 && Math.abs(b) < 28;
+function encher() {
+  for (const b of bichos) b.corpo.soltar();
+  bichos = (desfile ? Object.keys(ESPECIES) : Array(ESPECIES[id].chefe ? 1 : 5).fill(id)).map((e, i) => { const b = criarBicho(e, cova, Math.random, anda); b.corpo = monstros.criar(e); cena.add(b.corpo.objeto); if (desfile) { b.x = (i % 3) * 3 - 3; b.z = Math.floor(i / 3) * 3.4 - 4.5; if (i === 6) { b.x = 0; b.z = 4; } } return b; });
+  return Promise.all(bichos.map((b) => b.corpo.pronto));
+}
+await encher();
+const bater = () => { const b = bichos.filter((o) => o.lutador.vida > 0).sort((p, q) => Math.hypot(p.x - eu.x, p.z - eu.z) - Math.hypot(q.x - eu.x, q.z - eu.z))[0]; if (!b) return; golpear(eu.lutador, b.lutador, 1, agora, Math.random); b.corpo.piscar(); if (b.lutador.vida <= 0) b.corpo.cair(); };
+function quadro(dt) {
+  agora += dt; const w = innerWidth, h = innerHeight; if (cam.aspect !== w / h || !r.domElement.style.width) { r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  let andou = false; if (eu.destino) { const dx = eu.destino.x - eu.x, dz = eu.destino.z - eu.z, d = Math.hypot(dx, dz), v = Math.min(d, 6.67 * dt); if (d > 0.05) { eu.x += dx / d * v; eu.z += dz / d * v; eu.rumo = Math.atan2(dx, dz); andou = true; } else eu.destino = null; }
+  if (!desfile) foco.set(eu.x, 0, eu.z); const p = 50 * Math.PI / 180, d = +op.get('longe') || 30; cam.position.set(foco.x + Math.sin(giro) * Math.cos(p) * d, 0.9 + Math.sin(p) * d, foco.z + Math.cos(giro) * Math.cos(p) * d); cam.lookAt(foco.x, 0.9, foco.z); cam.updateMatrixWorld();
+  eu.corpo.objeto.position.set(eu.x, 0.02, eu.z); eu.corpo.mostrar(andou ? 'andando' : 'parado', eu.rumo, giro); eu.corpo.atualizar(dt, cam); passar(eu.lutador, agora);
+  for (const b of bichos) {
+    let foi = false;
+    if (!desfile) { passar(b.lutador, agora); const q = pensar(b, { jogador: eu, dt, agora, anda, outros: bichos }); foi = !!q.mover; if (foi) { b.x = q.mover.x; b.z = q.mover.z; } if (q.atacar) { atacar(b.lutador, eu.lutador, agora, Math.random); b.corpo.agir('ataque'); } if (q.renasceu) b.corpo.renascer(); }
+    else { b.rumo = agora * 0.6; const k = agora % 4; foi = k > 1 && k < 2.4; if (k > 2.6 && k - dt <= 2.6) b.corpo.agir('ataque'); }
+    b.corpo.objeto.position.set(b.x, 0.02, b.z); b.corpo.mostrar(foi ? 'andando' : 'parado', b.rumo, giro); b.corpo.atualizar(dt, cam);
+  }
+  r.render(cena, cam);
+}
+const botao = (n, f) => { const b = document.createElement('button'); b.textContent = n; b.onclick = f; document.getElementById('b').append(b); };
+botao('Bater', bater); botao('Sumir 5 s', () => { eu.lutador.estados.invisivel = { ate: agora + 5, valor: 1 }; }); botao('Trocar bicho', () => { const l = Object.keys(ESPECIES); id = l[(l.indexOf(id) + 1) % l.length]; encher(); });
+let px = null, mexeu = 0; const raio = new THREE.Raycaster();
+r.domElement.addEventListener('pointerdown', (e) => { px = e.clientX; mexeu = 0; }); addEventListener('pointermove', (e) => { if (px !== null) { mexeu += Math.abs(e.clientX - px); giro -= (e.clientX - px) * 0.01; px = e.clientX; } });
+addEventListener('pointerup', (e) => { if (px !== null && mexeu < 8) { raio.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const q = raio.intersectObject(chao)[0]; if (q) eu.destino = { x: q.point.x, z: q.point.z }; } px = null; });
+window.teste = { eu, get bichos() { return bichos; }, bater, ESPECIES, THREE, cena, cam, monstros, encher, especie: (e) => { id = e; return encher(); } }; window.avancar = quadro;
+if (!op.has('manual')) { let ant = performance.now(); r.setAnimationLoop((a) => { const dt = Math.min(0.05, (a - ant) / 1000); ant = a; quadro(dt); }); }
+window.ok = 1;
+</script></body></html>

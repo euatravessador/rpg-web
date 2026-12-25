@@ -14,16 +14,16 @@ export async function criarCampo(THREE) {
     casca: lin('#8b7360'), cascaC: lin('#a89078'), queimada: lin('#5d534f'), pedra: lin('#bdb5a6'), pedraE: lin('#958d80'), barro: lin('#b98a68'), barroE: lin('#8a6249'), laje: lin('#cdb196'), lajeE: lin('#a98a70'),
     tabua: lin('#b39a7c'), tabuaE: lin('#8d755d'), osso: lin('#e8e0cd'), pano: lin('#b5564c'), ouro: lin('#d8b976'), palha: lin('#c9b184'), brasa: lin('#e0865a'), escuro: lin('#4a3d35'), escama: lin('#a3a583'), escamaE: lin('#6f7763'),
   };
-  const FOLHA = { arvore: [['#6f8a5c', '#adc18a'], ['#7a9160', '#bdca92'], ['#688866', '#a2ba8e']], pequi: [['#7f8a57', '#b9bd85'], ['#8a9160', '#c6c591']], ipe: [['#cf9f45', '#f2d98a'], ['#d6a94e', '#f5e09a']], 'ipe-rosa': [['#b57f97', '#e6c0cc']], 'ipe-branco': [['#c3b9ac', '#f4efe4']], arbusto: [['#748c5b', '#afc089'], ['#869463', '#c2c891']], lobeira: [['#7e9477', '#b4c3a4']], moita: [['#5f8250', '#a5c07b']], buriti: [['#5f7f55', '#9fb87c']] };
+  const FOLHA = { arvore: [['#6f8a5c', '#adc18a'], ['#7a9160', '#bdca92'], ['#688866', '#a2ba8e']], pequi: [['#7f8a57', '#b9bd85'], ['#8a9160', '#c6c591']], ipe: [['#cf9f45', '#f2d98a'], ['#d6a94e', '#f5e09a']], 'ipe-rosa': [['#b57f97', '#e6c0cc']], 'ipe-branco': [['#b5aa9a', '#e4dbcb']], arbusto: [['#748c5b', '#afc089'], ['#869463', '#c2c891']], lobeira: [['#7e9477', '#b4c3a4']], moita: [['#5f8250', '#a5c07b']], buriti: [['#5f7f55', '#9fb87c']] };
   for (const k in FOLHA) FOLHA[k] = FOLHA[k].map((p) => p.map(lin));
 
   // ---- Massa: junta tudo que é da mesma malha ----
   const massas = new Map();
-  const massa = (id) => { if (!massas.has(id)) massas.set(id, { pos: [], nor: [], cor: [], uv: [], ind: [] }); return massas.get(id); };
+  const massa = (id) => { if (!massas.has(id)) massas.set(id, { pos: [], nor: [], cor: [], uv: [], ind: [], fino: [] }); return massas.get(id); };
   const NM = new THREE.Matrix3(), V = new THREE.Vector3(), N = new THREE.Vector3(), Q = new THREE.Quaternion(), EU = new THREE.Euler();
   const matriz = (x, y, z, ry = 0, sx = 1, sy = sx, sz = sx, rx = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), Q.setFromEuler(EU.set(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
   // cor: [r,g,b] ou função (x,y,z locais) => cor
-  function forma(id, geo, m, cor) {
+  function forma(id, geo, m, cor, fino = false) { // fino: detalhe que some quando a câmera se afasta
     const a = massa(id), base = a.pos.length / 3, p = geo.attributes.position, n = geo.attributes.normal;
     NM.getNormalMatrix(m);
     for (let i = 0; i < p.count; i++) {
@@ -33,7 +33,7 @@ export async function criarCampo(THREE) {
       const ax = Math.abs(N.x), ay = Math.abs(N.y), az = Math.abs(N.z), E = 1 / Tex.LADO_PEDRA;
       a.uv.push(...(ay > ax && ay > az ? [V.x * E, V.z * E] : ax > az ? [V.z * E, V.y * E] : [V.x * E, V.y * E]));
     }
-    if (geo.index) for (let i = 0; i < geo.index.count; i++) a.ind.push(base + geo.index.getX(i)); else for (let i = 0; i < p.count; i++) a.ind.push(base + i);
+    if (geo.index) for (let i = 0; i < geo.index.count; i++) a.ind.push(base + geo.index.getX(i)); else for (let i = 0; i < p.count; i++) (fino ? a.fino : a.ind).push(base + i);
   }
   const cubo = new THREE.BoxGeometry(1, 1, 1), cil = new THREE.CylinderGeometry(0.72, 1, 1, 7, 1, true).translate(0, 0.5, 0), cilR = new THREE.CylinderGeometry(1, 1, 1, 10).translate(0, 0.5, 0);
   function lisa(g) { // normais de esfera: folhagem macia
@@ -74,11 +74,11 @@ export async function criarCampo(THREE) {
       const c = [x + Math.sin(a) * d, h, z + Math.cos(a) * d];
       if (q && !longe) galho(id, meio, [c[0], h - w * 0.3, c[2]], 0.07 * k, C.casca);
       forma(id, g, matriz(...c, a, w, w * s.e, w), cor);
-      if (!longe) for (let j = 0; j < 3; j++) { const b = a + j * 2.1 + 0.5; forma(id, bolinha, matriz(c[0] + Math.sin(b) * w * 0.8, h + (j - 0.7) * w * 0.25, c[2] + Math.cos(b) * w * 0.8, b, w * 0.42, w * 0.36, w * 0.42), cor); }
-      if (!longe) for (let j = 0; j < 22; j++) { // franja de folhas e flores que quebra o contorno da bola
-        const b = j * 2.4 + a, u = 1 - ((j + 0.5) / 22) * 1.5, f = Math.sqrt(1 - u * u), p = [Math.sin(b) * f, u, Math.cos(b) * f], tom = l[Math.floor(v * 40) % l.length];
-        N.set(...p); const m = new THREE.Matrix4().compose(new THREE.Vector3(c[0] + p[0] * w, h + p[1] * w * s.e, c[2] + p[2] * w), new THREE.Quaternion().setFromUnitVectors(CIMA, N.clone().applyAxisAngle(CIMA, 0.7).setY(p[1] * 0.5 + 0.55).normalize()), new THREE.Vector3(1, 1, 1).multiplyScalar(0.2 + 0.09 * (j % 3)));
-        forma(id, ramo, m, vezes(mist(...tom, 0.35 + 0.65 * Math.min(1, Math.max(0, u * 0.6 + 0.4))), 0.94 + (j % 4) * 0.05));
+      if (!longe) for (let j = 0; j < 2; j++) { const b = a + j * 2.9 + 0.5; forma(id, bolinha, matriz(c[0] + Math.sin(b) * w * 0.8, h + (j - 0.7) * w * 0.25, c[2] + Math.cos(b) * w * 0.8, b, w * 0.42, w * 0.36, w * 0.42), cor); }
+      if (!longe) for (let j = 0; j < 11; j++) { // franja de folhas e flores que quebra o contorno da bola
+        const b = j * 2.4 + a, u = 1 - ((j + 0.5) / 11) * 1.5, f = Math.sqrt(1 - u * u), p = [Math.sin(b) * f, u, Math.cos(b) * f], tom = l[Math.floor(v * 40) % l.length];
+        N.set(...p); const m = new THREE.Matrix4().compose(new THREE.Vector3(c[0] + p[0] * w, h + p[1] * w * s.e, c[2] + p[2] * w), new THREE.Quaternion().setFromUnitVectors(CIMA, N.clone().applyAxisAngle(CIMA, 0.7).setY(p[1] * 0.5 + 0.55).normalize()), new THREE.Vector3(1, 1, 1).multiplyScalar(0.25 + 0.09 * (j % 3)));
+        forma(id, ramo, m, vezes(mist(...tom, 0.35 + 0.65 * Math.min(1, Math.max(0, u * 0.6 + 0.4))), 0.94 + (j % 4) * 0.05), true);
       }
     }
   }
@@ -105,7 +105,7 @@ export async function criarCampo(THREE) {
     for (let k = 0; k < 4; k++) { const a = r + 0.6 + k * 1.7, m = [t[0] + Math.sin(a) * 0.6, t[1] + 0.35 + (k % 2) * 0.3, t[2] + Math.cos(a) * 0.6]; galho(id, k % 2 ? t : mist([x, y, z], t, 0.75), m, 0.085, cor); galho(id, m, [m[0] + Math.sin(a + 0.7) * 0.35, m[1] + 0.5, m[2] + Math.cos(a + 0.7) * 0.35], 0.05, cor); galho(id, m, [m[0] + Math.sin(a - 0.8) * 0.45, m[1] + 0.2, m[2] + Math.cos(a - 0.8) * 0.45], 0.04, cor); }
   }
   const bloco = (id, x, y, z, s, r, k, a = C.pedra, b = C.pedraE, alto = 0.8) => forma(id, pedras[k & 3], matriz(x, y + s * alto * 0.35, z, r, s, s * alto, s), pedraCor(a, b));
-  const cela = (x, z, l = 10) => `${Math.floor(x / l)}.${Math.floor(z / l)}`;
+  const cela = (x, z, l = 16) => `${Math.floor(x / l)}.${Math.floor(z / l)}`;
   const chamas = [];
   const PECA = {
     pedra(q, y, id) { bloco(id, q.x, y, q.z, 0.6 + q.v * 0.25, q.r, q.v * 40); bloco(id, q.x + Math.sin(q.r) * 0.6, y, q.z + Math.cos(q.r) * 0.6, 0.3, q.r, q.v * 90); },
@@ -135,7 +135,7 @@ export async function criarCampo(THREE) {
     seca(q, y, id) { seca(id, q.x, y, q.z, q.r, q.v, C.cascaC); }, queimada(q, y, id) { seca(id, q.x, y, q.z, q.r, q.v, C.queimada); },
     braseiro(q, y, id) { caixa(id, q.x, y - 0.1, q.z, 0.8, 0.5, 0.8, C.pedraE, 0.2); forma(id, cil, matriz(q.x, y + 0.3, q.z, 0, 0.3, 0.8, 0.3), C.pedra); forma(id, cil, matriz(q.x, y + 1.5, q.z, 0, 0.55, -0.45, 0.55), C.queimada); chamas.push([q.x, y + 1.35, q.z, 1]); },
     estaca(q, y, id) { galho(id, [q.x, y - 0.1, q.z], [q.x + 0.12, y + 2.7, q.z], 0.09, C.casca); caixa(id, q.x + 0.1, y + 2.3, q.z, 0.95, 0.08, 0.08, C.casca); caixa(id, q.x + 0.1, y + 1.05, q.z + 0.07, 0.78, 1.25, 0.03, C.pano); caixa(id, q.x - 0.1, y + 0.8, q.z + 0.07, 0.34, 0.3, 0.03, C.pano); serpente(id, q.x + 0.1, y + 1.7, q.z + 0.1, 0.3); caveira(id, q.x + 0.12, y + 2.75, q.z, 0.27); },
-    ossada(q, y, id) { caveira(id, q.x - 0.7, y + 0.22, q.z + 0.4, 0.42); for (let k = 0; k < 5; k++) for (const s of [-1, 1]) { const x = q.x - 0.1 + k * 0.33, h = 0.85 - Math.abs(k - 1.5) * 0.13; galho(id, [x, y, q.z], [x + 0.05, y + h * 0.7, q.z + s * 0.5], 0.06, C.osso); galho(id, [x + 0.05, y + h * 0.7, q.z + s * 0.5], [x + 0.08, y + h, q.z + s * 0.2], 0.045, C.osso); } },
+    ossada(q, y, id) { caveira(id, q.x - 0.7, y + 0.22, q.z + 0.4, 0.42); galho(id, [q.x + 0.3, y + 0.75, q.z - 0.9], [q.x + 0.3, y + 0.75, q.z + 0.7], 0.07, C.osso); for (let k = 0; k < 5; k++) for (const s of [-1, 1]) { const z = q.z - 0.8 + k * 0.34, w = 0.6 - Math.abs(k - 2) * 0.07, x = q.x + 0.3; galho(id, [x + s * w * 0.8, y - 0.05, z], [x + s * w, y + 0.45, z], 0.05, C.osso); galho(id, [x + s * w, y + 0.45, z], [x, y + 0.8, z], 0.045, C.osso); } },
   };
   function caveira(id, x, y, z, s) { // de bicho, com chifres
     forma(id, bola, matriz(x, y, z, 0, s, s * 0.85, s * 0.8), C.osso); caixa(id, x, y - s * 0.95, z + s * 0.45, s * 0.9, s * 0.8, s * 0.8, C.osso, 0, 0.3);
@@ -146,14 +146,14 @@ export async function criarCampo(THREE) {
   const chaoDe = (x, z) => P.altura(x, z);
   function planta(q, longe) {
     const y = longe ? P.relevo(q.x, q.z) : chaoDe(q.x, q.z), alto = !['arbusto', 'pedrinha', 'ossada'].includes(q.t);
-    const id = longe && P.fora(q.x, q.z) > 5 ? `mata:${q.z < 0 ? 'n' : q.z > 80 ? 's' : q.x < 0 ? 'o' : 'l'}${(q.z < 0 || q.z > 80 ? q.x : q.z) < 40 ? 0 : 1}` : alto ? `alto:${cela(q.x, q.z)}` : `baixo:${cela(q.x, q.z, 20)}`;
+    const id = longe && P.fora(q.x, q.z) > 5 ? `mata:${q.z < 0 ? 'n' : q.z > 80 ? 's' : q.x < 0 ? 'o' : 'l'}${(q.z < 0 || q.z > 80 ? q.x : q.z) < 40 ? 0 : 1}` : alto ? `alto:${cela(q.x, q.z)}` : `baixo:${cela(q.x, q.z, 40)}`;
     if (q.t === 'buriti') buriti(id, q.x, y, q.z, q.r, q.v, longe); else if (ESTILO[q.t]) arvore(id, q.t, q.x, y, q.z, q.r, q.v, longe); else PECA[q.t](q, y, id);
   }
   P.coisas.forEach((q) => planta(q, false)); P.mata.forEach((q) => planta(q, true));
 
   // ---- Pontes de tábua ----
   for (const p of P.PONTES) {
-    const cz = P.riachoZ(p.x), w = p.l / 2 + 0.35, n = Math.round(p.r * 2 / 0.42), id = `baixo:${cela(p.x, cz, 20)}`;
+    const cz = P.riachoZ(p.x), w = p.l / 2 + 0.35, n = Math.round(p.r * 2 / 0.42), id = `baixo:${cela(p.x, cz, 40)}`;
     for (let i = 0; i < n; i++) { const d = -p.r + (i + 0.5) * (2 * p.r / n), y = P.arco(p, d), v = rnd(); caixa(id, p.x + (v - 0.5) * 0.12, y - 0.08, cz + d, w * 2 + 0.15, 0.1, 0.38, mist(C.tabuaE, C.tabua, 0.35 + v * 0.65), (v - 0.5) * 0.05, -Math.atan(-2 * 0.62 * d / p.r ** 2)); }
     for (const s of [-1, 1]) {
       const x = p.x + s * (w - 0.05), pe = [-p.r + 0.2, -p.r / 3, p.r / 3, p.r - 0.2];
@@ -167,12 +167,12 @@ export async function criarCampo(THREE) {
     const muro = (id, a, h0, h1, w, d, cor) => forma(id, cubo, matriz(x + Math.sin(a) * r, y0 + (h0 + h1) / 2, z + Math.cos(a) * r, a, w, h1 - h0, d), cor);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 6.2832, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r; if (P.naEntrada(px, pz)) continue;
-      const id = `muro:${Math.floor(i / 5.5)}`, h = 0.7 + 2.6 * P.ruido(i / 3.1 + 5, 2), t = 0.95 + rnd() * 0.1, cor = vezes([0.6, 0.54, 0.48], t);
+      const id = `muro:${Math.floor(i / 7.4)}`, h = 0.7 + 2.6 * P.ruido(i / 3.1 + 5, 2), t = 0.95 + rnd() * 0.1, cor = vezes([0.6, 0.54, 0.48], t);
       muro(id, a, -0.4, 0.35, 1.45, 1.75, vezes(cor, 0.86)); muro(id, a, 0.35, h, 1.38, 1.25, cor); if (h > 1.4) muro(id, a, h, h + 0.22, 1.42, 1.5, vezes(cor, 1.12));
       if (rnd() < 0.5) { const e = r + (rnd() < 0.5 ? 1.35 : -1.35); caixa(id, x + Math.sin(a) * e, y0 - 0.1, z + Math.cos(a) * e, 0.7, 0.5, 0.6, vezes(cor, 1.05), rnd() * 3, 0.2); }
     }
     P.COLUNAS.forEach((c, i) => {
-      const id = `muro:c${i}`, h = 0.8 + c.v * 2.4; caixa(id, c.x, y0 - 0.1, c.z, 1.25, 0.4, 1.25, [0.58, 0.53, 0.47]); forma(id, cilR, matriz(c.x, y0 + 0.3, c.z, i, 0.43, h, 0.43), [0.68, 0.62, 0.55]);
+      const id = `muro:c${i >> 1}`, h = 0.8 + c.v * 2.4; caixa(id, c.x, y0 - 0.1, c.z, 1.25, 0.4, 1.25, [0.58, 0.53, 0.47]); forma(id, cilR, matriz(c.x, y0 + 0.3, c.z, i, 0.43, h, 0.43), [0.68, 0.62, 0.55]);
       if (c.v > 0.7) caixa(id, c.x, y0 + 0.3 + h, c.z, 1.15, 0.32, 1.15, [0.74, 0.68, 0.6]); else forma(id, cilR, matriz(c.x + 0.9, y0 + 0.36, c.z + 0.5, 1 + i, 0.4, 1.1, 0.4, Math.PI / 2), [0.62, 0.57, 0.5]);
     });
     // arco da porta: dois pilares com cabeça de cobra e a trave partida
@@ -208,14 +208,17 @@ export async function criarCampo(THREE) {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'gl_FragColor = vec4(outgoingLight, diffuseColor.a);').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\n normal *= faceDirection;\n#endif');
   };
   const texPedra = Tex.pedra(THREE), texGrama = Tex.grama(THREE), texAgua = Tex.agua(THREE);
-  const material = (map) => { const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, ...(map && { map }) }); m.onBeforeCompile = semOpaco; return m; };
+  const juntaEscura = (s) => { semOpaco(s); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', // junta funda e suave: a da textura é clara, feita para o piso
+    'vec4 ped = texture2D(map, vMapUv); diffuseColor.rgb *= ped.rgb * mix(vec3(0.66, 0.64, 0.6), vec3(1.08), smoothstep(0.0, 0.9, ped.a));'); };
+  const material = (map) => { const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, ...(map && { map }) }); m.onBeforeCompile = map ? juntaEscura : semOpaco; return m; };
   const comum = material();
   for (const [id, a] of massas) {
     const g = new THREE.BufferGeometry(), muro = id.startsWith('muro:'), tapa = id !== 'muro:cidade' && (muro || id.startsWith('alto:'));
     g.setAttribute('position', new THREE.Float32BufferAttribute(a.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(a.nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(a.cor, 3));
-    if (muro) g.setAttribute('uv', new THREE.Float32BufferAttribute(a.uv, 2)); g.setIndex(a.ind);
+    if (muro) g.setAttribute('uv', new THREE.Float32BufferAttribute(a.uv, 2)); g.setIndex(a.ind.concat(a.fino));
     const m = new THREE.Mesh(g, muro ? material(texPedra) : tapa ? material() : comum);
     m.name = id.replace(':', '-'); m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; grupo.add(m);
+    if (a.fino.length) m.onBeforeRender = (_r, _c, camera) => g.setDrawRange(0, a.ind.length + (camera.position.y > 29 ? 0 : a.fino.length));
     if (tapa) obstrui.push(m);
   }
 
@@ -271,7 +274,14 @@ export async function criarCampo(THREE) {
         }
         diffuseColor.rgb *= cor;`);
     };
-    const m = new THREE.Mesh(g, mat); m.name = 'terreno'; m.receiveShadow = true; m.matrixAutoUpdate = false; grupo.add(m);
+    const T = n / 4; // 16 pedaços com os mesmos vértices: só desenha os que a câmera vê
+    for (let k = 0; k < 16; k++) {
+      const x0 = (k % 4) * T, z0 = Math.floor(k / 4) * T, parte = [];
+      for (let j = z0; j < z0 + T; j++) parte.push(...ind.slice((j * n + x0) * 6, (j * n + x0 + T) * 6));
+      const p = new THREE.BufferGeometry(); for (const a of ['position', 'normal']) p.setAttribute(a, g.attributes[a]); p.setIndex(parte);
+      p.boundingSphere = new THREE.Sphere(new THREE.Vector3(x0 + T / 2 - P.MARGEM, 2, z0 + T / 2 - P.MARGEM), T * 0.71 + 2);
+      const m = new THREE.Mesh(p, mat); m.name = `terreno-${k}`; m.receiveShadow = true; m.matrixAutoUpdate = false; grupo.add(m);
+    }
   }
   const chao = (() => { // malha só para o toque: inclui as pontes, não é desenhada
     const n = P.TAM, pos = [], ind = [];
@@ -286,7 +296,16 @@ export async function criarCampo(THREE) {
     const pos = [], uv = [], ind = [], M = P.MARGEM;
     for (let x = -M, k = 0; x <= P.TAM + M; x++, k++) { const z = P.riachoZ(x), l = P.riachoL(x) + 1.3; for (const s of [-1, 1]) { pos.push(x, P.AGUA, z + s * l); uv.push((s * l) / 6, x / 6); } if (k) { const a = k * 2 - 2; ind.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ind); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: texAgua, transparent: true, opacity: 0.8 })); m.name = 'agua'; m.receiveShadow = true; m.renderOrder = 1; grupo.add(m);
+    const mat = new THREE.MeshLambertMaterial({ map: texAgua, transparent: true, opacity: 0.82 });
+    mat.onBeforeCompile = (s) => { // duas camadas largas e tortas que se cruzam: só sobra um brilho leve
+      s.uniforms.uTempo = tempo;
+      s.fragmentShader = 'uniform float uTempo;\n' + s.fragmentShader.replace('#include <map_fragment>', `
+        vec2 q = vMapUv * vec2(0.62, 0.3); q += 0.035 * vec2(sin(q.y * 21.0 + uTempo * 0.5), sin(q.x * 17.0 + uTempo * 0.4));
+        float a = texture2D(map, q, 1.5).r, b = texture2D(map, q.yx * 1.37 + vec2(0.31, uTempo * 0.012), 2.0).r;
+        float luz = smoothstep(0.24, 0.5, a * b) * 0.75 + 0.25 * smoothstep(0.2, 0.55, a);
+        diffuseColor.rgb *= mix(vec3(0.20, 0.34, 0.40), vec3(0.40, 0.54, 0.58), luz * 0.62);`);
+    };
+    const m = new THREE.Mesh(g, mat); m.name = 'agua'; m.receiveShadow = true; m.renderOrder = 1; grupo.add(m);
   }
 
   // ---- Capim, flores, taboa e folhas da lagoa: instâncias por pedaço do mapa ----
@@ -312,20 +331,20 @@ export async function criarCampo(THREE) {
     return semente(pos, cor, ind);
   };
   function semente(pos, cor, ind) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); g.setIndex(ind); return g; }
-  const GEO = { capim: geoCapim(7, 0.045, 0.34, 0.86, [1.42, 1.36, 1.2]) };
+  const GEO = { capim: geoCapim(6, 0.05, 0.34, 0.86, [1.42, 1.36, 1.2]) };
   { // três flores num tufinho; a cor da instância pinta as pétalas
     const pos = [], cor = [], ind = [];
-    for (let k = 0; k < 3; k++) { const x = Math.sin(k * 2.1) * 0.28, z = Math.cos(k * 2.1) * 0.28, h = 0.8 + k * 0.13, t = 0.12, b = pos.length / 3; pos.push(x, h - 0.05, z); cor.push(0.75, 0.65, 0.4); for (let i = 0; i < 10; i++) { const a = i * 0.6283, r = i % 2 ? t * 0.62 : t; pos.push(x + Math.sin(a) * r, h + 0.03, z + Math.cos(a) * r); cor.push(1, 1, 1); ind.push(b, b + 1 + i, b + 1 + ((i + 1) % 10)); } }
+    for (let k = 0; k < 3; k++) { const x = Math.sin(k * 2.1) * 0.28, z = Math.cos(k * 2.1) * 0.28, h = 0.8 + k * 0.13, t = 0.12, b = pos.length / 3; pos.push(x, h - 0.05, z); cor.push(0.75, 0.65, 0.4); for (let i = 0; i < 10; i++) { const a = (i >> 1) * 1.2566 + (i % 2 ? 0.5 : -0.5), r = t; pos.push(x + Math.sin(a) * r, h + 0.03, z + Math.cos(a) * r); cor.push(1, 1, 1); if (i % 2) ind.push(b, b + i, b + 1 + i); } }
     GEO.flor = semente(pos, cor, ind);
   }
   { const pos = [], cor = [], ind = []; for (let i = 0; i <= 12; i++) { const a = 0.25 + (i / 12) * 5.78; pos.push(Math.sin(a), 0, Math.cos(a)); cor.push(1.1, 1.1, 1.05); if (i) ind.push(13, i - 1, i); } pos.push(0, 0, 0); cor.push(0.8, 0.85, 0.8); GEO.folha = semente(pos, cor, ind); }
-  GEO.seixo = bolinha.clone(); GEO.seixo.setAttribute('color', new THREE.Float32BufferAttribute(new Array(36).fill(1), 3));
+  GEO.seixo = lisa(new THREE.OctahedronGeometry(1)); GEO.seixo.setAttribute('color', new THREE.Float32BufferAttribute(new Array(18).fill(1), 3));
   const lotes = new Map(), VERDE = lin('#97a772');
-  const planto = (geo, m, cor, x, z) => { const k = `${geo}:${geo === 'folha' || geo === 'seixo' ? 0 : cela(x, z, geo === 'flor' ? 20 : 10)}`; if (!lotes.has(k)) lotes.set(k, []); lotes.get(k).push([m, cor]); };
+  const planto = (geo, m, cor, x, z) => { const k = `${geo}:${geo === 'folha' || geo === 'seixo' ? 0 : cela(x, z, geo === 'flor' ? 40 : 16)}`; if (!lotes.has(k)) lotes.set(k, []); lotes.get(k).push([m, cor]); };
   const FLORES = ['#e9c96f', '#efe7d8', '#d99aa6', '#b7a2cc', '#e2a77c'].map(lin);
   const copado = P.coisas.filter((q) => q.t.startsWith('ipe'));
   for (let z = -5; z < 85; z++) for (let x = -5; x < 85; x++) {
-    const s = P.solo(x + 0.5, z + 0.5), tufado = 0.35 + 1.3 * P.ruido(x / 3.4 + 50, z / 3.4), qtd = s.densidade * tufado * 1.45;
+    const s = P.solo(x + 0.5, z + 0.5), tufado = 0.35 + 1.3 * P.ruido(x / 3.4 + 50, z / 3.4), qtd = s.densidade * tufado * 1.2;
     for (let k = 0; k < qtd || (k === 0 && rnd() < qtd); k++) {
       if (k + 1 > qtd && rnd() > qtd - k) break;
       const a = x + rnd(), b = z + rnd(), agua = P.naAgua(a, b);
@@ -351,9 +370,11 @@ export async function criarCampo(THREE) {
   }
   const tinta = new THREE.Color();
   for (const [k, l] of lotes) {
+    for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } // embaralha: ao afastar a câmera, some capim por igual
     const m = new THREE.InstancedMesh(GEO[k.split(':')[0]], matCapim, l.length);
     l.forEach(([mt, c], i) => { m.setMatrixAt(i, mt); m.setColorAt(i, tinta.setRGB(...c)); });
     m.name = k; m.receiveShadow = true; m.matrixAutoUpdate = false; m.computeBoundingSphere(); grupo.add(m);
+    if (/capim|flor/.test(k)) m.onBeforeRender = (_r, _c, camera) => { m.count = Math.ceil(l.length * Math.min(1, Math.max(0.3, 1.7 - camera.position.y / 27)) * (camera.aspect > 1 ? 0.68 : 1)); /* deitado, a tela mostra mais chão */ };
   }
 
   // ---- Fogo dos braseiros e da ruína ----

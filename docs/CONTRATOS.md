@@ -104,8 +104,14 @@ O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/inter
 - `corpos.js`: `async carregarMonstros(THREE)` devolve `{ criar(especie) }`, com a mesma forma do boneco: `objeto`, `mostrar(estado, direcao, anguloCamera)`, `atualizar(dt, camera)`, `agir('ataque')`, `piscar()` ao apanhar, `cair()` que devolve uma Promise, `alturaNaTela`.
 - `cabeca.js`: a cabeça do bicho, sem desenho e sem three.js. `criarBicho(especie, cova, sorte)` e `pensar(bicho, { jogador, dt, agora, anda })`, que devolve o que ele quer: `{ mover: { x, z } | null, atacar: bool, rumo }`.
 
-**Telas:** `jogo/interface/`. Cada uma recebe funções e não importa o núcleo.
-- `criarPlacar()`: vida, mana, XP, nível e nome, com `mostrar(j, lutador, agora)`.
-- `criarMochila({ jogador, equipar, ponto })`, `criarAtributos({ jogador, gastar, ponto })`, `criarEscolha({ escolher, ponto })`: todas com `abrir()`, `fechar()` e `aberto`.
-- `iconeSkill(id)` cobre as 48 skills e `ataque`.
-- `numero(xTela, yTela, texto, tipo)` para dano, cura, crítico e erro.
+**Telas:** `jogo/interface/`. O exemplo completo de ligação é o script de `teste-telas.html`. Os textos de tela usam as medidas de `avisos.naTela`.
+
+| Peça | Uso |
+|---|---|
+| `interface.js` | `criarInterface({ jogador, usar, pode, resta, guardar, menu, falar, aoComecarAndar, aoSoltar })`; `encaixar(ids)` põe skills novas nos lugares livres |
+| `placar.js` | `criarPlacar()`, depois da interface; `mostrar(j, lutador, agora)` |
+| `mochila.js`, `atributos.js`, `escolha.js` | `criarMochila({ jogador, equipar })`, `criarAtributos({ jogador, gastar })`, `criarEscolha({ escolher })`; todas com `abrir()`, `fechar()`, `aberto` |
+| `luta.js` | `numero(x, y, texto, tipo)`; `criarBarraMonstro({ nome, nivel, chefe })`; `criarAvisosDeLuta({ voltar })` |
+| `modo-teste.js` | `criarModoTeste({ nivel, classe, pedras, armas })`, provisório |
+| `aprimorador.js` | `criarAprimorador({ jogador, avaliar, aprimorar, ponto, aoFechar })`; salvar logo depois de `aprimorar`, antes da cena |
+| `icones.js` | `iconeSkill(id)`; no ataque, `iconeSkill('ataque', tipoDaArma)` |

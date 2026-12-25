@@ -10,13 +10,13 @@ Pedido do dono em 25/12/2026. Plano em [classes](../features/classes/design.md).
 | 4 | Efeitos de Montante, Ferrabrás e Vulto | poderes | motor de efeitos da 3 | idem | pronta, aprovada em 25/12 |
 | 5 | Regras: níveis, classes, dano, progresso | regras-do-jogo | nada | testes passam; do nível 1 ao 20 | pronta, aprovada em 25/12 |
 | 6 | Mostrar armas, movimentos e skills ao dono | diretor | 1 a 4 | o dono aprova | a fazer |
-| 7 | Juntar no jogo: arma na ação, ataque, skills, escolha de classe, dois mapas, Aprimorador | integrador | 8, 12 e 13 | joga no iPhone | a fazer |
-| 8 | Campo com áreas do nível 1 ao 18 e canto do chefe | mapas | nada | tudo alcançável, bonito, leve | fazendo |
+| 7 | Juntar no jogo: arma na ação, ataque, skills, escolha de classe, dois mapas, Aprimorador | integrador | 8, 12 e 13 | joga no iPhone | fazendo |
+| 8 | Campo com áreas do nível 1 ao 18 e canto do chefe | mapas | nada | tudo alcançável, bonito, leve | pronta |
 | 9 | Criar personagem: nome, cabelo e cor | personagem, interface | 6 | aparência salva no aparelho | a fazer |
 | 10 | Conta e login | a definir | serviço escolhido pelo dono | entra de outro aparelho e acha tudo | a fazer |
 | 11 | Pedras Bless, Soul e Esmeralda, NPC Aprimorador e tela das duas lacunas | regras-do-jogo, npcs-e-missoes, interface | regras e desenho já; ligar no jogo, 7 | arma vai do +0 ao +15 com as cores aprovadas | pronta, falta ligar no jogo |
-| 12 | 6 monstros e 1 chefe: corpo, animação e comportamento | monstros | nada | silhuetas próprias, perseguem e voltam | fazendo |
-| 13 | Placar, mochila, atributos, escolha de classe, 48 ícones, números de dano | interface | nada | toque em pé, deitado e computador | fazendo |
+| 12 | 6 monstros e 1 chefe: corpo, animação e comportamento | monstros | nada | silhuetas próprias, perseguem e voltam | pronta |
+| 13 | Placar, mochila, atributos, escolha de classe, 48 ícones, números de dano | interface | nada | toque em pé, deitado e computador | pronta |
 
 ## Notas para a tarefa 7
 - **Ação:** `heroi.preparar(tipo)` ao equipar; `heroi.agir(estado, velocidade)` devolve os instantes do golpe. Folha própria por movimento, baixada só quando usada.

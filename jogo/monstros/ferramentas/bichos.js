@@ -87,7 +87,7 @@ const sapo = {
 const carcara = {
   id: 'carcara-ligeiro', passo: 2.2, ritmo: [1.2, 2.4], sombra: 0.5, contorno: CONTORNO,
   cores: { asa: '#6f5546', ponta: '#4b3a3a', peito: '#efe2c8', risca: '#a98a6c', capuz: '#4a4048', cara: '#e58a4a', bico: '#aebcc6', gancho: '#6d7a88', perna: '#e8b64e', cauda: '#e9dcc4' },
-  tintas: { c: '#38282a', e: '#38282a', i: '#f3cf62', b: '#fffdf2' }, olhos: { aberto: ['cc....', 'ccccc.', 'iebbcc', 'ieebi.', 'ieeei.', '.iii..'], fechado: ['c..c', '.cc.'] },
+  tintas: { c: '#38282a', e: '#38282a', i: '#f3cf62', b: '#fffdf2' }, olhos: { aberto: ['....cc', '.ccccc', 'cceebb', 'cieebb', '.ieeei', '..iii.'], fechado: ['c..c', '.cc.'] },
   montar(c, est, i, t) {
     const cai = est === 'cai', at = est === 'ataque', an = est === 'andando', salto = an ? [0, 5, 10, 9, 4, 0][i] : at ? [0, 3, 8, 3, 0, 0][i] : 0;
     const incl = at ? [-0.2, -0.35, 0.1, 0.75, 0.45, 0.1][i] : an ? [0.25, 0.05, 0, 0.1, 0.2, 0.3][i] : 0.05 + sen(t) * 0.02, abre = at ? [0.2, 0.9, 1.35, 1.1, 0.5, 0.1][i] : an ? [0.05, 0.45, 0.7, 0.5, 0.25, 0.05][i] : cai ? [0.3, 0.7, 0.9, 0.9, 0.8][i] : 0;
@@ -121,7 +121,7 @@ const carcara = {
 const lobo = {
   id: 'lobo-guara', passo: 3.6, ritmo: [1, 2], sombra: 0.72, contorno: CONTORNO,
   cores: { pelo: '#d9814a', claro: '#f0b27c', branco: '#f6ead8', meia: '#4f4048', crina: '#574650', dentro: '#f2cdb4', nariz: '#41343a', flor: '#9b86c9', miolo: '#f0cc5a', boca: '#c0605a' },
-  tintas: { c: '#3a2a2c', e: '#3a2a2c', i: '#f2c75a', b: '#fffdf2' }, olhos: { aberto: ['.ccc..', 'cibbc.', 'ciebec', 'cieeic', '.iiic.'], fechado: ['c..c', '.cc.'], bravo: ['cc....', 'cccc..', 'ieebcc', '.ieei.', '..ii..'] },
+  tintas: { c: '#3a2a2c', e: '#3a2a2c', i: '#f2c75a', b: '#fffdf2' }, olhos: { aberto: ['.ccc..', 'cibbc.', 'ciebec', 'cieeic', '.iiic.'], fechado: ['c..c', '.cc.'], bravo: ['....cc', '..cccc', 'ccieeb', '.iieei', '..iii.'] },
   montar(c, est, i, t) {
     const cai = est === 'cai', at = est === 'ataque', an = est === 'andando', sobe = an ? Math.abs(sen(t)) * 2.4 - 1 : at ? [-6, -8, 4, 2, 0, 0][i] : est === 'parado' ? sen(t) * 0.5 : 0;
     const C = mt(0, 39 + sobe, 0, at ? [0.05, 0.12, -0.32, 0.05, 0, 0][i] : 0);
@@ -155,9 +155,9 @@ const lobo = {
 
 // ---------------------------------------------------------------- Capim-Vivo: touceira de capim-dourado que espia e chicoteia
 const capim = {
-  id: 'capim-vivo', passo: 1.2, ritmo: [0.9, 1.8], sombra: 0.7, contorno: CONTORNO,
+  id: 'capim-vivo', passo: 1.2, ritmo: [0.9, 1.8], sombra: 0.7, contorno: CONTORNO, fundoOlho: 9,
   cores: { verde: '#93b160', claro: '#b5c878', escuro: '#64864f', ouro: '#e3bd62', sombra: '#4d5f48', raiz: '#a07a58', flor: '#f3e6c4', miolo: '#df9a4c', seco: '#b99f62' },
-  tintas: { e: '#352c26', i: '#fff1b0', b: '#fffdf2', a: '#f0c95c' }, olhos: { aberto: ['.aaaaa.', 'aiiiiia', 'aibbeea', 'aibeeea', 'aieeeea', 'aiiiiia', '.aaaaa.'], fechado: ['a.....a', '.aaaaa.'], bravo: ['aa.....', 'aaaaa..', 'aibbeaa', 'aibeeia', 'aieeeia', '.aiiia.'], pisca: ['aaaaaaa', 'iiiiiii'] },
+  tintas: { e: '#352c26', i: '#fff1b0', b: '#fffdf2', a: '#f0c95c' }, olhos: { aberto: ['.aaaaa.', 'aiiiiia', 'aibbeea', 'aibeeea', 'aieeeea', 'aiiiiia', '.aaaaa.'], fechado: ['a.....a', '.aaaaa.'], bravo: ['.....aa', '..aaaaa', 'aaaibbe', 'aiiibee', 'aiiieee', '.aiiiia'], pisca: ['aaaaaaa', 'iiiiiii'] },
   montar(c, est, i, t) {
     const cai = est === 'cai', at = est === 'ataque', an = est === 'andando', murcha = cai ? [0.05, 0.3, 0.65, 0.95, 1][i] : 0, pulo = an ? Math.abs(sen(t)) * 2.5 : 0;
     const vento = an ? sen(t) * 0.16 : at ? [-0.1, -0.2, 0.1, 0.3, 0.15, 0][i] : 0, sobe = 1 - murcha * 0.72, C = mt(0, 3 + pulo, 0);
@@ -171,8 +171,8 @@ const capim = {
     }
     c.bola(C, 0, 14 * sobe, 8, 11, 8.5 * sobe + 0.5, 7, 'sombra', { tipo: 'pele', tom: -0.55 }); // o escuro de onde ele espia
     for (let k = 0; k < 13; k++) { // franja cai por cima do rosto
-      const x = -12 + k * 2, ap = (1 - murcha), cai2 = 6 + Math.abs(x) * 0.75 + (k % 3) * 1.6, on = sen(t + k * 0.21) * 0.9;
-      c.lamina(C, [[x * 0.6, 23 * sobe, 6], [x * 0.95, 25 * sobe, 12 - Math.abs(x) * 0.25], [x * 1.15 + on, (25 - cai2) * sobe, 16.5 - Math.abs(x) * 0.42 + vento * 5]], 2.7, 0.8, murcha > 0.5 ? 'seco' : ['claro', 'verde', 'verde'][k % 3], { nv: 9, tom: 0.08, dorso: () => V(0.05, 0.5, 1) });
+      const x = -12 + k * 2, ap = (1 - murcha), cai2 = 4.5 + Math.abs(x) * 0.7 + (k % 3) * 1.8, on = sen(t + k * 0.21) * 0.9;
+      c.lamina(C, [[x * 0.35, (26 - Math.abs(x) * 0.3) * sobe, 3], [x * 0.85, (26.5 - Math.abs(x) * 0.5) * sobe, 11 - Math.abs(x) * 0.25], [x * 1.3 + on, (26 - cai2 - Math.abs(x) * 0.35) * sobe, 16 - Math.abs(x) * 0.42 + vento * 5]], 2.3, 0.8, murcha > 0.5 ? 'seco' : ['claro', 'verde', 'verde'][k % 3], { nv: 9, tom: 0.08, dorso: () => V(0.05, 0.5, 1) });
     }
     for (let k = 0; k < 26; k++) { // saia de folhas curtas esconde a bola de baixo
       const a = k / 26 * TAU, x = Math.sin(a), z = Math.cos(a), on = sen(t + k * 0.17) * 0.8;
@@ -192,11 +192,11 @@ const capim = {
 
 // ---------------------------------------------------------------- Calango de Pedra: laje nas costas, musgo e papo coral
 const calango = {
-  id: 'calango-de-pedra', passo: 1.7, ritmo: [0.7, 1.5], sombra: 0.95, contorno: CONTORNO,
+  id: 'calango-de-pedra', passo: 1.7, ritmo: [0.7, 1.5], sombra: 0.8, contorno: CONTORNO,
   cores: { couro: '#a89a86', escuro: '#7f7468', pedra: '#b9b3a6', pedra2: '#94908a', musgo: '#93a862', papo: '#e08d72', barriga: '#dccdb0', unha: '#5f5650', boca: '#c9786a' },
-  tintas: { c: '#3f3632', e: '#3f3632', i: '#f0b548', b: '#fffdf2' }, olhos: { aberto: ['cccccc', 'iiebbi', 'iieebi', 'iieeei', '.iiii.'], fechado: ['c...c', '.ccc.'], bravo: ['cc....', 'cccc..', 'iiebcc', 'iieeei', '.iiii.'] },
+  tintas: { c: '#3f3632', e: '#3f3632', i: '#f0b548', b: '#fffdf2' }, olhos: { aberto: ['cccccc', 'iiebbi', 'iieebi', 'iieeei', '.iiii.'], fechado: ['c...c', '.ccc.'], bravo: ['....cc', '..cccc', 'cciebb', 'iiieeb', '.iiii.'] },
   montar(c, est, i, t) {
-    const cai = est === 'cai', at = est === 'ataque', an = est === 'andando', on = an ? sen(t) * 0.12 : 0, ergue = at ? [-0.05, -0.42, -0.5, 0.14, 0.06, 0][i] : 0, resp = est === 'parado' ? sen(t) * 0.6 : 0, chato = cai ? [0, 1, 3, 4, 4][i] : 0;
+    const cai = est === 'cai', at = est === 'ataque', an = est === 'andando', on = an ? sen(t) * 0.12 : 0, ergue = at ? [-0.05, -0.42, -0.5, 0.14, 0.06, 0][i] : 0, resp = est === 'parado' ? sen(t) * 0.6 : 0, chato = cai ? [0, 1, 2, 2, 2][i] : 0;
     const C = em(mt(0, 14 + resp - chato, -8), 0, 0, 0, ergue).multiply(mt(0, 0, 8, 0, on));
     c.tubo(C, [[0, -1, -16], [0, 0, -4], [0, 0, 8], [0, 1, 16]], (v) => [10 + Math.sin(v * 3) * 5, 8.4 + Math.sin(v * 3) * 2], (u) => (u > 0.58 && u < 0.92 ? 'barriga' : 'couro'), { nu: 24, nv: 16, tipo: 'couro', e0: 0.2, e1: 0.2 });
     const pedra = (M, x, y, z, a, b, d, g, mu) => { const P = em(M, x, y, z, 0.1 * g, g, 0.12 * g); const w = (q) => Math.sign(q) * Math.min(1, Math.abs(q) * 1.45);
@@ -217,18 +217,18 @@ const calango = {
       c.tubo(null, [[q.x, q.y, q.z], [s * (15.5 + chato), 9 + dy - chato, z - 1], [x, 2.6 + dy, z]], (v) => 5 - v * 1.2, 'couro', { tipo: 'couro' }); c.bola(null, x, 2.2 + dy, z + 1.5, 4.4, 2.5, 4.6, 'escuro', { tipo: 'couro', nu: 12, nv: 8 });
       for (const k of [-1, 0, 1]) c.bola(null, x + k * 2.5, 1.4 + dy, z + 5.6, 1.1, 1.2, 1.7, 'unha', { nu: 8, nv: 6 });
     }
-    if (cai) c.raiz = mt(0, [3, 2, 0, 0, 0][i], [-2, -3, -3, -3, -3][i], 0, 0, [0.12, -0.14, 0.05, 0, 0][i]); // arria com o peso da pedra
+    if (cai) c.raiz = mt(0, [3, 15, 25, 28, 27][i], 0, 0, 0, [0.15, 1.1, 2.3, 3.05, 2.95][i]); // vira de costas com o peso da pedra
   },
 };
 
 // ---------------------------------------------------------------- Boitatá: noite por fora, fogo por dentro, e os olhos que guardou
 const boitata = {
-  id: 'boitata', passo: 4.6, ritmo: [0.6, 1.4], sombra: 2.1, contorno: CONTORNO, telas: [-117, -140, 3, 3], fundoOlho: 14, vivos: ['brasa', 'fogo', 'chama', 'miolo', 'olhinho'],
+  id: 'boitata', passo: 4.6, ritmo: [0.6, 1.4], sombra: 1.4, contorno: CONTORNO, telas: [-117, -140, 3, 3], fundoOlho: 14, vivos: ['brasa', 'fogo', 'chama', 'miolo', 'olhinho'],
   cores: { corpo: '#5f5a86', corpo2: '#4c4870', ventre: '#efb06a', ventre2: '#e2935a', boca: '#b84a4a', dente: '#f8ecd2', chifre: '#efdcb4', osso: '#7a6f9a',
     brasa: ['#8f3030', '#b84634', '#c9523a', '#d45f40', '#dc6c48', '#e68058'], fogo: ['#a8402e', '#cf5a38', '#e0713f', '#ea8548', '#f09a55', '#f5b36c'], chama: ['#cf6a34', '#ec9445', '#f3ab51', '#f8c164', '#fbd37c', '#ffe7a8'], miolo: ['#e0983e', '#f8c964', '#fcdc84', '#ffeaa4', '#fff3c2', '#fffbe6'], olhinho: ['#4f7f92', '#7fbcc4', '#9ad3d4', '#b8e6e0', '#d6f5ec', '#f6fffb'] },
   tintas: { c: '#2f2a48', e: '#3a2430', i: '#ffd65c', a: '#f79a3e', b: '#fffdf2' },
   olhos: {
-    aberto: ['cccc.........', 'ccccccc......', '.aacccccccc..', '.aiiccccccccc', 'aiiiibeccccc.', 'aiiiibbeiia..', 'aiiiieeeiia..', 'aiiiieeeiia..', '.aiiieeiiia..', '..aiiiiiaa...', '...aaaaa.....'],
+    aberto: ['.........cccc', '......ccccccc', '...ccccccccaa', '.ccccccccciia', 'ccccceebiiiia', '.cciieebbiiia', '..aiieeebiiia', '..aiieeeiiia.', '...aiieeiiia.', '....aaiiiaa..', '......aaa....'],
     fechado: ['c........c', 'cc......cc', '.cccccccc.', '...cccc...'],
   },
   montar(c, est, i, t) {
@@ -241,7 +241,7 @@ const boitata = {
     const pts = [...chao, [hx * 0.1, 18 + 26 * alto, 4 + alto * 6], [hx * 0.4, 18 + (hy - 18) * 0.45, (at ? hz * 0.3 : cai ? hz * 0.7 : -2) - alto * 9], [hx * 0.8, hy - 24 * alto - 3, hz - 14 - (1 - alto) * 10], [hx, hy - 2, hz - 4]];
     const eixo = (v) => { const k = Math.min(1, Math.max(0, (v - 0.52) / 0.16)) * alto; return V(0, 1 - k * 0.75, -k).normalize(); };
     const raio = (v) => 2.5 + Math.sin(Math.min(1, v * 1.75) * Math.PI / 2) * 14.5 - Math.max(0, v - 0.75) * 14;
-    c.tubo(null, pts, raio, (u, v) => (u > 0.6 && u < 0.9 ? (Math.floor(v * 60) % 3 ? 'ventre' : 'ventre2') : (Math.floor(u * 20 + (Math.floor(v * 34) % 2) * 0.5) + Math.floor(v * 34)) % 4 === 0 ? 'corpo2' : 'corpo'), { nu: 40, nv: 120, tipo: 'couro', dorso: eixo, e0: 0.05, e1: 0.02 });
+    c.tubo(null, pts, raio, (u, v) => (u > 0.6 && u < 0.9 ? (Math.floor(v * 60) % 3 ? 'ventre' : 'ventre2') : u > 0.12 && u < 0.38 && Math.floor(v * 26) % 2 ? 'corpo2' : 'corpo'), { nu: 40, nv: 120, tipo: 'pele', dorso: eixo, e0: 0.05, e1: 0.02 });
     // fogo nas costas e olhos guardados nos lados: seguem o mesmo caminho do corpo
     const curva = new THREE.CatmullRomCurve3(pts.map((p) => V(...p)), false, 'centripetal'), p = V(), d = V(), la = V(), up = V();
     const lingua = (M, base, dir, tras, alt, larg, k) => { // três camadas: brasa, chama e miolo
@@ -260,14 +260,14 @@ const boitata = {
       if (k % 2 && k > 2 && k < 16) for (const s of LADOS) { const q = p.clone().addScaledVector(la, s * r * 0.9).addScaledVector(up, r * 0.28); c.bola(null, q.x, q.y, q.z, 3.9, 3.9, 3.9, 'olhinho', { nu: 12, nv: 10, tipo: 'pele', tom: morre ? -0.5 : 0.1 + sen(t + k * 0.2) * 0.2 }); }
     }
     const H = mt(hx, hy + 3, hz + 2, giro, est === 'parado' ? sen(t + 0.25) * 0.06 : 0, cai ? [0, 0.1, 0.35, 0.3, 0.25][i] : 0), ab = at ? [0.1, 0.35, 0.75, 0.6, 0.25, 0.1][i] : cai ? 0.15 : 0.08;
-    c.bola(H, 0, 4, 0, 21, 16, 20, (u, v) => (v < 0.36 && Math.abs(u - 0.5) < 0.4 && (Math.floor(u * 20) + Math.floor(v * 16)) % 3 === 0 ? 'corpo2' : 'corpo'), { nu: 30, nv: 22, tipo: 'couro' });
-    c.tubo(H, [[0, 2, 8], [0, 0, 22], [0, -2.5, 33]], (v) => [18 - v * 7, 10.5 - v * 4.5], (u) => (u > 0.56 && u < 0.94 ? 'boca' : 'corpo'), { nu: 28, nv: 16, tipo: 'couro', e1: 0.3 });
+    c.bola(H, 0, 4, 0, 21, 16, 20, 'corpo', { nu: 30, nv: 22, tipo: 'pele' });
+    c.tubo(H, [[0, 2, 8], [0, 0, 22], [0, -2.5, 33]], (v) => [18 - v * 7, 10.5 - v * 4.5], (u) => (u > 0.56 && u < 0.94 ? 'boca' : 'corpo'), { nu: 28, nv: 16, tipo: 'pele', e1: 0.3 });
     const J = em(H, 0, -7, 2, ab); c.tubo(J, [[0, -1, 0], [0, -2, 16], [0, -1, 27]], (v) => [16.5 - v * 6, 5.5 - v * 1.5], (u) => (u < 0.5 ? 'boca' : 'ventre'), { nu: 28, nv: 14, tipo: 'couro', e1: 0.35 });
     if (at && i > 1 && i < 5) { lingua(J, V(0, 2, 14), V(0, 0.25, 1).normalize(), V(0, 1, 0), [0, 0, 20, 44, 24][i], [0, 0, 6, 9, 6][i], i); }
     for (const s of LADOS) {
       c.tubo(H, [[s * 8.5, -3, 27], [s * 8.8, -10.5, 28]], (v) => 2.4 * (1 - v) + 0.3, 'dente', { nu: 8, nv: 8 }); // presa
       c.bola(H, s * 4.5, 4.6, 31, 1.7, 1.4, 1.6, 'corpo2', { nu: 8, nv: 6 });
-      c.tubo(H, [[s * 6, 13, 13], [s * 14, 13.5, 12], [s * 20, 14, 4]], (v) => [3.6, 3], 'osso', { tipo: 'couro' }); // testa pesada
+      c.tubo(H, [[s * 4, 10, 18.5], [s * 12, 13.5, 15], [s * 21, 19, 3]], (v) => [3.6, 3], 'osso', { tipo: 'couro' }); // testa pesada
       c.tubo(H, [[s * 11, 16, 0], [s * 17, 27, -8], [s * 17, 40, -20]], (v) => 5 * (1 - v) + 0.5, (u, v) => (Math.floor(v * 9) % 3 === 0 ? 'osso' : 'chifre'), { nv: 18, tipo: 'couro', e0: 0 });
       for (const [k, a] of [[0, 0.35], [1, 0.95], [2, 1.55], [3, 2.15]]) lingua(H, V(s * Math.sin(a) * 17, 4 + Math.cos(a) * 13, -7), V(s * Math.sin(a), Math.cos(a) * 0.8 + 0.25, -0.35).normalize(), V(0, 0.45, -1).normalize(), 27 - k * 3, 8, k * 2 + (s > 0)); // juba
       c.olho(H, [s * 14, 5.5, 15], [s * 0.62, 0.15, 0.76], cai && i > 1 ? 'fechado' : 'aberto', s);

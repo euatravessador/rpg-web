@@ -27,7 +27,8 @@ for (let z = 0; z < P.TAM; z++) for (let x = 0; x < P.TAM; x++) if (P.anda(x, z)
 for (visao = 5; visao < 12; visao += 0.25) if (livres.some(([x, z]) => P.covas.filter((c) => Math.hypot(c.x + 0.5 - x, c.z + 0.5 - z) <= visao).length > 3)) break;
 console.log('até 3 bichos por vez com visão de até', visao - 0.25, '| livres', livres.length, '| coisas', P.coisas.length, '| mata', P.mata.length);
 if (visao < 7.25) falha('covas juntas demais');
-// lado da cidade
+// lado da cidade, e as duas chegadas batendo com os dois mapas
+for (const p of C.portais) if (p.chega.x !== P.inicio.x || p.chega.z !== P.inicio.z) falha('chegada no campo');
 const dc = C.busca(C.inicio.x, C.inicio.z);
 for (const p of C.portais) for (const [n, q] of [['portal', p], ['volta do portal', C.VOLTA_SUL]]) { const k = dc[q.z * C.TAM + q.x]; console.log('capital:', n, q.x, q.z, k, 'passos'); if (k < 0) falha('capital ' + n); }
 if (process.argv[2] === 'mapa') for (let z = 0; z < P.TAM; z++) { let s = ''; for (let x = 0; x < P.TAM; x++) s += P.covas.some((c) => c.x === x && c.z === z) ? 'X' : P.anda(x, z) ? (P.beiraDaTrilha(x + .5, z + .5) < 0 ? ':' : ' ') : P.naAgua(x + .5, z + .5) < 0.35 ? '~' : '#'; console.log(s); }

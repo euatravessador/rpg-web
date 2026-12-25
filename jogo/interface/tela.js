@@ -19,12 +19,31 @@ export function criarTela(aoMudar) {
   }
   addEventListener('resize', conferir); addEventListener('orientationchange', conferir);
   dedo.addEventListener('change', conferir);
+  const ponto = (x, y) => (girado ? { x: y, y: larg - x } : { x, y });
+
+  // Com a página girada o navegador não rola as listas pelo dedo: rola aqui, com um pouco de embalo.
+  let rolo = null;
+  document.addEventListener('pointerdown', (e) => {
+    rolo = null; const lista = girado && e.pointerType === 'touch' && !e.target.closest('.skill .arte') && e.target.closest('.rola, .lista');
+    if (lista) rolo = { lista, dedo: e.pointerId, y: ponto(e.clientX, e.clientY).y, t: e.timeStamp, v: 0, andou: 0 };
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    const r = rolo; if (!r || e.pointerId !== r.dedo) return;
+    const y = ponto(e.clientX, e.clientY).y, d = r.y - y; r.andou += Math.abs(d); r.lista.scrollTop += d; r.v = d / Math.max(1, e.timeStamp - r.t); r.y = y; r.t = e.timeStamp;
+  }, true);
+  document.addEventListener('pointerup', (e) => {
+    const r = rolo; if (!r || e.pointerId !== r.dedo) return;
+    if (r.andou < 9 || e.timeStamp - r.t > 60) { rolo = null; return; }
+    let antes = performance.now(); r.dedo = null;
+    requestAnimationFrame(function embalo(t) { if (rolo !== r) return; const dt = Math.max(0, t - antes); antes = t; r.lista.scrollTop += r.v * dt; r.v *= 0.996 ** dt; if (Math.abs(r.v) > 0.02) requestAnimationFrame(embalo); else rolo = null; });
+  }, true);
+
   return {
     conferir,
     get modo() { return modo; },
     get girado() { return girado; },
     girar(sim) { girado = sim; conferir(); },
     // Do ponto do vidro para o ponto do jogo (só muda com a página girada).
-    ponto: (x, y) => (girado ? { x: y, y: larg - x } : { x, y }),
+    ponto,
   };
 }
