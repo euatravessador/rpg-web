@@ -46,3 +46,12 @@ Tudo em JavaScript de navegador (ES modules, sem compilar), three.js r187 em `jo
 | `encaixe(ponto)` | `'mao'` ou `'costas'` do quadro atual: `{x, y, angulo, frente}` em pixels do quadro |
 
 `anguloCamera` é a direção da câmera vista do boneco, na mesma medida.
+
+## Núcleo da M1
+
+`jogo/index.html` abre a página e `jogo/nucleo/` junta as peças: `principal.js` (laço e regras de toque), `caminho.js` (por onde andar, sem three.js), `toque.js` (dedos e mouse), `camera.js` (câmera e prédio transparente), `moradores.js` (quem são, onde ficam, falas, passeio), `avisos.js` (nomes, balão, área). A pasta `jogo/` é publicada como está.
+
+- **Ordem de desenho** (`renderOrder`): cenário 0, sombra e marca do destino 1, bonecos 2, prédio transparente 3. Efeitos e armas novos ficam entre 2 e 3.
+- **Boneco no chão:** o núcleo inclina `objeto` como o piso e o põe 0,08 acima de `altura`, porque ponte, cais e portões são desenhados até 0,1 acima dela.
+- **Morador parado** ocupa o quadradinho: o caminho desvia dele. Quem passeia não bloqueia ninguém.
+- **Teste:** `window.__jogo` tem `pronto`, `jogador {x, z, estado}`, `irPara(x, z)`, `area`, `moradores`, `fps`, `camera`, `transparentes`, `naTela(x, z)`, `pausar(sim)`, `avancar(segundos)` e `desenhar()`. Com `pausar(true)`, `avancar` adianta o relógio sem esperar.

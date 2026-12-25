@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#a9d4ee">
+<title>RPG Web</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./nucleo/estilo.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="tela"></div>
+<div id="rotulos" aria-hidden="true"></div>
+<div id="balao" role="status" hidden><b></b><span></span></div>
+<div id="area" role="status"></div>
+<div id="carregando" role="status">
+  <p id="carregando-texto">Abrindo o jogo</p>
+  <div class="barra"><i id="carregando-barra"></i></div>
+  <button id="carregando-botao" type="button" hidden>Tentar de novo</button>
+</div>
+<script>
+// Fica fora dos módulos para avisar mesmo quando eles não carregam.
+(function () {
+  var caixa = document.getElementById('carregando'), texto = document.getElementById('carregando-texto');
+  var botao = document.getElementById('carregando-botao'), barra = document.getElementById('carregando-barra');
+  var acabou = false, cheio = 0;
+  botao.onclick = function () { location.reload(); };
+  window.__aviso = {
+    progresso: function (parte, frase) {
+      if (acabou) return;
+      cheio = Math.max(cheio, Math.min(1, parte)); barra.style.transform = 'scaleX(' + cheio + ')';
+      if (frase) texto.textContent = frase;
+    },
+    pronto: function () { acabou = true; caixa.className = 'saiu'; },
+    falha: function (frase, erro) {
+      if (erro) console.error(erro);
+      acabou = true; caixa.className = 'falhou'; texto.textContent = frase; botao.hidden = false;
+    }
+  };
+  var geral = 'Não consegui abrir o jogo. Confira a internet e tente de novo.';
+  addEventListener('error', function (e) { if (!acabou) window.__aviso.falha(geral, e.error || e.message); });
+  addEventListener('unhandledrejection', function (e) { if (!acabou) window.__aviso.falha(geral, e.reason); });
+  setTimeout(function () { if (!acabou) window.__aviso.progresso(0, 'Ainda carregando. A internet parece lenta'); }, 30000);
+})();
+</script>
+<script type="module" src="./nucleo/principal.js" onerror="__aviso.falha('Não consegui baixar o jogo. Confira a internet e tente de novo.')"></script>
+</body>
+</html>

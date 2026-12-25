@@ -1,0 +1,121 @@
+// Bonecos 2D do RPG Web: figuras desenhadas em folhas de quadros, dentro do mundo 3D.
+// Interface combinada em docs/CONTRATOS.md, "Módulos da M1". As folhas nascem em ../ferramentas/.
+
+export const LISTA = [
+  'aventureiro', // o jogador
+  'cavaleiro', 'maga', 'cacadora', 'guarda', 'moradora',
+  'andarilho', 'barbaro', 'comerciante', 'sabio', 'aprendiz',
+];
+
+const ALTURA = 1.8;        // unidades do mundo, do pé à cabeça
+const ADIANTE = 0.35;      // folga de profundidade para o pé não sumir no chão
+
+// Direção do contrato (0 = S, 1 = SO, 2 = O ... 7 = SE), vista da câmera.
+export function direcaoVista(direcaoMundo, anguloCamera) {
+  const d = Math.round(-(direcaoMundo - anguloCamera) / (Math.PI / 4)) % 8;
+  return (d + 8) % 8;
+}
+
+export async function carregarBonecos(THREE) {
+  const carregador = new THREE.TextureLoader();
+  const url = (arq) => new URL(`./folhas/${arq}`, import.meta.url).href;
+
+  // A figura fica de frente para a câmera, mas a profundidade é a de um plano em pé
+  // sobre os pés: assim ela não achata, não afunda no chão e não entra na parede de trás.
+  function materialDaFolha(mapa) {
+    const m = new THREE.MeshBasicMaterial({ map: mapa, transparent: true, alphaTest: 0.08, toneMapped: false, side: THREE.DoubleSide });
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+        {
+          vec3 pe = (modelViewMatrix * vec4(0., 0., 0., 1.)).xyz;
+          vec3 cima = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);
+          vec3 frente = normalize(vec3(0., -cima.z, max(cima.y, .25)));
+          pe += frente * ${ADIANTE.toFixed(2)};
+          float t = dot(pe, frente) / min(dot(mvPosition.xyz, frente), -1e-3);
+          vec4 q = projectionMatrix * vec4(mvPosition.xyz * t, 1.);
+          gl_Position.z = clamp(q.z / q.w, -1., 1.) * gl_Position.w;
+        }`);
+    };
+    return m;
+  }
+
+  const tipos = new Map();
+  await Promise.all(LISTA.map(async (id) => {
+    const [mapa, dados] = await Promise.all([
+      carregador.loadAsync(url(`${id}.webp`)),
+      fetch(url(`${id}.json`)).then((r) => { if (!r.ok) throw new Error(`Boneco sem dados: ${id}`); return r.json(); }),
+    ]);
+    mapa.colorSpace = THREE.SRGBColorSpace;
+    mapa.magFilter = mapa.minFilter = THREE.LinearFilter;
+    mapa.generateMipmaps = false;
+    tipos.set(id, { dados, material: materialDaFolha(mapa) });
+  }));
+
+  // sombra única, repartida por todos
+  const N = 64, px = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const r = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) / (N / 2), k = Math.min(1, Math.max(0, (1 - r) / 0.55));
+    px.set([18, 12, 36, 120 * k * k * (3 - 2 * k)], (y * N + x) * 4);
+  }
+  const mapaSombra = new THREE.DataTexture(px, N, N); mapaSombra.colorSpace = THREE.SRGBColorSpace;
+  mapaSombra.magFilter = mapaSombra.minFilter = THREE.LinearFilter; mapaSombra.needsUpdate = true;
+  const matSombra = new THREE.MeshBasicMaterial({ map: mapaSombra, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  const geoSombra = new THREE.PlaneGeometry(1.05, 0.95).rotateX(-Math.PI / 2);
+
+  const giroPai = new THREE.Quaternion(), onde = new THREE.Vector3();
+
+  function criar(id) {
+    const tipo = tipos.get(id);
+    if (!tipo) throw new Error(`Boneco desconhecido: ${id}`);
+    const { dados, material } = tipo, lado = dados.quadro * ALTURA / dados.alturaPx;
+
+    const objeto = new THREE.Group(); objeto.name = `boneco-${id}`;
+    const geo = new THREE.PlaneGeometry(lado, lado);
+    geo.translate((0.5 - dados.pes.x / dados.quadro) * lado, (dados.pes.y / dados.quadro - 0.5) * lado, 0);
+    const figura = new THREE.Mesh(geo, material); figura.renderOrder = 2; figura.name = 'figura';
+    const sombra = new THREE.Mesh(geoSombra, matSombra); sombra.renderOrder = 1; sombra.position.y = 0.03; sombra.name = 'sombra';
+    objeto.add(sombra, figura);
+
+    let estado = 'parado', direcao = 0, fase = Math.random(), quadro = -1, coluna = -1, linha = -1;
+    const antes = new THREE.Vector3(NaN, 0, 0); let ritmo = 1;
+
+    function desenhar() {
+      const e = dados.estados[estado], q = Math.floor(fase * e.quadros) % e.quadros, c = e.coluna + q;
+      quadro = q;
+      if (c === coluna && direcao === linha) return;
+      coluna = c; linha = direcao;
+      // meio ponto de folga para não puxar cor do quadro vizinho
+      const f = 0.5 / (dados.quadro * dados.densidade);
+      const u0 = (c + f) / dados.colunas, u1 = (c + 1 - f) / dados.colunas, v1 = 1 - (linha + f) / 8, v0 = 1 - (linha + 1 - f) / 8;
+      const uv = geo.attributes.uv; uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0); uv.needsUpdate = true;
+    }
+    desenhar();
+
+    return {
+      objeto,
+      mostrar(novo, direcaoMundo, anguloCamera) {
+        if (!dados.estados[novo]) novo = 'parado';
+        if (novo !== estado) { estado = novo; fase = 0; }
+        // só troca de direção quando passa bem da divisa, para não tremer
+        let alvo = -(direcaoMundo - anguloCamera) / (Math.PI / 4), dif = (((alvo - direcao) % 8) + 12) % 8 - 4;
+        if (Math.abs(dif) > 0.56) direcao = direcaoVista(direcaoMundo, anguloCamera);
+        desenhar();
+      },
+      atualizar(dt, camera) {
+        const e = dados.estados[estado];
+        objeto.getWorldPosition(onde);
+        if (e.passo) { // o passo acompanha o quanto o boneco andou, para o pé não escorregar
+          const andou = Math.hypot(onde.x - antes.x, onde.z - antes.z), v = dt > 0 ? andou / dt : 0;
+          const alvo = v > 0.05 && v < 20 ? Math.min(3.4, Math.max(0.6, v / e.passo)) : 1.1;
+          ritmo += (alvo - ritmo) * Math.min(1, dt * 12); fase += dt * ritmo;
+        } else fase += dt * e.fps / e.quadros;
+        antes.copy(onde); fase %= 1;
+        objeto.getWorldQuaternion(giroPai).invert();
+        figura.quaternion.copy(giroPai).multiply(camera.quaternion);
+        desenhar();
+      },
+      encaixe: (ponto) => dados.encaixes[estado][direcao][quadro][ponto],
+    };
+  }
+  return { criar };
+}

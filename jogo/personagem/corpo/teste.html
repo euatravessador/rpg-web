@@ -1,0 +1,39 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teste dos bonecos</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#9fd0ea;touch-action:none}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.js","three/addons/":"../../vendor/three/addons/"}}</script>
+<body><script type="module">
+// Arraste para girar a câmera. ?foto=1.2 para num instante; &encaixe mostra mão (rosa) e costas (verde); &giro=graus
+import * as THREE from 'three';
+import { LISTA, carregarBonecos } from './bonecos.js';
+const op = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: op.has('foto') });
+r.setPixelRatio(Math.min(2, devicePixelRatio)); document.body.append(r.domElement);
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#9fd0ea');
+cena.add(new THREE.HemisphereLight('#fff', '#8a9a70', 2.4));
+const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+x.fillStyle = '#8fbf6a'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#86b562'; x.fillRect(0, 0, 64, 64); x.fillRect(64, 64, 64, 64);
+const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(15, 15); t.colorSpace = THREE.SRGBColorSpace;
+cena.add(new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: t })));
+const muro = new THREE.Mesh(new THREE.BoxGeometry(5, 2, 1), new THREE.MeshLambertMaterial({ color: '#c9b79a' })); muro.position.set(0, 1, -4.5); cena.add(muro);
+const { criar } = await carregarBonecos(THREE);
+const cam = new THREE.PerspectiveCamera(30, 1, 1, 100); let giro = (+op.get('giro') || 0) * Math.PI / 180;
+const lista = LISTA.map((id, i) => { const b = criar(id); cena.add(b.objeto); return { b, i, x: (i % 4) * 1.7 - 2.55, z: Math.floor(i / 4) * 2.3 - 2.2 }; });
+const extra = criar('aventureiro'); extra.objeto.position.set(0, 0, -3.72); cena.add(extra.objeto); // encostado no muro
+const roda = criar('aventureiro'); cena.add(roda.objeto);
+const pontos = [];
+function quadro(dt, T) {
+  const w = innerWidth, h = innerHeight; if (cam.aspect !== w / h || !r.domElement.style.width) { r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  const p = 50 * Math.PI / 180, d = 28; cam.position.set(Math.sin(giro) * Math.cos(p) * d, Math.sin(p) * d + 0.8, Math.cos(giro) * Math.cos(p) * d); cam.lookAt(0, 0.8, 0);
+  for (const o of lista) { o.b.objeto.position.set(o.x, 0, o.z); o.b.mostrar(o.i % 3 === 1 ? 'andando' : 'parado', op.has('encaixe') ? o.i * Math.PI / 4 : (o.i % 3 - 1) * 0.8, giro); o.b.atualizar(dt, cam); }
+  extra.mostrar('parado', 0, giro); extra.atualizar(dt, cam);
+  const a = T * 0.8; roda.objeto.position.set(Math.sin(a) * 3.1, 0, Math.cos(a) * 1.2 + 5.6); roda.mostrar('andando', Math.atan2(Math.cos(a) * 3.1, -Math.sin(a) * 1.2), giro); roda.atualizar(dt, cam);
+  if (op.has('encaixe')) { pontos.splice(0).forEach((m) => m.removeFromParent());
+    for (const o of lista) for (const [n, cor] of [['mao', '#ff2fa0'], ['costas', '#1fdd55']]) { const e = o.b.encaixe(n), k = 1.8 / 97, L = 30 * e.comprimento;
+      const g = new THREE.BufferGeometry().setFromPoints([[e.x, e.y], [e.x + Math.cos(e.angulo) * L, e.y + Math.sin(e.angulo) * L]].map(([a, b]) => new THREE.Vector3((a - 64) * k, (112 - b) * k, e.frente ? 0.3 : -0.3)));
+      const m = new THREE.Line(g, new THREE.LineBasicMaterial({ color: cor, depthTest: false, transparent: true })); m.renderOrder = 9; o.b.objeto.getObjectByName('figura').add(m); pontos.push(m); } }
+  r.render(cena, cam);
+}
+if (op.has('foto')) { const T = +op.get('foto'); for (let i = 0; i <= 30; i++) quadro(T / 30, T * i / 30); window.ok = 1; }
+else { let px = null; addEventListener('pointerdown', (e) => px = e.clientX); addEventListener('pointerup', () => px = null); addEventListener('pointermove', (e) => { if (px !== null) { giro -= (e.clientX - px) * 0.01; px = e.clientX; } });
+  let ant = performance.now(); r.setAnimationLoop((t) => { const dt = Math.min(0.05, (t - ant) / 1000); ant = t; quadro(dt, t / 1000); }); }
+</script></body></html>

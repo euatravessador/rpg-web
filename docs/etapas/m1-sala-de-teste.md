@@ -8,10 +8,10 @@
 
 | # | Tarefa | Agente | Depende de | Situação |
 |---|---|---|---|---|
-| 1 | Cidade murada, com praça, ruas, casas, igreja, castelo e feira | `mapas` | — | fazendo |
-| 2 | Bonecos 2D em 8 direções, parado e andando, a partir dos modelos livres | `personagem` | — | fazendo |
-| 3 | Juntar: câmera, tocar para andar, desviar, moradores passeando | `integrador` | 1, 2 | a fazer |
-| 4 | Jogar em tela de iPhone e apontar defeitos | `testador` | 3 | a fazer |
+| 1 | Cidade murada, com praça, ruas, casas, igreja, castelo e feira | `mapas` | — | pronta |
+| 2 | Bonecos 2D em 8 direções, parado e andando, a partir dos modelos livres | `personagem` | — | pronta |
+| 3 | Juntar: câmera, tocar para andar, desviar, moradores passeando | `integrador` | 1, 2 | em revisão |
+| 4 | Jogar em tela de iPhone e apontar defeitos | `testador` | 3 | fazendo |
 | 5 | Revisar e mostrar ao dono | diretor | 4 | a fazer |
 | 6 | Espada na mão e nas costas, com o brilho aprovado | `armas` | dono gostar da base | a fazer |
 | 7 | Sons de passo e de sacar a espada | `sons` | 6 | a fazer |
