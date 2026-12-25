@@ -24,7 +24,7 @@ function cena(ids, { x = 60, z = 60, anda = () => true, vida = 1e6, s = 7 } = {}
     }
     return w;
   };
-  w.apanha = (b = bichos[0], dano = 1) => golpear({ ficha: { ...fichaDaEspecie(ESPECIES.boitata), ataque: dano, critico: 100 }, estados: {} }, b.lutador, 1, w.agora, () => 0.5);
+  w.apanha = (b = bichos[0], dano = 1) => golpear({ ficha: { ...fichaDaEspecie(ESPECIES.mapinguari), ataque: dano, critico: 100 }, estados: {} }, b.lutador, 1, w.agora, () => 0.5);
   w.perto = (d) => { jogador.x = bichos[0].x + d; jogador.z = bichos[0].z; };
   return w;
 }
@@ -73,7 +73,7 @@ const testes = {
     const muro = (x, z) => !(x > 42 && x < 43 && Math.abs(z - 40.5) < 1.5), w = cena(['lobo-guara'], { anda: muro, x: 45, z: 40.5 }); w.bichos[0].x = 41; w.bichos[0].z = 40.5; w.rodar(8); assert(w.golpes.length > 0);
     const rio = (x) => x < 43 || x > 44, v = cena(['lobo-guara'], { anda: rio, x: 46.5, z: 40.5 }); let desistiu = false; v.rodar(20, () => { desistiu ||= v.bichos[0].estado === 'volta'; }); assert(desistiu, 'não desistiu'); assert(v.bichos[0].x < 43, 'atravessou o rio');
   },
-  'nenhum passo maior que a velocidade permite'() { const w = cena(['carcara-ligeiro', 'lobo-guara', 'boitata']); w.perto(3); w.rodar(10); assert(w.maior <= 5 * 1.2 * DT + 1e-9, String(w.maior)); },
+  'nenhum passo maior que a velocidade permite'() { const w = cena(['carcara-ligeiro', 'lobo-guara', 'mapinguari']); w.perto(3); w.rodar(10); assert(w.maior <= 5 * 1.2 * DT + 1e-9, String(w.maior)); },
 };
 let mal = 0;
 for (const [nome, f] of Object.entries(testes)) try { f(); console.log('ok  ', nome); } catch (e) { mal++; console.log('FALHA', nome, '\n     ', e.message.split('\n')[0], e.stack.split('\n').find((l) => /teste\.mjs/.test(l))); }

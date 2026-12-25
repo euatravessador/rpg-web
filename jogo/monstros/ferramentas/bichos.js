@@ -1,4 +1,4 @@
-// Os primeiros sete monstros; os outros da região do mato estão em bichos-mato.js. Cada `montar(c, estado, i, t)` desenha um quadro; i = quadro, t = i / quadros.
+// Seis monstros do mato e a Boiúna de Gelo; os outros da região do mato estão em bichos-mato.js. Cada `montar(c, estado, i, t)` desenha um quadro; i = quadro, t = i / quadros.
 import * as THREE from 'three';
 import { V, TAU, mt, em, tomba, sen, LADOS, pata, CONTORNO } from './bicho.js';
 import { NOVOS } from './bichos-mato.js';
@@ -211,18 +211,19 @@ const calango = {
   },
 };
 
-// ---------------------------------------------------------------- Boitatá: noite por fora, fogo por dentro, e os olhos que guardou
-const boitata = {
-  id: 'boitata', passo: 4.6, ritmo: [0.6, 1.4], sombra: 1.4, contorno: CONTORNO, telas: [-117, -140, 3, 3], fundoOlho: 14, vivos: ['brasa', 'fogo', 'chama', 'miolo', 'olhinho'],
-  cores: { corpo: '#5f5a86', corpo2: '#4c4870', ventre: '#efb06a', ventre2: '#e2935a', boca: '#b84a4a', dente: '#f8ecd2', chifre: '#efdcb4', osso: '#7a6f9a',
-    brasa: ['#8f3030', '#b84634', '#c9523a', '#d45f40', '#dc6c48', '#e68058'], fogo: ['#a8402e', '#cf5a38', '#e0713f', '#ea8548', '#f09a55', '#f5b36c'], chama: ['#cf6a34', '#ec9445', '#f3ab51', '#f8c164', '#fbd37c', '#ffe7a8'], miolo: ['#e0983e', '#f8c964', '#fcdc84', '#ffeaa4', '#fff3c2', '#fffbe6'], olhinho: ['#4f7f92', '#7fbcc4', '#9ad3d4', '#b8e6e0', '#d6f5ec', '#f6fffb'] },
-  tintas: { c: '#2f2a48', e: '#3a2430', i: '#ffd65c', a: '#f79a3e', b: '#fffdf2' },
+// ---------------------------------------------------------------- Boiúna de Gelo: serpente azul de barriga branca, com espetos de gelo nas costas e na juba
+const boiuna = {
+  id: 'boiuna-de-gelo', passo: 4.6, ritmo: [0.6, 1.4], sombra: 1.4, contorno: CONTORNO, telas: [-117, -140, 3, 3], fundoOlho: 14, vivos: ['corpo', 'corpo2', 'ventre', 'ventre2', 'osso', 'chifre', 'neve', 'gelo', 'gelo2', 'gelo3', 'olhinho'],
+  cores: { dente: '#f8ecd2', corpo: ['#26446f', '#345d92', '#3f6ea6', '#4b7fb8', '#5a90c6', '#8bb8dd'], corpo2: ['#223c63', '#2c5080', '#355f94', '#3f6da4', '#4b7cb2', '#74a4cf'],
+    ventre: ['#6f8ba6', '#b4c8d8', '#cfdde7', '#e3ecf2', '#f3f7fa', '#ffffff'], ventre2: ['#6482a0', '#9fb8cc', '#b9cedd', '#cddde8', '#dce8f0', '#f0f6fa'], osso: ['#26446f', '#4f7fb2', '#6494c4', '#79a7d2', '#8fb9de', '#c3dff2'], chifre: ['#5b7fa5', '#a9c7dc', '#c6dcea', '#dcebf4', '#edf6fb', '#ffffff'],
+    neve: ['#6f93b5', '#b9d3e4', '#d3e5f0', '#e6f1f8', '#f5fafd', '#ffffff'], gelo: ['#5686b2', '#93c0dd', '#aed3e9', '#c5e2f2', '#daeffa', '#ffffff'], gelo2: ['#34689f', '#5795c9', '#6daad9', '#84bce6', '#a0cff1', '#e6f7ff'], gelo3: ['#234d88', '#346fb0', '#4383c4', '#5395d3', '#6ca9e0', '#c4e6fb'], olhinho: ['#7a2434', '#b43848', '#cf4a56', '#e2606a', '#f08a8c', '#ffd6d2'], boca: '#6f4a70' },
+  tintas: { b: '#fffdf2', c: '#1f2f52', e: '#3a0f1c', i: '#f0443e', a: '#b0283a' },
   olhos: {
     aberto: ['.........cccc', '......ccccccc', '...ccccccccaa', '.ccccccccciia', 'ccccceebiiiia', '.cciieebbiiia', '..aiieeebiiia', '..aiieeeiiia.', '...aiieeiiia.', '....aaiiiaa..', '......aaa....'],
     fechado: ['c........c', 'cc......cc', '.cccccccc.', '...cccc...'],
   },
   montar(c, est, i, t) {
-    const gelo = this.gelo, cai = est === 'cai', at = est === 'ataque', an = est === 'andando', morre = cai ? [0, 0.25, 0.6, 0.95, 1][i] : 0, f0 = an ? t : 0.1 + (est === 'parado' ? sen(t) * 0.015 : 0);
+    const cai = est === 'cai', at = est === 'ataque', an = est === 'andando', morre = cai ? [0, 0.25, 0.6, 0.95, 1][i] : 0, f0 = an ? t : 0.1 + (est === 'parado' ? sen(t) * 0.015 : 0);
     // cabeça: y, z, e quanto olha para baixo
     const [hy, hz, hx, giro] = at ? [[138, -6, 0, -0.1], [150, -26, 0, -0.35], [128, 22, 0, 0.1], [74, 66, 0, 0.3], [84, 52, 0, 0.2], [124, 16, 0, 0.05]][i]
       : cai ? [[142, -14, 6, -0.3], [118, -4, 16, 0.1], [66, 22, 30, 0.4], [21, 34, 38, 0.1], [18, 34, 38, 0.06]][i] : [136 + (est === 'parado' ? sen(t) * 2.5 : Math.abs(sen(t)) * 3), 8, an ? sen(t + 0.1) * 5 : sen(t) * 2, 0];
@@ -232,59 +233,40 @@ const boitata = {
     const eixo = (v) => { const k = Math.min(1, Math.max(0, (v - 0.52) / 0.16)) * alto; return V(0, 1 - k * 0.75, -k).normalize(); };
     const raio = (v) => 2.5 + Math.sin(Math.min(1, v * 1.75) * Math.PI / 2) * 14.5 - Math.max(0, v - 0.75) * 14;
     c.tubo(null, pts, raio, (u, v) => (u > 0.6 && u < 0.9 ? (Math.floor(v * 60) % 3 ? 'ventre' : 'ventre2') : u > 0.12 && u < 0.38 && Math.floor(v * 26) % 2 ? 'corpo2' : 'corpo'), { nu: 40, nv: 120, tipo: 'pele', dorso: eixo, e0: 0.05, e1: 0.02 });
-    // fogo nas costas e olhos guardados nos lados: seguem o mesmo caminho do corpo
+    // gelo nas costas e olhos guardados nos lados: seguem o mesmo caminho do corpo
     const curva = new THREE.CatmullRomCurve3(pts.map((p) => V(...p)), false, 'centripetal'), p = V(), d = V(), la = V(), up = V();
-    const lingua = (M, base, dir, tras, alt, larg, k) => { // três camadas: brasa, chama e miolo
-      const g = sen(t + k * 0.31) * 0.16, h = alt * (1 + sen(t + k * 0.37) * 0.16) * (1 - morre * 0.92); if (h < 3 && !gelo) return;
+    const espeto = (M, base, dir, tras, alt, larg, k) => { // reto, de seis faces: branco na raiz, azul na ponta
       const lado = V().crossVectors(dir, tras).normalize();
-      if (gelo) { // espeto reto de seis faces: branco na raiz, azul na ponta
-        for (const [gx, e] of [[0, 1], [k % 2 ? 1 : -1, 0.6]]) {
-          const o = base.clone().addScaledVector(lado, gx * larg * 0.6), eixo2 = dir.clone().addScaledVector(tras, 0.35).addScaledVector(lado, gx * 0.35).normalize(), x = V().crossVectors(eixo2, tras).normalize(), y = V().crossVectors(x, eixo2).normalize(), H2 = alt * 1.12 * e * (1 - morre * 0.35), R2 = larg * 0.72 * (gx ? 0.7 : 1), giro2 = k * 0.7;
-          let parte; for (let f = 0; f < 6; f++) parte = c.m.grade(2, 14, (u, v, r) => { const a0 = giro2 + f * TAU / 6, a1 = a0 + TAU / 6, w = R2 * (v < 0.22 ? 0.78 + v : 1.28 * (1 - v)), co = Math.cos(a0) + (Math.cos(a1) - Math.cos(a0)) * u, si = Math.sin(a0) + (Math.sin(a1) - Math.sin(a0)) * u; r.copy(o).addScaledVector(eixo2, v * H2).addScaledVector(x, co * w).addScaledVector(y, si * w); if (M) r.applyMatrix4(M); },
-            { mat: (u, v) => { const q = v + (f % 2) * 0.06; return q < 0.28 ? 'neve' : q < 0.5 ? 'gelo' : q < 0.74 ? 'gelo2' : 'gelo3'; }, tipo: 'metal', tom: (f % 2) * 0.12 + (est === 'parado' && (k + i) % 4 === 0 ? 0.3 : 0), parte });
-        }
-        return;
-      }
-      for (const [gx, e, z] of M ? [[0, 1, 0], [1, 0.62, 0.6], [-1, 0.72, 0.4]] : [[0, 1, 0], [k % 2 ? 1 : -1, 0.7, 0.5]]) { // uma língua grande e as pequenas do lado; amarelo na raiz, brasa na ponta
-        const o = base.clone().addScaledVector(lado, gx * larg * 0.75), q = g * (gx < 0 ? -1.6 : 1.3), H2 = h * e;
-        c.tubo(M, [o, o.clone().addScaledVector(dir, H2 * 0.36).addScaledVector(tras, H2 * -0.06).addScaledVector(lado, gx * larg * 0.45), o.clone().addScaledVector(dir, H2 * 0.7).addScaledVector(tras, H2 * (0.3 + q)).addScaledVector(lado, gx * larg * 0.3), o.clone().addScaledVector(dir, H2 * 1.12).addScaledVector(tras, H2 * (0.36 - q * 1.2) + z).addScaledVector(lado, gx * larg * 0.9)],
-          (v) => { const w = (0.62 + 0.38 * Math.sin(Math.min(1, v * 2.6) * Math.PI / 2)) * (1 - v ** 1.5) * larg * (gx ? 0.62 : 0.85); return [w * 0.62 + 0.2, w + 0.2]; },
-          (u, v) => { const x = v + 0.09 * Math.sin(u * TAU * 3 + k * 1.7 + i * 2.1); return x < 0.24 ? 'miolo' : x < 0.52 ? 'chama' : x < 0.82 ? 'fogo' : 'brasa'; }, { nu: 14, nv: 22, tipo: 'pele', dorso: () => tras, e0: 0, e1: 0 });
+      for (const [gx, e] of [[0, 1], [k % 2 ? 1 : -1, 0.6]]) {
+        const o = base.clone().addScaledVector(lado, gx * larg * 0.6), eixo2 = dir.clone().addScaledVector(tras, 0.35).addScaledVector(lado, gx * 0.35).normalize(), x = V().crossVectors(eixo2, tras).normalize(), y = V().crossVectors(x, eixo2).normalize(), H2 = alt * 1.12 * e * (1 - morre * 0.35), R2 = larg * 0.72 * (gx ? 0.7 : 1), giro2 = k * 0.7;
+        let parte; for (let f = 0; f < 6; f++) parte = c.m.grade(2, 14, (u, v, r) => { const a0 = giro2 + f * TAU / 6, a1 = a0 + TAU / 6, w = R2 * (v < 0.22 ? 0.78 + v : 1.28 * (1 - v)), co = Math.cos(a0) + (Math.cos(a1) - Math.cos(a0)) * u, si = Math.sin(a0) + (Math.sin(a1) - Math.sin(a0)) * u; r.copy(o).addScaledVector(eixo2, v * H2).addScaledVector(x, co * w).addScaledVector(y, si * w); if (M) r.applyMatrix4(M); },
+          { mat: (u, v) => { const q = v + (f % 2) * 0.06; return q < 0.28 ? 'neve' : q < 0.5 ? 'gelo' : q < 0.74 ? 'gelo2' : 'gelo3'; }, tipo: 'metal', tom: (f % 2) * 0.12 + (est === 'parado' && (k + i) % 4 === 0 ? 0.3 : 0), parte });
       }
     };
     for (let k = 0; k < 17; k++) {
       const v = 0.05 + k * 0.053; curva.getPoint(v, p); curva.getTangent(v, d); la.crossVectors(d, eixo(v)).normalize(); up.crossVectors(la, d).normalize(); const r = raio(v);
-      lingua(null, p.clone().addScaledVector(up, r * 0.75), up.clone(), d.clone().negate(), 13 + 13 * Math.sin(Math.min(1, v * 1.3) * 2.3) + (k % 2) * 6, 7.5, k);
+      espeto(null, p.clone().addScaledVector(up, r * 0.75), up.clone(), d.clone().negate(), 13 + 13 * Math.sin(Math.min(1, v * 1.3) * 2.3) + (k % 2) * 6, 7.5, k);
       if (k % 2 && k > 2 && k < 16) for (const s of LADOS) { const q = p.clone().addScaledVector(la, s * r * 0.9).addScaledVector(up, r * 0.28); c.bola(null, q.x, q.y, q.z, 3.9, 3.9, 3.9, 'olhinho', { nu: 12, nv: 10, tipo: 'pele', tom: morre ? -0.5 : 0.1 + sen(t + k * 0.2) * 0.2 }); }
     }
     const H = mt(hx, hy + 3, hz + 2, giro, est === 'parado' ? sen(t + 0.25) * 0.06 : 0, cai ? [0, 0.1, 0.35, 0.3, 0.25][i] : 0), ab = at ? [0.1, 0.35, 0.75, 0.6, 0.25, 0.1][i] : cai ? 0.15 : 0.08;
     c.bola(H, 0, 4, 0, 21, 16, 20, 'corpo', { nu: 30, nv: 22, tipo: 'pele' });
     c.tubo(H, [[0, 2, 8], [0, 0, 22], [0, -2.5, 33]], (v) => [18 - v * 7, 10.5 - v * 4.5], (u) => (u > 0.56 && u < 0.94 ? 'boca' : 'corpo'), { nu: 28, nv: 16, tipo: 'pele', e1: 0.3 });
     const J = em(H, 0, -7, 2, ab); c.tubo(J, [[0, -1, 0], [0, -2, 16], [0, -1, 27]], (v) => [16.5 - v * 6, 5.5 - v * 1.5], (u) => (u < 0.5 ? 'boca' : 'ventre'), { nu: 28, nv: 14, tipo: 'couro', e1: 0.35 });
-    if (gelo && at && i > 1 && i < 5) { // sopro de geada: jatos que abrem em leque, com cristais no meio
+    if (at && i > 1 && i < 5) { // sopro de geada: jatos que abrem em leque, com cristais no meio
       const alc = [0, 0, 20, 50, 34][i];
       for (let k = 0; k < 9; k++) { const a = k * 2.4 + i, l = (k % 3 + 1) * 0.13 * alc, z = alc * (1 - (k % 3) * 0.12), p = [Math.sin(a) * l, 4 + Math.cos(a) * l * 0.55 + z * 0.1]; c.tubo(J, [[p[0] * 0.2, 2 + p[1] * 0.1, 14], [p[0] * 0.75, p[1] * 0.6 + 2, 16 + z * 0.55], [p[0] * 1.15, p[1] + 2, 18 + z]], (v) => (1.6 + Math.sin(Math.min(1, v * 1.15) * 2.7) * (3.4 + alc * 0.05)) * (1 - v ** 5), (u, v) => (v < 0.45 ? 'neve' : v < 0.78 ? 'gelo' : 'gelo2'), { nu: 10, nv: 14, tipo: 'pele', e0: 0, e1: 0 }); }
-      for (let k = 0; k < i * 2; k++) { const a = k * 2.1 + 1, z = 20 + alc * (0.35 + (k % 4) * 0.2); lingua(J, V(Math.sin(a) * alc * 0.3, 6 + Math.cos(a) * alc * 0.2, z), V(Math.sin(a) * 0.4, 0.25 * Math.cos(a), 1).normalize(), V(0, 1, 0), 13, 3.6, k); }
-    } else if (at && i > 1 && i < 5) { lingua(J, V(0, 2, 14), V(0, 0.25, 1).normalize(), V(0, 1, 0), [0, 0, 20, 44, 24][i], [0, 0, 6, 9, 6][i], i); }
+      for (let k = 0; k < i * 2; k++) { const a = k * 2.1 + 1, z = 20 + alc * (0.35 + (k % 4) * 0.2); espeto(J, V(Math.sin(a) * alc * 0.3, 6 + Math.cos(a) * alc * 0.2, z), V(Math.sin(a) * 0.4, 0.25 * Math.cos(a), 1).normalize(), V(0, 1, 0), 13, 3.6, k); }
+    }
     for (const s of LADOS) {
       c.tubo(H, [[s * 8.5, -3, 27], [s * 8.8, -10.5, 28]], (v) => 2.4 * (1 - v) + 0.3, 'dente', { nu: 8, nv: 8 }); // presa
       c.bola(H, s * 4.5, 4.6, 31, 1.7, 1.4, 1.6, 'corpo2', { nu: 8, nv: 6 });
       c.tubo(H, [[s * 4, 10, 18.5], [s * 12, 13.5, 15], [s * 21, 19, 3]], (v) => [3.6, 3], 'osso', { tipo: 'couro' }); // testa pesada
       c.tubo(H, [[s * 11, 16, 0], [s * 17, 27, -8], [s * 17, 40, -20]], (v) => 5 * (1 - v) + 0.5, (u, v) => (Math.floor(v * 9) % 3 === 0 ? 'osso' : 'chifre'), { nv: 18, tipo: 'couro', e0: 0 });
-      for (const [k, a] of [[0, 0.35], [1, 0.95], [2, 1.55], [3, 2.15]]) lingua(H, V(s * Math.sin(a) * 17, 4 + Math.cos(a) * 13, -7), V(s * Math.sin(a), Math.cos(a) * 0.8 + 0.25, -0.35).normalize(), V(0, 0.45, -1).normalize(), 27 - k * 3, 8, k * 2 + (s > 0)); // juba
+      for (const [k, a] of [[0, 0.35], [1, 0.95], [2, 1.55], [3, 2.15]]) espeto(H, V(s * Math.sin(a) * 17, 4 + Math.cos(a) * 13, -7), V(s * Math.sin(a), Math.cos(a) * 0.8 + 0.25, -0.35).normalize(), V(0, 0.45, -1).normalize(), 27 - k * 3, 8, k * 2 + (s > 0)); // juba
       c.olho(H, [s * 14, 5.5, 15], [s * 0.62, 0.15, 0.76], cai && i > 1 ? 'fechado' : 'aberto', s);
     }
-    lingua(H, V(0, 16, -6), V(0, 0.95, -0.3).normalize(), V(0, 0.2, -1).normalize(), 36, 10, 5);
+    espeto(H, V(0, 16, -6), V(0, 0.95, -0.3).normalize(), V(0, 0.2, -1).normalize(), 36, 10, 5);
   },
 };
 
-// ---------------------------------------------------------------- Boiúna de Gelo: o corpo do Boitatá com espetos no lugar do fogo
-const boiuna = {
-  ...boitata, id: 'boiuna-de-gelo', gelo: true, vivos: ['corpo', 'corpo2', 'ventre', 'ventre2', 'osso', 'chifre', 'neve', 'gelo', 'gelo2', 'gelo3', 'olhinho'],
-  cores: { ...boitata.cores, corpo: ['#26446f', '#345d92', '#3f6ea6', '#4b7fb8', '#5a90c6', '#8bb8dd'], corpo2: ['#223c63', '#2c5080', '#355f94', '#3f6da4', '#4b7cb2', '#74a4cf'],
-    ventre: ['#6f8ba6', '#b4c8d8', '#cfdde7', '#e3ecf2', '#f3f7fa', '#ffffff'], ventre2: ['#6482a0', '#9fb8cc', '#b9cedd', '#cddde8', '#dce8f0', '#f0f6fa'], osso: ['#26446f', '#4f7fb2', '#6494c4', '#79a7d2', '#8fb9de', '#c3dff2'], chifre: ['#5b7fa5', '#a9c7dc', '#c6dcea', '#dcebf4', '#edf6fb', '#ffffff'],
-    neve: ['#6f93b5', '#b9d3e4', '#d3e5f0', '#e6f1f8', '#f5fafd', '#ffffff'], gelo: ['#5686b2', '#93c0dd', '#aed3e9', '#c5e2f2', '#daeffa', '#ffffff'], gelo2: ['#34689f', '#5795c9', '#6daad9', '#84bce6', '#a0cff1', '#e6f7ff'], gelo3: ['#234d88', '#346fb0', '#4383c4', '#5395d3', '#6ca9e0', '#c4e6fb'], olhinho: ['#7a2434', '#b43848', '#cf4a56', '#e2606a', '#f08a8c', '#ffd6d2'], boca: '#6f4a70' },
-  tintas: { ...boitata.tintas, c: '#1f2f52', e: '#3a0f1c', i: '#f0443e', a: '#b0283a' },
-};
-
-export const BICHOS = [tatu, sapo, carcara, lobo, capim, calango, boitata, boiuna, ...NOVOS];
+export const BICHOS = [tatu, sapo, carcara, lobo, capim, calango, boiuna, ...NOVOS];

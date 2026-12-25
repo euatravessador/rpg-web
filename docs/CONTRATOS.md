@@ -129,3 +129,5 @@ O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/inter
 | `modo-teste.js` | `criarModoTeste({ nivel, classe, pedras, armas })`, provisório |
 | `aprimorador.js` | `criarAprimorador({ jogador, avaliar, aprimorar, ponto, aoFechar })`; salvar logo depois de `aprimorar`, antes da cena |
 | `icones.js` | `iconeSkill(id)`; no ataque, `iconeSkill('ataque', tipoDaArma)` |
+
+**Itens:** `jogo/itens/itens.js` tem `ITENS` (`{ id, nome, tipo, descricao }`), `TIPOS` e `icone(id, lado)`, que devolve canvas. Os números de efeito ficam nas regras.

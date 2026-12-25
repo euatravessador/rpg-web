@@ -8,7 +8,7 @@ const ESPACO = 0.95;   // distância que um guarda do outro
 // Parados: quadradinho (x, z) e para onde olham. abre: a tela que a conversa abre. sozinha: frases que diz em balão sem ninguém tocar.
 export const PARADOS = [
   { id: 'guarda', nome: 'Bento', x: 28, z: 76, olha: SE, falas: ['Placa vermelha! Para baixo os monstros são difíceis: nível 12 a 22.', 'Voltou inteiro? Então o dia foi bom.'] },
-  { id: 'guarda', nome: 'Ramiro', x: 33, z: 76, olha: SO, falas: ['Aqui é a saída vermelha. Vá só depois do nível 12.', 'Dizem que o Boitatá dorme numa ruína lá embaixo. Não acorde.'] },
+  { id: 'guarda', nome: 'Ramiro', x: 33, z: 76, olha: SO, falas: ['Aqui é a saída vermelha. Vá só depois do nível 12.', 'Os calangos fizeram ninho numa ruína lá embaixo. Pise de leve.'] },
   { id: 'guarda', nome: 'Elói', x: 36, z: 9, olha: S, falas: ['Placa verde: bom para começar! Monstros do nível 1 ao 7.', 'É novo por aqui? Comece por este portão.'] },
   { id: 'guarda', nome: 'Caio', x: 70, z: 35, olha: S, falas: ['Placa laranja: monstros médios, do nível 7 ao 15.', 'Passe primeiro pelo portão de cima, o verde. Depois volte aqui.'] },
   { id: 'guarda', nome: 'Otávio', x: 9, z: 44, olha: SE, falas: ['Está vendo o X na placa? Não vá! Lá é do nível 22 ao 30.', 'Já vi gente forte sair por aqui e voltar correndo.'] },

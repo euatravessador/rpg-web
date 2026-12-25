@@ -4,8 +4,6 @@ import P, { RUINA, COLUNAS, naEntrada, riachoZ, riachoL } from './planta.js';
 import * as Tex from '../capital/texturas.js';
 import { montarMapa } from '../comum/mapa.js';
 
-function serpente({ caixa, C }, id, x, y, z, s) { for (let k = 0; k < 9; k++) { const t = k / 8; caixa(id, x + Math.sin(t * 7) * s * 0.75, y + (0.5 - t) * s * 2.8, z, s * 0.36, s * 0.36, 0.02, C.ouro, 0, 0, t * 7); } }
-
 const pecas = ({ C, lin, pedraCor, forma, bolinha, matriz, bloco, pedras, mist, galho, cilR }) => ({
   laje(q, y, id) { // lajes empilhadas e gastas, como nos chapadões
     let h = y - 0.15; for (let k = 0; k < 5; k++) { const w = 1.55 - k * 0.2 + ((q.v * (k + 2) * 9) % 1) * 0.35, e = 0.42 + 0.2 * ((q.v * (k + 5) * 5) % 1); forma(id, pedras[k & 3], matriz(q.x + Math.sin(q.r + k) * 0.16 * k, h + e * 0.45, q.z + Math.cos(q.r + k) * 0.16 * k, q.r + k * 1.1, w, e, w * 0.86), pedraCor(k % 2 ? C.laje : mist(C.laje, C.barro, 0.4), C.lajeE)); h += e * 0.92; }
@@ -19,8 +17,7 @@ const pecas = ({ C, lin, pedraCor, forma, bolinha, matriz, bloco, pedras, mist, 
 });
 
 function enfeites(A) {
-  const { THREE, C, forma, caixa, galho, bloco, cubo, cilR, bola, bolinha, matriz, vezes, mist, rnd, chamas } = A;
-  const anel = new THREE.TorusGeometry(1, 0.34, 6, 14).rotateX(Math.PI / 2), bico = new THREE.OctahedronGeometry(1, 1);
+  const { C, forma, caixa, galho, bloco, cubo, cilR, bola, bolinha, matriz, vezes, mist, rnd } = A;
   // ---- Ruína: roda de pedra quebrada, com arco na entrada ----
   {
     const { x, z, r } = RUINA, y0 = P.relevo(x, z), n = 44;
@@ -35,20 +32,18 @@ function enfeites(A) {
       const id = `muro:c${i >> 1}`, h = 0.8 + c.v * 2.4; caixa(id, c.x, y0 - 0.1, c.z, 1.25, 0.4, 1.25, [0.58, 0.53, 0.47]); forma(id, cilR, matriz(c.x, y0 + 0.3, c.z, i, 0.43, h, 0.43), [0.68, 0.62, 0.55]);
       if (c.v > 0.7) caixa(id, c.x, y0 + 0.3 + h, c.z, 1.15, 0.32, 1.15, [0.74, 0.68, 0.6]); else forma(id, cilR, matriz(c.x + 0.9, y0 + 0.36, c.z + 0.5, 1 + i, 0.4, 1.1, 0.4, Math.PI / 2), [0.62, 0.57, 0.5]);
     });
-    // arco da porta: dois pilares com cabeça de cobra e a trave partida
+    // arco da porta: dois pilares e a trave partida
     for (const s of [-1, 1]) {
       const pz = z + s * 3.1, px = x - r + 0.5, id = `muro:p${s}`;
       caixa(id, px, y0 - 0.2, pz, 1.7, 0.7, 1.7, [0.55, 0.5, 0.44]); caixa(id, px, y0 + 0.5, pz, 1.25, 2.9, 1.25, [0.66, 0.6, 0.53]); caixa(id, px, y0 + 3.4, pz, 1.6, 0.35, 1.6, [0.74, 0.68, 0.6]);
       caixa(id, px, y0 + 3.75, pz - s * 0.7, 0.95, 0.6, s > 0 ? 1.9 : 1.1, [0.62, 0.56, 0.5], 0, 0, 0);
-      const a = `alto:cobra${s}`; const pele = (u, h, w) => (Math.sin(Math.atan2(u, w) * 9) > 0.2 ? C.escama : C.escamaE);
-      [0.62, 0.5, 0.36].forEach((w, k) => forma(a, anel, matriz(px, y0 + 3.95 + k * 0.32, pz, k, w), pele));
-      galho(a, [px, y0 + 4.5, pz], [px - 0.3, y0 + 5.3, pz], 0.24, C.escama);
-      forma(a, bico, matriz(px - 0.62, y0 + 5.32, pz, 0, 0.62, 0.34, 0.42), (u) => mist(C.escama, C.escamaE, u < -0.2 ? 0 : 0.7));
-      for (const e of [-1, 1]) { forma(a, bolinha, matriz(px - 0.6, y0 + 5.5, pz + e * 0.24, 0, 0.12), C.brasa); galho(a, [px - 0.3, y0 + 5.45, pz + e * 0.25], [px + 0.15, y0 + 5.75, pz + e * 0.45], 0.08, C.osso); }
-      serpente(A, a, px, y0 + 2.1, pz + 0.66, 0.42);
     }
-    chamas.push([x, y0 + 0.35, z, 1.5]); caixa('baixo:ruina', x, y0 - 0.1, z, 1.3, 0.3, 1.3, C.pedraE, 0.78); // fogo no centro da roda
-    for (let k = 0; k < 9; k++) bloco('baixo:ruina', x + Math.sin(k * 0.7) * 0.95, y0, z + Math.cos(k * 0.7) * 0.95, 0.28, k, k, C.pedraE, C.queimada);
+    // ninhos dos calangos: roda de lajes com ovos pintados
+    for (const [a, b, e] of [[0, 0, 1], [-1.6, 6.6, 0.55], [6.4, -3.2, 0.6]]) {
+      for (let k = 0; k < 11; k++) bloco('baixo:ruina', x + a + Math.sin(k * 0.571) * 1.05 * e, y0, z + b + Math.cos(k * 0.571) * 1.05 * e, (0.3 + 0.1 * (k % 3)) * e, k, k, C.laje, C.lajeE);
+      forma('baixo:ruina', bola, matriz(x + a, y0, z + b, 0, 0.9 * e, 0.16 * e, 0.9 * e), C.barro);
+      for (let k = 0; k < 5; k++) forma('baixo:ruina', bolinha, matriz(x + a + Math.sin(k * 1.3) * 0.42 * e * (k ? 1 : 0), y0 + 0.3 * e, z + b + Math.cos(k * 1.3) * 0.42 * e * (k ? 1 : 0), k, 0.2 * e, 0.29 * e, 0.2 * e), (u, h) => (h > 0.3 ? C.osso : C.laje));
+    }
   }
 }
 
@@ -62,13 +57,11 @@ function plantio({ rnd, planto, matriz, FLORES }) {
 }
 
 const glslChao = `
-        vec2 ru = vChao - vec2(${RUINA.x.toFixed(1)}, ${RUINA.z.toFixed(1)}); float rr = length(ru), an = atan(ru.y, ru.x);
-        if (rr < 9.3) { // piso da ruína: pedra gasta, com a cobra enrolada até o fogo
+        vec2 ru = vChao - vec2(${RUINA.x.toFixed(1)}, ${RUINA.z.toFixed(1)}); float rr = length(ru);
+        if (rr < 9.3) { // piso da ruína: pedra gasta, com mato nas juntas
           vec4 ped = texture2D(tPedra, vChao / ${Tex.LADO_PEDRA.toFixed(1)});
-          float volta = abs(fract((rr - an * 0.255) / 1.6) - 0.5) * 1.6;
           vec3 piso = ped.rgb * vec3(0.72, 0.66, 0.62);
-          piso = mix(piso, vec3(0.42, 0.22, 0.17), smoothstep(0.34, 0.26, volta) * smoothstep(1.2, 1.5, rr) * smoothstep(5.9, 5.6, rr) * 0.75);
           cor = mix(cor, piso, smoothstep(0.35, 0.6, ped.a - 0.35 * smoothstep(0.45, 0.7, mk.a) - 0.8 * smoothstep(8.2, 9.3, rr) + 0.1));
         }`;
 
-export const criarCampo = async (THREE) => montarMapa(THREE, P, { pecas, enfeites, plantio, glslChao, marca: serpente, agua: { uv: (x, z) => [(z - riachoZ(x)) / 6, x / 6] } });
+export const criarCampo = async (THREE) => montarMapa(THREE, P, { pecas, enfeites, plantio, glslChao, agua: { uv: (x, z) => [(z - riachoZ(x)) / 6, x / 6] } });

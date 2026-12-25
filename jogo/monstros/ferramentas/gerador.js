@@ -64,3 +64,8 @@ window.gerar = (id) => {
   return { junta: b.junta || 0, folhas: png, dados: { id, densidade: D, alturaPx, sombra: b.sombra, folhas: nomes, tamanhos: tam, estados, quadros } };
 };
 window.IDS = BICHOS.map((b) => b.id); window.ok = 1;
+// Um desenho parado, para esboços de fora (jogo/bichinhos/): { png, w, h, ox, oy } a partir dos pés.
+export function retrato(b, dir = 1) {
+  const { im, ...q } = aparar(quadro(b, 'parado', 0, dir)), cv = document.createElement('canvas'); cv.width = q.w; cv.height = q.h; por(cv.getContext('2d'), { im, ...q }, 0, 0);
+  return { png: cv.toDataURL('image/png').slice(22), w: q.w, h: q.h, ox: q.ox, oy: q.oy };
+}

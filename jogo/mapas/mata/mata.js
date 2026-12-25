@@ -16,7 +16,6 @@ const pecas = (A) => {
       for (let k = 0; k < 4; k++) { const a = q.r + k * 1.6, l = 1.1 + 0.3 * (k % 2), p = [q.x + Math.sin(a) * 0.25, y + 0.95 - k * 0.12, q.z + Math.cos(a) * 0.25], m = [q.x + Math.sin(a) * l * 0.6, y + 0.75 - k * 0.08, q.z + Math.cos(a) * l * 0.6], f = [q.x + Math.sin(a + 0.25) * l, y - 0.1, q.z + Math.cos(a + 0.25) * l]; galho(id, m, p, 0.2, C.casca); galho(id, f, m, 0.17, C.casca); }
       forma(id, bola, matriz(q.x, y + 0.85, q.z, q.r, 0.5, 0.42, 0.5), (a, b) => (b > 0.1 ? MUSGO : C.casca)); F.coroa(id, q.x, y + 1.15, q.z, q.r, 5, 0.5, feto, 2, true);
     },
-    tronco(q, y, id) { const c = Math.cos(0.4), s = Math.sin(0.4); forma(id, cilR, matriz(q.x - c * 1.5, y + 0.36, q.z + s * 1.5, 0.4, 0.42, 3, 0.42, 0, -Math.PI / 2), (a, b, e) => (b > 0.98 || b < 0.02 ? C.palha : a < -0.2 ? MUSGO : C.casca)); chapeu(id, q.x + 0.3, y + 0.7, q.z, 0.2, 0.2, chapeus[1]); chapeu(id, q.x - 0.2, y + 0.7, q.z + 0.1, 0.14, 0.15, chapeus[1]); },
     pedramusgo(q, y, id) { for (let k = 0; k < 3; k++) forma(id, pedras[k], matriz(q.x + Math.sin(q.r + k * 2) * 0.55 * (k ? 1 : 0), y + 0.3, q.z + Math.cos(q.r + k * 2) * 0.55 * (k ? 1 : 0), q.r + k, k ? 0.55 : 0.85, k ? 0.7 : 1.4, k ? 0.55 : 0.8), (a, b) => (b > 0.4 ? MUSGO : mist(C.pedraE, C.pedra, 0.4 + b * 0.5))); },
     teia(q, y, id) { // dois troncos com uma teia esticada entre eles
       const w = 1.05, h = 2.3; for (const s of [-1, 1]) { galho(id, [q.x + s * w, y - 0.1, q.z], [q.x + s * w * 0.85, y + h + 0.4, q.z], 0.16, C.casca); galho(id, [q.x + s * w * 0.88, y + h * 0.8, q.z], [q.x + s * (w + 0.5), y + h + 0.5, q.z + 0.2], 0.07, C.casca); }
@@ -56,8 +55,8 @@ function extras({ THREE, tempo, grupo, P }) { // véu da cachoeira e a espuma em
   m.position.x = POCO.x; m.name = 'cachoeira'; m.renderOrder = 1; grupo.add(m);
 }
 export const criarMata = async (THREE) => montarMapa(THREE, P, {
-  semente: 31, cela: 15, celaBaixa: 22, copa: { leve: true, tufos: 0, ramos: 9, ramo: 2 }, sombraPe: 2, pecas, enfeites, plantio, extras, marca: garra, baixas: ['samambaia', 'cogumelo', 'tronco'], flores: ['#c9b6d8', '#efe7d8', '#d99aa6', '#c9b6d8', '#e6d38a'],
-  folhas: { arvore: [['#40654a', '#83a56c'], ['#4c6f47', '#93ab6b']], gigante: [['#2f5a45', '#6f9a66'], ['#3a6340', '#7fa35f'], ['#2f5650', '#6b9678']], arbusto: [['#44694a', '#83a56c'], ['#4f7048', '#93ab6b']] },
+  semente: 31, cela: 17, celaBaixa: 27, finoDeitado: 20, copa: { leve: true, tufos: 0, ramos: 9, ramo: 2 }, sombraPe: 2, pecas, enfeites, plantio, extras, marca: garra, baixas: ['samambaia', 'cogumelo'], flores: ['#c9b6d8', '#efe7d8', '#d99aa6', '#c9b6d8', '#e6d38a'],
+  folhas: { esguia: [['#4a7350', '#8fb46f'], ['#3f6b4a', '#7fa868']], copada: [['#35604a', '#76a167'], ['#4a7040', '#92ad62']], arvore: [['#40654a', '#83a56c'], ['#4c6f47', '#93ab6b']], gigante: [['#2f5a45', '#6f9a66'], ['#3a6340', '#7fa35f'], ['#2f5650', '#6b9678']], arbusto: [['#44694a', '#83a56c'], ['#4f7048', '#93ab6b']] },
   estilos: { gigante: { h: 2.5, r: 1.45, n: 6, e: 0.7 } },
   chao: { barro: [0.33, 0.27, 0.19], margem: [0.40, 0.38, 0.28], trilha: [0.42, 0.34, 0.24] }, agua: { escura: [0.12, 0.28, 0.29], clara: [0.30, 0.48, 0.46], corre: 0.09 },
   luz: { ceu: 0xe6f1e8, chao: 0xb9c0a6, forca: 2.35, brilho: 1.5 },

@@ -20,11 +20,11 @@ Pedido do dono em 25/12/2026. Plano em [classes](../features/classes/design.md).
 | 14 | Três campos novos: Costa, Mata e Serra | mapas | nada | um por saída, entrada do lado oposto, cenários diferentes | pronta |
 | 15 | 7 monstros novos da região 1, com chefe Mapinguari | monstros | nada | silhuetas próprias | pronta |
 | 16 | Mulher do teleporte, vendedor de armas e moedas | npcs-e-missoes, regras-do-jogo | cidade 2 | compra e viaja | a fazer |
-| 17 | Placas nos portões, trechos altos, vegetação variada, mistura de monstros | mapas | nada | tudo alcançável, trilhas diferentes | fazendo |
+| 17 | Placas nos portões, trechos altos, vegetação variada, mistura de monstros | mapas | nada | tudo alcançável, trilhas diferentes | pronta |
 | 18 | Guia da praça e tamanho dos monstros por força | integrador, monstros | nada | fala sozinho e abre a explicação | pronta |
 | 19 | Vídeo por classe: 8 skills com as 5 armas | diretor | nada | o dono vê todas | pronta |
-| 20 | Esboço dos 6 bichinhos em 3 formas | monstros | nada | o dono aprova | fazendo |
-| 21 | Desenho dos 44 itens | armas | nada | o dono aprova | fazendo |
+| 20 | Esboço dos 6 bichinhos em 3 formas | monstros | nada | o dono aprova | pronta, falta o dono aprovar |
+| 21 | Desenho dos 44 itens | armas | nada | o dono aprova | pronta, falta o dono aprovar |
 | 22 | Itens, loja, bancada, uso automático, quedas e XP de 15 h até o nível 30 | regras-do-jogo, interface, integrador | 21 | joga e mede | a fazer |
 
 ## Notas para a tarefa 7

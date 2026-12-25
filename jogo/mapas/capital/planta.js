@@ -348,6 +348,9 @@ export function busca(x, z) {
   }
   return d;
 }
+// Placas de aviso, uma por dentro e outra por fora de cada portão. Cada uma ocupa o seu quadradinho.
+export const PLACAS = [['serra', 40, 11], ['serra', 36, 0], ['costa', 67, 35], ['costa', 76, 35], ['campo', 32, 64], ['campo', 28, 78], ['mata', 13, 44], ['mata', 3, 44]].map(([id, x, z]) => ({ id, x, z }));
+for (const p of PLACAS) passa[p.z * TAM + p.x] = 0;
 { // cantinho isolado vira bloqueado: tudo em que se pisa é alcançável
   const d = busca(inicio.x, inicio.z);
   for (let k = 0; k < d.length; k++) if (d[k] < 0) passa[k] = 0;

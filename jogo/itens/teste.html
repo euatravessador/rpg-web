@@ -1,0 +1,10 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teste dos itens</title>
+<style>body{margin:0;background:#f3ead6;color:#33405a;font:600 min(2.7vw,29px)/1.1 system-ui,sans-serif}h2{margin:0;padding:.3em .6em;background:#3a4a66;color:#fff;font-size:1.25em}
+.f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 0}.f div{text-align:center;padding:4px 4px 12px}canvas{image-rendering:pixelated;display:block;margin:0 auto 6px;width:17.8vw}.p canvas{width:44px;display:inline-block;margin:3px}</style>
+<body><script type="module">
+import { ITENS, TIPOS, icone } from './itens.js'; // ?p mostra em 44 px, como na mochila
+const t0 = performance.now(), p = new URLSearchParams(location.search).has('p');
+if (p) { const d = document.createElement('div'); d.className = 'p'; for (const i of ITENS) d.append(icone(i.id, 44)); document.body.append(d); }
+else for (const t in TIPOS) { const f = document.createElement('div'); f.className = 'f'; for (const i of ITENS.filter((i) => i.tipo === t)) { const d = document.createElement('div'); d.append(icone(i.id, 64), i.nome); d.title = i.descricao; f.append(d); } document.body.insertAdjacentHTML('beforeend', `<h2>${TIPOS[t]}</h2>`); document.body.append(f); }
+console.log(ITENS.length, 'itens em', Math.round(performance.now() - t0), 'ms', new Set(ITENS.map((i) => i.id)).size); window.ok = 1;
+</script></body></html>

@@ -1,28 +1,27 @@
 # Continuar daqui
 
-Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo ao fim de cada rodada e apaga o que já passou. **Atualizado:** 25/12/2026.
+Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo ao fim de cada rodada e apaga o que já passou. **Atualizado:** 25/12/2026, 16h.
 
 ## Onde estamos
 - Ramo `etapa/classes`, que inclui `etapa/m1`. Nada disso foi para o `main`.
-- **No jogo, já na página privada do dono:** cidade, 11 bonecos, caminhada, controles em pé, deitado e no computador, 6 poderes de teste.
-- **Pronto e fora do jogo:** 30 armas, 6 movimentos de luta, 48 skills, regras de nível, classe e dano, pedras e tela do Aprimorador.
-- Tarefas e situação: [etapas/classes.md](etapas/classes.md). Regras: [classes](features/classes/design.md) e [evolução de arma](features/evolucao-de-arma/design.md).
+- **No jogo e na página do dono:** cidade Fronteira com 4 saídas, 4 mapas da região 1 com placas, 13 monstros (chefe Mapinguari), luta, 6 classes, 48 skills, 30 armas, atributos, mochila, pedras, Aprimorador, guia da praça, Modo teste, progresso salvo no aparelho.
+- **Desenhado e fora do jogo:** 44 itens (`jogo/itens/`), esboço dos 6 bichinhos em 3 formas (`jogo/bichinhos/`), Boiúna de Gelo.
+- Tarefas: [etapas/classes.md](etapas/classes.md). Mundo: [regiões](features/regioes/design.md). [Itens](features/itens/design.md). [Bichinhos](features/bichinhos/design.md).
 
 ## Decidido pelo dono
-- Classes: Desocupado (inicial), Espadeiro, Feiticeiro, Pistoleiro, Arqueiro, Socador e Lâmina; escolha no nível 20.
-- Falha da Soul: a arma volta ao +0 e o item fica. Esmeralda sempre 100%.
-- Mostrar imagens e vídeos para o dono aprovar antes de colocar no jogo.
-
-- Pedras: arte feita pelo dono (`docs/esbocos/classes/pedras-do-dono.jpg`). Bless sem brilho, Soul com reflexos suaves, Esmeralda com vários pontos acendendo e apagando.
+- Força sobe cima, direita, baixo, esquerda, e de uma região para a outra: mato, areia, obscura, gelo.
+- Um chefe só por região, no mapa proibido. Nenhum monstro é outro com cor trocada.
+- Cerca de 15 horas de jogo até o nível 30. Esmeralda só cai de chefe.
+- Pedras com a arte dele. Falha da Soul volta ao +0 e o item fica.
+- Mostrar imagens e vídeos para o dono aprovar antes de colocar no jogo. Dar opções quando a ideia estiver aberta.
 
 ## Falta o dono responder
-1. Aprova armas, skills e a tela do Aprimorador?
+1. Aprova os 6 bichinhos e os 44 itens?
 2. O jogo vai se chamar Shamangnarok?
-3. Aprova os bonecos, as cores e o ritmo da caminhada?
-4. Conta e login por Firebase ou Supabase, no nome dele?
+3. Conta e login por Firebase ou Supabase, no nome dele?
 
 ## Próximo passo
-Com o ok dele: tarefa 7 (arma na ação, ataque, escolha de classe), depois 8 (campo com monstros) e 9 (criar personagem).
+Com o ok: tarefa 22 (itens, loja, bancada, uso automático, quedas, XP de 15 h). Depois região 2, o deserto: cidade, teleporte, 4 mapas, monstros. Depois os bichinhos no jogo, que dependem de itens do deserto.
 
 ## Página do jogo
 Gerar com `ferramentas/publicar.mjs` e atualizar o artefato "RPG Web" que já existe, sem criar outro: `09337479-b789-42a9-a498-728d7b4bcb27`.

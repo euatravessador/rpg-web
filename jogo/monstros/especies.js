@@ -18,7 +18,6 @@ export const ESPECIES = Object.fromEntries([
   E('carcara-ligeiro', 'Carcará-Ligeiro', 16, true, 4.6, 7, 1.08, 0.42, 14),
   E('lobo-guara', 'Lobo-Guará', 19, true, 5, 6.5, 1.32, 0.55, 15),
   E('calango-de-pedra', 'Calango de Pedra', 22, true, 2.2, 5.5, 0.83, 0.75, 18),
-  E('boitata', 'Boitatá', 30, true, 4.2, 8, 3.75, 1.3, 300, { chefe: true, alcance: 2.8 }),
   // mapa 4, mata
   E('capim-vivo', 'Capim-Vivo', 23, false, 2, 6, 1.04, 0.57, 16, { alcance: 1.8 }),
   E('aranha-cipo', 'Aranha-Cipó', 26, true, 4, 6.5, 0.96, 0.75, 18),

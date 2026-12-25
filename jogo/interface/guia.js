@@ -5,7 +5,7 @@ import { criarJanela, el } from './janela.js';
 const SAIDAS = [
   ['verde', '\u2191', 'Para cima', 'Níveis 1 a 7', 'Monstros fáceis. Comece por aqui.'],
   ['laranja', '\u2192', 'Para a direita', 'Níveis 7 a 15', 'Monstros médios.'],
-  ['vermelha', '\u2193', 'Para baixo', 'Níveis 12 a 22', 'Monstros difíceis. O Boitatá mora lá.'],
+  ['vermelha', '\u2193', 'Para baixo', 'Níveis 12 a 22', 'Monstros difíceis. Vá com arma boa.'],
   ['xis', '\u2190', 'Para a esquerda', 'Níveis 22 a 30', 'Não vá ainda! Eles são fortes demais.'],
 ];
 const DICAS = [

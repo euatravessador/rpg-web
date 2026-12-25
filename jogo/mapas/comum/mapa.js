@@ -3,6 +3,7 @@
 // Tudo é feito por código; do pacote da cidade só vêm as texturas de grama, pedra e água.
 import * as Tex from '../capital/texturas.js';
 import { criarPortal } from '../portal.js';
+import { criarPlaca } from '../placa.js';
 
 export function montarMapa(THREE, P, E = {}) {
   const grupo = new THREE.Group(); grupo.name = P.D.id;
@@ -14,7 +15,7 @@ export function montarMapa(THREE, P, E = {}) {
     casca: lin('#8b7360'), cascaC: lin('#a89078'), queimada: lin('#5d534f'), pedra: lin('#bdb5a6'), pedraE: lin('#958d80'), barro: lin('#b98a68'), barroE: lin('#8a6249'), laje: lin('#cdb196'), lajeE: lin('#a98a70'),
     tabua: lin('#b39a7c'), tabuaE: lin('#8d755d'), osso: lin('#e8e0cd'), pano: lin('#b5564c'), ouro: lin('#d8b976'), palha: lin('#c9b184'), brasa: lin('#e0865a'), escuro: lin('#4a3d35'), escama: lin('#a3a583'), escamaE: lin('#6f7763'),
   };
-  const FOLHA = { arvore: [['#6f8a5c', '#adc18a'], ['#7a9160', '#bdca92'], ['#688866', '#a2ba8e']], pequi: [['#7f8a57', '#b9bd85'], ['#8a9160', '#c6c591']], ipe: [['#cf9f45', '#f2d98a'], ['#d6a94e', '#f5e09a']], 'ipe-rosa': [['#b57f97', '#e6c0cc']], 'ipe-branco': [['#b5aa9a', '#e4dbcb']], arbusto: [['#748c5b', '#afc089'], ['#869463', '#c2c891']], lobeira: [['#7e9477', '#b4c3a4']], moita: [['#5f8250', '#a5c07b']], buriti: [['#5f7f55', '#9fb87c']] };
+  const FOLHA = { esguia: [['#6b8c58', '#a9c284'], ['#7b9560', '#bccb90']], copada: [['#6d8a56', '#a8bf80'], ['#7d9458', '#bccb8a']], arvore: [['#6f8a5c', '#adc18a'], ['#7a9160', '#bdca92'], ['#688866', '#a2ba8e']], pequi: [['#7f8a57', '#b9bd85'], ['#8a9160', '#c6c591']], ipe: [['#cf9f45', '#f2d98a'], ['#d6a94e', '#f5e09a']], 'ipe-rosa': [['#b57f97', '#e6c0cc']], 'ipe-branco': [['#b5aa9a', '#e4dbcb']], arbusto: [['#748c5b', '#afc089'], ['#869463', '#c2c891']], lobeira: [['#7e9477', '#b4c3a4']], moita: [['#5f8250', '#a5c07b']], buriti: [['#5f7f55', '#9fb87c']] };
   Object.assign(FOLHA, E.folhas);
   for (const k in FOLHA) FOLHA[k] = FOLHA[k].map((p) => p.map(lin));
 
@@ -64,7 +65,7 @@ export function montarMapa(THREE, P, E = {}) {
   const pedraCor = (a, b) => (x, y) => mist(b, a, Math.min(1, Math.max(0, 0.45 + y * 0.9)));
 
   // ---- Plantas e pedras ----
-  const ESTILO = { arvore: { h: 1.7, r: 1.15, n: 5, e: 0.8 }, ipe: { h: 2.1, r: 1.1, n: 6, e: 0.72 }, 'ipe-rosa': { h: 2.1, r: 1.1, n: 6, e: 0.72 }, 'ipe-branco': { h: 2, r: 1.05, n: 6, e: 0.72 }, pequi: { h: 1.35, r: 1.1, n: 4, e: 0.5 }, lobeira: { h: 0.6, r: 0.75, n: 4, e: 0.7 }, ...E.estilos };
+  const ESTILO = { arvore: { h: 1.7, r: 1.15, n: 5, e: 0.8 }, ipe: { h: 2.1, r: 1.1, n: 6, e: 0.72 }, 'ipe-rosa': { h: 2.1, r: 1.1, n: 6, e: 0.72 }, 'ipe-branco': { h: 2, r: 1.05, n: 6, e: 0.72 }, pequi: { h: 1.35, r: 1.1, n: 4, e: 0.5 }, lobeira: { h: 0.6, r: 0.75, n: 4, e: 0.7 }, esguia: { h: 3.5, r: 0.62, n: 4, e: 1.45 }, copada: { h: 1.75, r: 1.75, n: 7, e: 0.42 }, ...E.estilos }; // esguia: comprida e fina; copada: baixa e larga
   const F = { tufos: 2, ramos: 11, ramo: 1, ...E.copa }; // copa: tufos e raminhos por bola; leve = bola de poucas faces coberta de raminhos
   function arvore(id, t, x, y, z, r, v, longe, fundo) { // fundo: no meio do amontoado, ninguém chega perto
     const s = ESTILO[t], k = 0.88 + ((v * 97) % 1) * 0.36, l = FOLHA[t], cor = degrade(l[Math.floor(v * 40) % l.length]), g = longe || F.leve ? bolinha : bola, ramos = fundo ? Math.ceil(F.ramos * 0.55) : F.ramos;
@@ -79,7 +80,7 @@ export function montarMapa(THREE, P, E = {}) {
       if (!longe) for (let j = 0; j < ramos; j++) { // franja de folhas e flores que quebra o contorno da bola
         const b = j * 2.4 + a, u = 1 - ((j + 0.5) / ramos) * 1.5, f = Math.sqrt(1 - u * u), p = [Math.sin(b) * f, u, Math.cos(b) * f], tom = l[Math.floor(v * 40) % l.length];
         N.set(...p); const m = new THREE.Matrix4().compose(new THREE.Vector3(c[0] + p[0] * w, h + p[1] * w * s.e, c[2] + p[2] * w), new THREE.Quaternion().setFromUnitVectors(CIMA, N.clone().applyAxisAngle(CIMA, 0.7).setY(p[1] * 0.5 + 0.55).normalize()), new THREE.Vector3(1, 1, 1).multiplyScalar((0.25 + 0.09 * (j % 3)) * F.ramo));
-        forma(id, ramo, m, vezes(mist(...tom, 0.35 + 0.65 * Math.min(1, Math.max(0, u * 0.6 + 0.4))), 0.94 + (j % 4) * 0.05), !F.leve || j % 2 === 1);
+        forma(id, ramo, m, vezes(mist(...tom, 0.35 + 0.65 * Math.min(1, Math.max(0, u * 0.6 + 0.4))), 0.94 + (j % 4) * 0.05), !F.leve || j % 3 !== 0);
       }
     }
   }
@@ -113,6 +114,14 @@ export function montarMapa(THREE, P, E = {}) {
     pedrinha(q, y, id) { for (let k = 0; k < 3; k++) bloco(id, q.x + Math.sin(q.r + k * 2) * 0.3, y - 0.03, q.z + Math.cos(q.r + k * 2) * 0.3, 0.09 + 0.07 * ((q.v * (k + 3) * 7) % 1), q.r + k, k); },
     arbusto(q, y, id) { const l = FOLHA.arbusto, c = degrade(l[Math.floor(q.v * 20) % 2]), t = 0.32 + q.v * 0.16; forma(id, bola, matriz(q.x - 0.12, y + t * 0.5, q.z, q.r, t, t * 0.8, t), c); forma(id, bolinha, matriz(q.x + 0.24, y + t * 0.35, q.z + 0.12, q.r, t * 0.75, t * 0.6, t * 0.75), c); },
     moita(q, y, id) { const c = degrade(FOLHA.moita[0]); for (let k = 0; k < 5; k++) forma(id, bola, matriz(q.x + Math.sin(q.r + k * 1.3) * 0.6 * (k ? 1 : 0), y + 0.4 + (k ? 0 : 0.35), q.z + Math.cos(q.r + k * 1.3) * 0.6 * (k ? 1 : 0), k, 0.62, 0.6, 0.62), c); },
+    florido(q, y, id) { // arbusto coberto de flor
+      PECA.arbusto(q, y, id); const c = (E.flores || ['#d99aa6', '#efe7d8', '#e9c96f']).map(lin)[Math.floor(q.v * 3)];
+      for (let k = 0; k < 9; k++) { const a = k * 2.4 + q.r, d = 0.1 + 0.035 * k; forma(id, ramo, matriz(q.x - 0.1 + Math.sin(a) * d, y + 0.46 + q.v * 0.14 - k * 0.018, q.z + Math.cos(a) * d, a, 0.12), c); }
+    },
+    tronco(q, y, id) { // tronco caído, com musgo e cogumelos
+      const c = Math.cos(0.4), s = Math.sin(0.4), musgo = lin('#7f9a5c'); forma(id, cilR, matriz(q.x - c * 1.5, y + 0.36, q.z + s * 1.5, 0.4, 0.4, 3, 0.4, 0, -Math.PI / 2), (a, b, e) => (b > 0.98 || b < 0.02 ? C.palha : a < -0.2 ? musgo : C.casca));
+      galho(id, [q.x + 0.5, y + 0.4, q.z - 0.2], [q.x + 0.9, y + 1.1, q.z + 0.1], 0.13, C.casca); for (const k of [-0.5, -0.2, 0.1]) forma(id, bolinha, matriz(q.x + k, y + 0.74, q.z + 0.1 - k * 0.4, 0, 0.13, 0.07, 0.13), C.palha);
+    },
     toca(q, y, id) { // monte de terra com a boca virada para o sul
       const c = pedraCor(C.barro, C.barroE); forma(id, bola, matriz(q.x, y, q.z - 0.2, 0, 1.05, 0.72, 0.85), c);
       forma(id, bola, matriz(q.x, y + 0.2, q.z + 0.42, 0, 0.44, 0.34, 0.3), C.escuro); for (let k = 0; k < 7; k++) { const a = -1.7 + k * 0.57; bloco(id, q.x + Math.sin(a) * 0.55, y + Math.cos(a) * 0.3 + 0.12, q.z + 0.55, 0.15, k, k, C.barro, C.barroE); }
@@ -138,7 +147,7 @@ export function montarMapa(THREE, P, E = {}) {
 
   const chaoDe = (x, z) => P.altura(x, z);
   function planta(q, longe) {
-    const y = longe ? P.relevo(q.x, q.z) : chaoDe(q.x, q.z), alto = !['arbusto', 'pedrinha', 'ossada', ...(E.baixas || [])].includes(q.t);
+    const y = longe ? P.relevo(q.x, q.z) : chaoDe(q.x, q.z), alto = !['arbusto', 'pedrinha', 'ossada', 'florido', 'tronco', ...(E.baixas || [])].includes(q.t);
     const id = longe && P.fora(q.x, q.z) > 5 ? `mata:${q.z < 0 ? 'n' : q.z > 80 ? 's' : q.x < 0 ? 'o' : 'l'}${(q.z < 0 || q.z > 80 ? q.x : q.z) < 40 ? 0 : 1}` : alto ? `alto:${cela(q.x, q.z)}` : `baixo:${cela(q.x, q.z, E.celaBaixa ?? 40)}`;
     if (q.t === 'buriti') buriti(id, q.x, y, q.z, q.r, q.v, longe); else if (ESTILO[q.t]) arvore(id, q.t, q.x, y, q.z, q.r, q.v, longe, q.fundo); else PECA[q.t](q, y, id, longe);
   }
@@ -153,6 +162,29 @@ export function montarMapa(THREE, P, E = {}) {
       pe.forEach((d, i) => { const y = P.arco(p, d), [a, b] = em(x, d); caixa(id, a, y - 0.9, b, 0.2, 1.75, 0.2, C.tabuaE, 0.1 * i); if (i) for (const h of p.l > 2 ? [0.42, 0.72] : [0.7]) { const [c, e] = em(x, pe[i - 1]); galho(id, [c, P.arco(p, pe[i - 1]) + h, e], [a, y + h, b], 0.065, C.tabua); } });
     }
   }
+
+  // ---- Trecho alto: paredão em camadas, com pedras no pé e na beira ----
+  P.ALTOS.forEach((q, n) => {
+    const id = `alto:paredao-${n}`, [claro, esc] = (q.cor || ['#bdb5a6', '#8f877a']).map(lin), musgo = lin(q.musgo || '#8fa468'), N1 = 64, pos = [], S = q.SUBIDA;
+    const anel = (k, m) => { const a = (k % N1) / N1 * 6.2832, t = [0, 0.22, 0.55, 0.8, 1][m], [x, z] = q.beira(a, [-0.12, 0.2, 0.12, 0.42, 0.6][m] + 0.34 * (P.ruido(k % N1 / 1.9 + m * 7, m * 3 + n) - 0.5) * (m ? 1 : 0)); return [x, q.h * (1 - t) - (m === 4 ? 0.9 : 0), z]; };
+    for (let k = 0; k < N1; k++) for (let m = 0; m < 4; m++) { { const [t, w] = q.naSubida(...q.beira((k + 0.5) / N1 * 6.2832)); if (t > 0.5 && Math.abs(w) < S.l / 2) continue; } // a boca da subida fica aberta
+      const a = anel(k, m), b = anel(k, m + 1), c = anel(k + 1, m + 1), d = anel(k + 1, m); pos.push(...a, ...b, ...c, ...a, ...c, ...d); }
+    const [bx, bz] = q.topo, dx = Math.sin(S.rumo), dz = Math.cos(S.rumo), em = (t, w) => [bx + dx * S.comp * (1 - t) + dz * w, bz + dz * S.comp * (1 - t) - dx * w], W = S.l / 2 + 0.4;
+    for (const s of [-1, 1]) for (let k = 0; k < 6; k++) { const p = (t, y) => { const [x, z] = em(t, s * (W + (y ? 0 : 0.3))); return [x, y ? q.h * Math.min(1, t) - 0.14 : -0.4, z]; }, a = p(k / 6, 0), b = p((k + 1) / 6, 0), c = p((k + 1) / 6, 1), d = p(k / 6, 1); pos.push(...(s > 0 ? [a, c, b, a, d, c] : [a, b, c, a, c, d]).flat()); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    forma(id, g, matriz(0, 0, 0), (x, y, z) => (y > q.h - 0.12 ? musgo : vezes(mist(esc, claro, Math.min(1, Math.max(0, y / q.h))), 0.92 + 0.16 * P.ruido(x / 1.7, z / 1.7 + Math.floor(y * 1.4) * 5)))); // faixas de pedra
+    for (let k = 0; k < 26; k++) { // pedras soltas no pé e na beira
+      const a = k * 0.2417 * 1.03, alto = k % 3 === 0, [x, z] = q.beira(a, alto ? -0.35 : 0.75), [t, w] = q.naSubida(x, z); if (t > -0.2 && Math.abs(w) < W + 0.6) continue;
+      const s = alto ? 0.2 + 0.16 * rnd() : 0.42 + 0.45 * rnd(); bloco(id, x, alto ? q.h - 0.06 : -0.05, z, s, k, k, claro, esc);
+    }
+    const degraus = S.tipo === 'rampa' ? 0 : Math.round(q.h / 0.24), ry = S.rumo;
+    for (let k = 0; k < degraus; k++) {
+      const t = (k + 0.5) / degraus, [x, z] = em(t, 0), y = q.h * (k + 0.55) / degraus, f = S.comp / degraus;
+      if (S.tipo === 'troncos') forma(id, cilR, matriz(x - dz * W, y - 0.13, z + dx * W, ry, 0.2, W * 2, 0.2, 0, -Math.PI / 2), (a, b) => (b < 0.02 || b > 0.98 ? C.palha : k % 2 ? C.casca : C.cascaC));
+      else caixa(id, x, y - 0.5, z, W * 2 - 0.1 + rnd() * 0.25, 0.5, f * 1.12, mist(claro, esc, 0.1 + rnd() * 0.3), ry + (rnd() - 0.5) * 0.06);
+    }
+    if (S.tipo !== 'rampa') for (const s of [-1, 1]) for (const t of [0.02, 0.5, 0.95]) { const [x, z] = em(t, s * (W + 0.1)); bloco(id, x, q.h * t, z, 0.42, t * 7 + s, t * 10, claro, esc); }
+  });
 
   E.enfeites?.(A);
   // muralha da cidade ao fundo da entrada, desenhada como se a entrada fosse ao norte e girada para o lado certo
@@ -185,7 +217,7 @@ export function montarMapa(THREE, P, E = {}) {
     if (muro) g.setAttribute('uv', new THREE.Float32BufferAttribute(a.uv, 2)); g.setIndex(a.ind.concat(a.fino));
     const m = new THREE.Mesh(g, muro ? material(texPedra) : tapa ? material() : comum);
     m.name = id.replace(':', '-'); m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; grupo.add(m);
-    if (a.fino.length) m.onBeforeRender = (_r, _c, camera) => g.setDrawRange(0, a.ind.length + (camera.position.y > 29 ? 0 : a.fino.length));
+    if (a.fino.length) m.onBeforeRender = (_r, _c, camera) => g.setDrawRange(0, a.ind.length + (camera.position.y > (camera.aspect > 1 ? E.finoDeitado ?? 29 : 29) ? 0 : a.fino.length));
     if (tapa) obstrui.push(m);
   }
 
@@ -203,7 +235,7 @@ export function montarMapa(THREE, P, E = {}) {
     for (let j = Math.floor(cz - r * k); j <= cz + r * k; j++) for (let i = Math.floor(cx - r * k); i <= cx + r * k; i++) if (i >= 0 && j >= 0 && i < RES && j < RES) sombra[j * RES + i] = Math.max(sombra[j * RES + i], 1 - Math.hypot(i + 0.5 - cx, j + 0.5 - cz) / (r * k));
   }
   const mapa = noMapa((x, z, n, d) => { // R beira da trilha, G pé de árvore, B margem, A mancha larga
-    d[n] = byte(0.5 - P.beiraDaTrilha(x, z) / 4); d[n + 1] = byte(sombra[n / 4]); d[n + 2] = byte((1.6 - P.naAgua(x, z)) / 3); d[n + 3] = byte(0.6 * P.ruido(x / 7, z / 7) + 0.4 * P.ruido(x / 2.6, z / 2.6));
+    d[n] = byte(0.5 - P.beiraDaTrilha(x, z) / 4); d[n + 1] = byte(Math.max(sombra[n / 4], ...P.ALTOS.map((q) => { const s = q.d(x, z); return s > 0 ? 1.1 - s / 2.2 : s > -0.8 ? 0.35 : 0; }))); d[n + 2] = byte((1.6 - P.naAgua(x, z)) / 3); d[n + 3] = byte(0.6 * P.ruido(x / 7, z / 7) + 0.4 * P.ruido(x / 2.6, z / 2.6));
   });
   const tons = noMapa((x, z, n, d) => { const s = P.solo(x, z); for (let k = 0; k < 3; k++) d[n + k] = byte(s.tom[k] / 2); d[n + 3] = byte(s.terra); });
   {
@@ -217,7 +249,7 @@ export function montarMapa(THREE, P, E = {}) {
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { tPedra: { value: texPedra }, tGrama: { value: texGrama }, tMapa: { value: mapa }, tTons: { value: tons } });
       s.vertexShader = 'varying vec2 vChao;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vChao = position.xz;');
-      s.fragmentShader = 'varying vec2 vChao;\nuniform sampler2D tPedra, tGrama, tMapa, tTons;\n' + s.fragmentShader.replace('#include <map_fragment>', `
+      s.fragmentShader = 'varying vec2 vChao;\nuniform sampler2D tPedra, tGrama, tMapa, tTons;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'gl_FragColor = vec4(outgoingLight, diffuseColor.a);').replace('#include <map_fragment>', `
         vec2 uvm = (vChao + ${P.MARGEM.toFixed(1)}) / ${LADO.toFixed(1)};
         vec4 mk = texture2D(tMapa, uvm), tom = texture2D(tTons, uvm);
         vec4 gr = texture2D(tGrama, vChao / 5.0), gr2 = texture2D(tGrama, vec2(vChao.y - vChao.x * 0.6, vChao.x + vChao.y * 0.6) / 13.0);
@@ -237,6 +269,15 @@ export function montarMapa(THREE, P, E = {}) {
         ${E.glslChao || ''}
         diffuseColor.rgb *= cor;`);
     };
+    P.ALTOS.forEach((q, k) => { // o alto e a rampa usam o mesmo chão, em malha própria: some quando tapa quem está atrás
+      const pos = [q.x, q.h, q.z], ind = [], N1 = 64, S = q.SUBIDA;
+      for (let i = 0; i <= N1; i++) { const [x, z] = q.beira(i / N1 * 6.2832, -0.1); pos.push(x, q.h, z); if (i) ind.push(0, i, i + 1); }
+      const [bx, bz] = q.topo, dx = Math.sin(S.rumo), dz = Math.cos(S.rumo), W = S.l / 2 + 0.42;
+      for (let i = 0; i <= 7; i++) { const t = i < 7 ? i / 6 : q.alem, b = pos.length / 3; for (const w of [-W, W]) pos.push(bx + dx * S.comp * (1 - t) + dz * w, q.h * Math.min(1, t) + (S.tipo === 'rampa' || i > 5 ? 0.01 : -0.22), bz + dz * S.comp * (1 - t) - dx * w); if (i) ind.push(b - 2, b - 1, b, b - 1, b + 1, b); }
+      const p = new THREE.BufferGeometry(); p.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); p.setIndex(ind); p.computeVertexNormals();
+      const m2 = mat.clone(); m2.side = THREE.DoubleSide; m2.onBeforeCompile = mat.onBeforeCompile; m2.customProgramCacheKey = mat.customProgramCacheKey;
+      const m = new THREE.Mesh(p, m2); m.name = `alto-topo-${k}`; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; grupo.add(m); obstrui.push(m);
+    });
     const T = n / 4; // 16 pedaços com os mesmos vértices: só desenha os que a câmera vê
     for (let k = 0; k < 16; k++) {
       const x0 = (k % 4) * T, z0 = Math.floor(k / 4) * T, parte = [];
@@ -318,7 +359,7 @@ export function montarMapa(THREE, P, E = {}) {
     for (let k = 0; k < qtd || (k === 0 && rnd() < qtd); k++) {
       if (k + 1 > qtd && rnd() > qtd - k) break;
       const a = x + rnd(), b = z + rnd(), agua = P.naAgua(a, b);
-      if (P.beiraDaTrilha(a, b) < 0.2 + rnd() * 0.3 || agua < 0.55 || P.daRoda(a, b) < P.RODA.r + 0.8 || (P.PORTAL.x + 0.5 - a) ** 2 + (P.PORTAL.z + 0.5 - b) ** 2 < 5 || E.semCapim?.(a, b)) continue;
+      if (P.beiraDaTrilha(a, b) < 0.2 + rnd() * 0.3 || agua < 0.55 || P.daRoda(a, b) < P.RODA.r + 0.8 || (P.PORTAL.x + 0.5 - a) ** 2 + (P.PORTAL.z + 0.5 - b) ** 2 < 5 || E.semCapim?.(a, b) || P.ALTOS.some((q) => Math.abs(q.d(a, b)) < 0.55)) continue;
       const y = P.fora(a, b) ? P.relevo(a, b) : chaoDe(a, b), t = P.solo(a, b), h = t.alto * (0.75 + rnd() * 0.6), v = 0.92 + rnd() * 0.18, w = 0.55 + h * 0.6;
       planto('capim', matriz(a, y - 0.03, b, rnd() * 6.3, w, h, w), [0, 1, 2].map((i) => VERDE[i] * t.tom[i] * v), a, b);
     }
@@ -339,7 +380,7 @@ export function montarMapa(THREE, P, E = {}) {
     const m = new THREE.InstancedMesh(GEO[k.split(':')[0]], matCapim, l.length);
     l.forEach(([mt, c], i) => { m.setMatrixAt(i, mt); m.setColorAt(i, tinta.setRGB(...c)); });
     m.name = k; m.receiveShadow = true; m.matrixAutoUpdate = false; m.computeBoundingSphere(); grupo.add(m);
-    if (/capim|flor|samambaia/.test(k)) m.onBeforeRender = (_r, _c, camera) => { m.count = Math.ceil(l.length * Math.min(1, Math.max(0.3, 1.7 - camera.position.y / 27)) * (camera.aspect > 1 ? 0.56 : 1)); /* deitado, a tela mostra mais chão */ };
+    if (/capim|flor|samambaia/.test(k)) m.onBeforeRender = (_r, _c, camera) => { m.count = Math.ceil(l.length * Math.min(1, Math.max(0.3, 1.7 - camera.position.y / 27)) * (camera.aspect > 1 ? 0.45 : 1)); /* deitado, a tela mostra mais chão */ };
   }
 
   // ---- Fogo ----
@@ -355,6 +396,8 @@ export function montarMapa(THREE, P, E = {}) {
   E.extras?.(A);
   const portais = P.portais.map((p) => ({ ...p, chega: { ...p.chega } }));
   const luzes = portais.map((p) => { const l = criarPortal(THREE, p.x + 0.5, P.altura(p.x + 0.5, p.z + 0.5) + 0.06, p.z + 0.5); grupo.add(l.objeto); return l; });
+
+  for (const p of P.PLACAS) { const m = criarPlaca(THREE, p.id, p.x + 0.5, P.altura(p.x + 0.5, p.z + 0.5), p.z + 0.5); grupo.add(m); obstrui.push(m); }
 
   // ---- Luz: a mesma da cidade, com um leve tom do lugar ----
   const luz = { ceu: 0xf6f7f8, chao: 0xd6cec0, forca: 2.6, sol: 0xfff6ea, brilho: 1.55, ...E.luz };

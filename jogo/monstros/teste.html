@@ -18,7 +18,7 @@ const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; 
 const chao = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: t })); cena.add(chao);
 const [bonecos, monstros] = await Promise.all([carregarBonecos(THREE), carregarMonstros(THREE)]);
 const cam = new THREE.PerspectiveCamera(30, 1, 1, 200), foco = new THREE.Vector3(); let giro = 0, agora = 0, id = op.get('especie') || 'lobo-guara', bichos = [];
-const eu = { x: 0, z: 6, destino: null, rumo: Math.PI, corpo: bonecos.criar('aventureiro'), lutador: criarLutador({ ...fichaDaEspecie(ESPECIES.boitata), vidaMax: 1e6, regenVida: 1e4 }) }; cena.add(eu.corpo.objeto);
+const eu = { x: 0, z: 6, destino: null, rumo: Math.PI, corpo: bonecos.criar('aventureiro'), lutador: criarLutador({ ...fichaDaEspecie(ESPECIES.mapinguari), vidaMax: 1e6, regenVida: 1e4 }) }; cena.add(eu.corpo.objeto);
 const cova = { x: -1, z: -4, raio: 4 }, anda = (a, b) => Math.abs(a) < 28 && Math.abs(b) < 28;
 function encher() {
   for (const b of bichos) b.corpo.soltar();
