@@ -1,0 +1,26 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esboço das regiões</title><style>body{margin:0;background:#3a4a66;color:#fff8e6;font:600 16px Poppins,system-ui,sans-serif;text-align:center}canvas{display:block;margin:auto;max-width:100%;max-height:86vh}a{color:#e3c680;margin:8px;display:inline-block}</style>
+<script type="importmap">{"imports":{"three":"../../../jogo/vendor/three/three.module.js","three/addons/":"../../../jogo/vendor/three/addons/"}}</script>
+<div id="n"></div><script type="module">
+// ?regiao=deserto|lava|gelo&cena=0..4. Com &filme=1 quem move o relógio é o filma.mjs, por window.q.
+import * as THREE from 'three';
+import { montarCena } from './kit.js';
+const op = new URLSearchParams(location.search), reg = op.get('regiao') || 'deserto', n = +(op.get('cena') || 0), filme = op.has('filme'), W = 720, H = 900;
+const { CENAS } = await import(`./${reg}.js`), D = CENAS[n], [X0, Z0, X1, Z1] = D.de, c = montarCena(THREE, D);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(W, H, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+const cena = new THREE.Scene(); cena.background = new THREE.Color(D.fundo || '#c6d3d9'); if (D.nevoa) cena.fog = new THREE.Fog(D.nevoa[0], D.nevoa[1], D.nevoa[2]); cena.add(c.grupo);
+const cam = new THREE.PerspectiveCamera(30, W / H, 1, 400), k = document.createElement('canvas'), x = k.getContext('2d'); k.width = W; k.height = 1000; await document.fonts.load('700 40px Poppins');
+let vin = null; if (D.vinheta) { vin = x.createRadialGradient(W / 2, H * 0.5, H * 0.3, W / 2, H * 0.5, H * 0.72); vin.addColorStop(0, D.vinheta.replace(/[\d.]+\)$/, '0)')); vin.addColorStop(1, D.vinheta); }
+function quadro(dt, s) {
+  const px = X0 + (X1 - X0) * s, pz = Z0 + (Z1 - Z0) * s, y = (D.olho ?? 0) + 0.98, d = 44, a = 50 * Math.PI / 180;
+  c.atualizar(dt, px, y, pz); cam.position.set(px, y + Math.sin(a) * d, pz + Math.cos(a) * d); cam.lookAt(px, y, pz); r.render(cena, cam);
+  x.drawImage(r.domElement, 0, 0); if (vin) { x.fillStyle = vin; x.fillRect(0, 0, W, H); }
+  x.fillStyle = '#3a4a66'; x.fillRect(0, H, W, 100); x.textAlign = 'center'; x.fillStyle = '#fff8e6'; x.font = '700 38px Poppins, sans-serif'; x.fillText(D.nome, W / 2, 946); x.fillStyle = '#e3c680'; x.font = '600 24px Poppins, sans-serif'; x.fillText(D.sub, W / 2, 982);
+}
+window.q = (dt, s) => { quadro(dt, s); return k.toDataURL('image/jpeg', 0.93); };
+if (!filme) {
+  document.body.prepend(k); document.getElementById('n').innerHTML = ['deserto', 'lava', 'gelo'].map((g) => `<a href="?regiao=${g}&cena=0">${g}</a>`).join('') + '<br>' + CENAS.map((q, i) => `<a href="?regiao=${reg}&cena=${i}">${q.nome}</a>`).join('');
+  let ant = 0, t = 0; r.setAnimationLoop((m) => { const dt = Math.min(0.1, (m - ant) / 1000); ant = m; t += dt; quadro(dt, 0.5 - 0.5 * Math.cos(t * 0.5)); });
+}
+window.tri = () => r.info.render.triangles; window.ok = 1;
+</script></html>

@@ -16,7 +16,18 @@ Quatro regiões, cada uma com uma cidade principal e quatro mapas em volta. São
 9. Entre cidades se viaja com a **mulher do teleporte**, presente em todas. Cada cidade abre num nível mínimo [ASSUMPTION].
 10. Toda cidade tem os mesmos ofícios no centro (teleporte, vendedor de armas, Aprimorador), com aparência, roupa e falas do lugar. Cada morador tem uma frase própria sobre o ambiente.
 
+## Pedido do dono para as regiões 2, 3 e 4 (25/12)
+- **Cidade:** quadrada, do mesmo tamanho da Fronteira, com 4 saídas parecidas e sem monstros. Por dentro cada uma tem outro formato: nada de repetir a praça redonda com fonte no meio.
+- **Moradores:** os mesmos, com os mesmos nomes e ofícios, em lugares parecidos (centro, cantos, guardas nas saídas). Mudam a roupa e as falas, que tratam do que existe em volta daquela cidade.
+- **Mapas em volta:** cada um parece continuação da saída da cidade, com caminhos próprios. Nenhum repete a floresta nem outra região. Certos lugares só se alcançam por cima ou por trás das rochas.
+- **Deserto:** casas árabes e egípcias, túnicas e turbantes; fora, dunas, rochas secas, pirâmides só com a ponta para fora, locas de areia, buracos que entram em pedras de tumba, quase tudo em tom de areia.
+- **Lava:** cidade de pedra vulcânica cinza cortada em blocos, roupas com partes de metal e proteção; fora, pequenos vulcões escorrendo, riozinhos de lava e pontes de metal.
+- **Gelo:** cidade branca e azul-clara com iglus e prédios, moradores com roupa de frio; fora, iglus abandonados com lanças, sinais de guerra e despenhadeiros de gelo.
+- **Entrega:** um print de cada lugar por região, na ordem deserto, lava, gelo, e seguir direto para a próxima.
+
 ## Nomes e temas
+Nomes provisórios, do diretor: cidade 2 **Miragem** (`miragem`), com Dunas Douradas (`dunas`, cima), Rochedos do Vento (`rochedos`, direita), Vale das Tumbas (`tumbas`, baixo) e Pirâmides Soterradas (`piramides`, esquerda). Cidade 3 **Cinzal** (`cinzal`). Cidade 4 **Alvorada Branca** (`alvorada`).
+
 A primeira cidade se chama **Fronteira**, e os mapas em volta são a Região Norte, Leste, Sul e Oeste da Fronteira, além do nome próprio. O mato tem fauna e lenda brasileiras; o deserto, bichos de deserto; a obscura, criaturas de lava; o gelo, animais polares virados monstro. Nome de bicho: animal mais característica, como Foca-Sangrenta.
 
 ## Regiões
@@ -39,13 +50,14 @@ A primeira cidade se chama **Fronteira**, e os mapas em volta são a Região Nor
 | 13 a 16 | Gelo | idem | 78 a 99 | bichos do gelo misturados com monstro, violentos e feridos de guerra: urso polar ensanguentado, foca sem um braço se arrastando, e outros; chefe final Boiúna de Gelo 99, única serpente gigante do jogo |
 
 ## Ordem de construção
-Região 1 completa primeiro. Depois cidade 2 com o teleporte e seus 4 mapas, e assim por diante. Uma região por vez, aprovada pelo dono antes da próxima.
+Região 1 completa primeiro. Depois cidade 2 com o teleporte e seus 4 mapas, e assim por diante. Os cenários das regiões 2, 3 e 4 seguem direto, com prints ao dono no fim de cada uma (autorizado em 25/12). Os monstros delas vêm depois.
 
 ## Open questions
-- Nomes das cidades 2, 3 e 4.
+- O dono aprova os nomes provisórios das cidades 2, 3 e 4?
 - O vendedor de armas precisa de moedas: quanto cada monstro dá e quanto custa cada arma.
 
 ## History
 - 2026-12-25: criado a partir do pedido do dono.
 - 2026-12-25: placas, guia, mistura e tamanho dos monstros, relevo e trilhas próprias.
 - 2026-12-25: um chefe por região, nenhum monstro repetido, Boitatá de fogo sai, cidade Fronteira.
+- 2026-12-25: detalhes do dono para as regiões 2, 3 e 4; construção seguida das três.
