@@ -39,13 +39,50 @@ function criarAlto(q) {
   };
 }
 
+// Rocha ou patamar de contorno livre: q.p são os cantos, em volta. Mesmas funções do trecho alto, com estas diferenças:
+// base: nível do pé (patamar em cima de patamar vem ANTES do de baixo na lista). Sem SUBIDA, é rocha onde não se pisa.
+// SUBIDA.em: ponto [x, z] perto da beira onde a rampa encosta.
+function criarPoligono(q) {
+  const n = q.p.length, V = [], base = q.base || 0, forte = 1.7 * (q.torto ?? 1), volta = 2 * Math.PI;
+  for (let i = 0; i < n; i++) { // contorno suave e fechado, com a beira gasta
+    const [a, b, c, d] = [-1, 0, 1, 2].map((k) => q.p[(i + k + n) % n]), m = Math.max(1, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / 1.3));
+    for (let k = 0; k < m; k++) {
+      const t = k / m, [x, z] = [0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t));
+      V.push([x + (ruido(x / 2.4 + 3, z / 2.4 + q.semente) - 0.5) * forte, z + (ruido(x / 2.4 + 9, z / 2.4 + 5 + q.semente) - 0.5) * forte]);
+    }
+  }
+  const N = V.length, anda = [0]; let area = 0;
+  V.forEach((v, i) => { const w = V[(i + 1) % N]; anda.push(anda[i] + Math.hypot(w[0] - v[0], w[1] - v[1])); area += v[0] * w[1] - w[0] * v[1]; });
+  const giro = Math.sign(area), xs = V.map((v) => v[0]), zs = V.map((v) => v[1]), X0 = Math.min(...xs), X1 = Math.max(...xs), Z0 = Math.min(...zs), Z1 = Math.max(...zs);
+  const normal = (j) => { const p = V[(j + N - 1) % N], s = V[(j + 1) % N], h = Math.hypot(s[0] - p[0], s[1] - p[1]) || 1; return [((s[1] - p[1]) / h) * giro, (-(s[0] - p[0]) / h) * giro]; };
+  const beira = (t, fora = 0) => { const l = ((((t / volta) % 1) + 1) % 1) * anda[N]; let i = 0; while (i < N - 1 && anda[i + 1] <= l) i++; const a = V[i], b = V[(i + 1) % N], k = (l - anda[i]) / (anda[i + 1] - anda[i] || 1), u = normal(i), w = normal((i + 1) % N); return [0, 1].map((j) => a[j] + (b[j] - a[j]) * k + (u[j] + (w[j] - u[j]) * k) * fora); };
+  const d = (x, z) => { // negativo = em cima; longe da caixa basta uma conta por alto
+    const longe = Math.max(X0 - x, x - X1, Z0 - z, z - Z1); if (longe > 8) return longe;
+    let m = 99, c = false; for (let i = 0, j = N - 1; i < N; j = i++) { const a = V[i], b = V[j]; m = Math.min(m, distSeg(x, z, a, b)); if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c; }
+    return c ? -m : m;
+  };
+  const S = q.SUBIDA, comum = { ...q, base, poligono: true, beira, d, n: Math.round(anda[N] / 1.15) };
+  if (!S) return { ...comum, covas: [], alem: 0, naSubida: () => [-9, 9], longe: d, altura: (x, z) => (d(x, z) < 0 ? q.h : null), fecha: (x, z) => (d(x, z) < 0.95 ? true : null) };
+  let t0 = 0, perto = 99; for (let k = 0; k < 720; k++) { const t = (k / 720) * volta, [x, z] = beira(t), m = Math.hypot(x - S.em[0], z - S.em[1]); if (m < perto) { perto = m; t0 = t; } }
+  const B = beira(t0, -0.5), dx = Math.sin(S.rumo), dz = Math.cos(S.rumo), pe = [B[0] + dx * S.comp, B[1] + dz * S.comp], alem = 1 + 1.9 / S.comp;
+  const naSubida = (x, z) => [1 - ((x - B[0]) * dx + (z - B[1]) * dz) / S.comp, (x - B[0]) * dz - (z - B[1]) * dx];
+  return {
+    ...comum, covas: q.covas || [], topo: B, pe, naSubida, alem, longe: (x, z) => Math.min(d(x, z), distSeg(x, z, B, pe) - S.l / 2 - 0.35),
+    altura(x, z) { if (d(x, z) < 0) return q.h; const [t, w] = naSubida(x, z); return t >= 0 && t <= alem && Math.abs(w) <= S.l / 2 + 0.35 ? base + (q.h - base) * Math.min(1, t) : null; },
+    fecha(x, z) { const [t, w] = naSubida(x, z), s = d(x, z); if (t > -0.12 && t <= alem && Math.abs(w) <= S.l / 2) return false; return Math.abs(s) < 0.95 || (s > 0 && t > 0.1 && t <= alem && Math.abs(w) < S.l / 2 + 1.1) ? true : null; },
+  };
+}
+
 export function criarPlanta(D) {
   const { ZONAS, AGUA = -0.42, naAgua, PONTES = [], RODA = { x: -999, z: -999, r: 0 } } = D, lado = LADOS[D.lado], muro = D.muro ?? 8, muroL = D.muroL ?? 21; // distância da muralha até a borda e quanto ela vai para cada lado
   const [px, pz] = lado.volta(40, 3), [ix, iz] = lado.volta(40, 6), PORTAL = { x: px, z: pz }, inicio = { x: ix, z: iz };
   const larga = D.muroL ? muroL + 6 : 14;
-  const ALTOS = (D.ALTOS || []).map(criarAlto), doAlto = (x, z) => Math.min(99, ...ALTOS.map((q) => q.longe(x, z)));
+  const ALTOS = (D.ALTOS || []).map((q) => (q.p ? criarPoligono(q) : criarAlto(q))), doAlto = (x, z) => Math.min(99, ...ALTOS.map((q) => q.longe(x, z)));
   const PLACAS = [[D.id, D.placa || [37.5, 8.5]], ['cidade', D.placaCidade || [37.5, 4.5]]].map(([id, [u, v]]) => { const [x, z] = lado.volta(Math.floor(u), Math.floor(v)); return { id, x, z }; });
   const limpo = D.limpo || (() => false);
+  const GRANDES = D.GRANDES || [], fechado = D.fechado || GRANDES.length ? (x, z, folga) => !!D.fechado?.(x, z, folga) || GRANDES.some((g) => Math.hypot(g.x - x, g.z - z) < g.fecho + folga) : null; // GRANDES: peças de lugar certo, { t, x, z, fecho, r, ... }
+  const emCima = (x, z, m) => ALTOS.every((q) => q.longe(x, z) >= m || (q.poligono && q.SUBIDA && q.d(x, z) < -m)); // chão firme, longe de beira
+  const ingreme = (x, z) => !!D.ingreme && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => Math.abs(relevo(x + i, z + j) - relevo(x, z)) > D.ingreme); // face de duna que não se sobe
 
   // Quanto cada zona manda em (x, z): 0 a 1, com beira torta.
   const pesos = (x, z) => {
@@ -93,7 +130,7 @@ export function criarPlanta(D) {
       let melhor = null, nota = -1;
       for (let k = 0; k < (D.CLAREIRAS?.length || 900); k++) {
         const [x, z] = D.CLAREIRAS?.[k] || [5 + Math.floor(r() * 70), 5 + Math.floor(r() * 70)], a = x + 0.5, b = z + 0.5;
-        if (naAgua(a, b) < 2.4 || limpo(a, b) || D.fechado?.(a, b, 2.5) || doAlto(a, b) < 2.6 || Math.hypot(x - inicio.x, z - inicio.z) < 9.5) continue;
+        if (naAgua(a, b) < 2.4 || limpo(a, b) || fechado?.(a, b, 2.5) || !emCima(a, b, 2.6) || (D.ingreme && [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([i, j]) => ingreme(a + i, b + j))) || Math.hypot(x - inicio.x, z - inicio.z) < 9.5) continue;
         const n = Math.min(...[...fixas, ...novas].map((c) => Math.hypot(c.x - x, c.z - z)), D.CHEFE ? Math.hypot(D.CHEFE.x - x, D.CHEFE.z - z) - 5 : 99, 40);
         if (n > nota) { nota = n; melhor = { x, z }; }
       }
@@ -131,17 +168,18 @@ export function criarPlanta(D) {
   const amontoado = (x, z) => !!D.bosque && naAgua(x, z) > 1.6 && !limpo(x, z) && beiraDaTrilha(x, z) > 1.3 && longeDeCova(x, z, 4) && doAlto(x, z) > 1.5 && Math.hypot(x - inicio.x, z - inicio.z) > 6 && elos.every(([a, b]) => distSeg(x, z, a, b) > 1.7) && D.bosque(x, z);
   cadaUm((cx, cz) => { // água, pontes, beira do mapa e amontoados de árvore
     const p = PONTES.find((q) => { const [d, w] = naPonte(q, cx, cz); return Math.abs(d) < q.r + (q.plano ? -0.3 : 0.6) && Math.abs(w) < q.l / 2 + 1.1; }), x = cx - 0.5, z = cz - 0.5, [u, v] = lado.local(cx, cz);
-    if (Math.min(x, z, TAM - 1 - x, TAM - 1 - z) < 1 + 1.4 * ruido(x / 3, z / 3) && !(v < 4 && Math.abs(u - 40.5) < 2)) return true;
+    if (Math.min(x, z, TAM - 1 - x, TAM - 1 - z) < 1 + (D.beira ?? 1.4) * ruido(x / 3, z / 3) && !(v < (D.beira ? 6 : 4) && Math.abs(u - 40.5) < 2)) return true;
     if (PLACAS.some((q) => q.x === x && q.z === z)) return true;
     for (const q of ALTOS) { const f = q.fecha(cx, cz); if (f !== null) return f; }
     if (p) return Math.abs(naPonte(p, cx, cz)[1]) > p.l / 2;
-    return altura(cx, cz) < AGUA + 0.12 || naAgua(cx, cz) < 0.35 || amontoado(cx, cz) || D.fechado?.(cx, cz, 0);
+    return altura(cx, cz) < AGUA + 0.12 || naAgua(cx, cz) < 0.35 || amontoado(cx, cz) || fechado?.(cx, cz, 0) || ingreme(cx, cz);
   });
-  D.antes?.({ cadaUm, fecha, poe });
+  for (const g of GRANDES) coisas.push({ r: 0, v: 0.5, grande: true, ...g });
+  D.antes?.({ cadaUm, fecha, poe, ALTOS });
   // peças grandes que dão a cara de cada área: [peça, quantas, raio que fecha, espaço em volta, até onde da água]
   for (const q of ZONAS) for (const [t, n, fecho, folga = 2.6, agua = 99] of q.marcos || []) for (let k = 0, i = 0; k < n && i < 600; i++) {
     const x = q.x + (rnd() * 2 - 1) * q.rx, z = q.z + (rnd() * 2 - 1) * q.rz;
-    if (x < 3 || z < 3 || x > 77 || z > 77 || solo(x, z).dono !== q || limpo(x, z)) continue;
+    if (x < 3 || z < 3 || x > 77 || z > 77 || solo(x, z).dono !== q || limpo(x, z) || ALTOS.some((a) => a.poligono && !a.SUBIDA && a.d(x, z) < 1)) continue;
     if (agua < 99 && naAgua(x, z) > agua && rnd() < 0.8) continue;
     if (poe(t, x, z, { fecho, folga })) k++;
   }
@@ -152,7 +190,7 @@ export function criarPlanta(D) {
     const x = 1 + rnd() * 78, z = 1 + rnd() * 78;
     if (limpo(x, z)) continue;
     const s = solo(x, z), b = !livre(Math.floor(x), Math.floor(z));
-    if (b) { if (naAgua(x, z) > 1.4 && daRoda(x, z) > RODA.r + 1.6 && !D.fechado?.(x, z, 1)) poe(quemNasce(x, z, rnd()), x, z, { folga: 1.7 }); continue; }
+    if (b) { if (ALTOS.some((q) => q.poligono && !q.SUBIDA && q.d(x, z) < 1) && rnd() > 0.02) continue; if (naAgua(x, z) > 1.4 && daRoda(x, z) > RODA.r + 1.6 && !fechado?.(x, z, 1) && !(D.ingreme && Math.min(x, z, TAM - x, TAM - z) > 3)) poe(quemNasce(x, z, rnd()), x, z, { folga: 1.7 }); continue; }
     if (rnd() < (s.divisa ? chDivisa : chMeio)) poe(rnd() < 0.8 ? quemNasce(x, z, rnd()) : rnd() < 0.5 ? 'pedra' : 'arbusto', x, z, { folga: s.divisa ? 2.1 : 3.2 });
     else if (rnd() < 0.08) poe(miudos[i % 4], x, z, { fecho: 0, folga: 1.1 });
   }
@@ -162,7 +200,7 @@ export function criarPlanta(D) {
   const mata = []; // além da borda, só para olhar
   for (let z = -MARGEM; z < TAM + MARGEM; z += 2.7) for (let x = -MARGEM; x < TAM + MARGEM; x += 2.7) {
     const cx = x + rnd() * 2, cz = z + rnd() * 2, p = fora(cx, cz), [u, v] = lado.local(cx, cz);
-    if (p < 0.7 || p > 18 || naAgua(cx, cz) < 1.5 || beiraDaTrilha(cx, cz) < 1.5 || (v < 0 && v > -muro - 3 && Math.abs(u - 40) < muroL + 3) || D.fechado?.(cx, cz, 1)) continue;
+    if (p < 0.7 || p > 18 || naAgua(cx, cz) < 1.5 || beiraDaTrilha(cx, cz) < 1.5 || (v < 0 && v > -muro - 3 && Math.abs(u - 40) < muroL + 3) || fechado?.(cx, cz, 1)) continue;
     if (rnd() < (D.mata ?? 0.42)) mata.push({ x: cx, z: cz, r: rnd() * 6.28, v: rnd(), t: quemNasce(cx, cz, rnd()) });
   }
 
@@ -179,11 +217,11 @@ export function criarPlanta(D) {
     }
     return d;
   }
-  { const d = busca(inicio.x, inicio.z); for (let k = 0; k < d.length; k++) if (d[k] < 0) passa[k] = 0; } // ilha vira bloqueado
+  { const d = busca(inicio.x, inicio.z); for (let k = 0; k < d.length; k++) if (d[k] < 0) passa[k] = 0; if (D.GRANDES) for (let k = covas.length - 1; k >= 0; k--) if (!livre(covas[k].x, covas[k].z)) covas.splice(k, 1); } // ilha vira bloqueado; cova presa atrás de rocha ou duna sai
   const anda = (x, z) => livre(Math.floor(x), Math.floor(z));
   return {
     D, TAM, MARGEM, AGUA, PORTAL, inicio, ZONAS, covas, solo, TRILHAS, beiraDaTrilha, naAgua, PONTES, arco, naPonte, fora, daRoda, RODA, relevo, altura, coisas, mata, ALTOS, PLACAS, busca, anda, ruido, sorteio, gira: lado.gira, muro, muroL,
-    portais: [{ ...PORTAL, para: 'capital', chega: D.VOLTA }],
-    pontos: [{ nome: `Entrada: ${D.nome}`, ...inicio }, ...PONTES.map((p) => ({ nome: p.nome, x: Math.floor(p.x), z: Math.floor(p.z) })), ...ALTOS.map((q) => ({ nome: q.nome, x: q.covas[0][0], z: q.covas[0][1] })), ...D.pontos({ covas })],
+    portais: [{ ...PORTAL, para: D.cidade || 'capital', chega: D.VOLTA }],
+    pontos: [{ nome: `Entrada: ${D.nome}`, ...inicio }, ...PONTES.map((p) => ({ nome: p.nome, x: Math.floor(p.x), z: Math.floor(p.z) })), ...ALTOS.filter((q) => q.covas.length).map((q) => ({ nome: q.nome, x: q.covas[0][0], z: q.covas[0][1] })), ...D.pontos({ covas })],
   };
 }

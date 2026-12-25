@@ -39,8 +39,9 @@ Image.fromarray(c).save(sys.argv[2],lossless=True,exact=True,quality=100,method=
   fs.unlinkSync(tmp);
   }
   // só troca o arquivo depois de pronto: quem estiver com o jogo aberto nunca pega folha pela metade
-  fs.writeFileSync(json + '.tmp', JSON.stringify(r.dados));
-  for (const f of [...webps, json]) { fs.renameSync(f + '.tmp', f); t += fs.statSync(f).size; }
+  // roupa de região usa os dados da figura de base: mesmo corpo, mesmas poses, mesmos encaixes
+  if (!r.traje) fs.writeFileSync(json + '.tmp', JSON.stringify(r.dados));
+  for (const f of [...webps, ...(r.traje ? [] : [json])]) { fs.renameSync(f + '.tmp', f); t += fs.statSync(f).size; }
   total += t;
   console.log(id, (t / 1024).toFixed(0) + ' KB', JSON.stringify(r.medida), 'passo', r.dados.estados.andando.passo);
 }

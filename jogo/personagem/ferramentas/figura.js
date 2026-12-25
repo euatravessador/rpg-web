@@ -147,6 +147,7 @@ export class Figura {
   // Mecha deitada no crânio: sai do redemoinho (atrás do topo) e desce até `ate` (y local),
   // no ângulo fi. abre = quanto a ponta foge da cabeça; torce = desvio de fi na ponta.
   mecha({ fi, ate, larg = 4, volume = 1.14, abre = 0, torce = 0, de = 0, grosso = 0.5, tom = 0, solta = 1, mat = 'cabelo' }) {
+    if (this.p.coberto) { volume = Math.min(volume, 1.1); abre *= 0.4; grosso *= 0.4; } // cabelo achatado debaixo de turbante ou véu
     const an = this.pose.andar ? 1 : 0, fa = (this.pose.fase - 0.125) * TAU, W = this.Mc, f = V(), t = V(), q = V(), la = V(), n = V();
     const topo = V(0, 11.6 * volume, -3.2), C = V(0, M.cranio, 0), F = fi * TAU;
     const pt = (v, r) => {
@@ -202,7 +203,7 @@ export class Figura {
     return this.m.grade(56, 26, (u, v, r) => {
       const y = lerp(67.4, y0, v), s = Math.sin(u * TAU), c = Math.cos(u * TAU), k = 1 + 0.045 * suave(0.2, 1, v) * Math.cos(u * TAU * (op.pregas || 8) + 1);
       const [a] = tabela([[18, raio], [48, 16], [57, 15.4], [62, 13.8], [65, 10.8], [67.4, 5]], y), [b] = tabela([[18, raio * 0.9], [48, 10.6], [57, 9.4], [62, 8.6], [65, 7], [67.4, 4.6]], y);
-      const baixo = suave(50, 18, y) * an; r.set(s * a * L * k + 1.2 * baixo * Math.sin(fa), y + (op.barra ? op.barra(u) * v : 0), c * b * L * k - baixo * (3 + 1.2 * Math.sin(fa * 2)) - 0.4);
+      const baixo = suave(50, 18, y) * an, fundo = lerp(1, op.fundo || 1, suave(63, 54, y)); r.set(s * a * L * k + 1.2 * baixo * Math.sin(fa), y + (op.barra ? op.barra(u) * v : 0), c * b * L * k * fundo - baixo * (3 + 1.2 * Math.sin(fa * 2)) - 0.4);
       this.dobrar(r);
     }, { tipo: 'dobra', ...op });
   }

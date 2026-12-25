@@ -1,0 +1,42 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Teste: tumbas</title><style>body{margin:0;overflow:hidden;background:#a9d4ee}canvas{display:block;touch-action:none}#i{position:fixed;left:8px;top:8px;font:12px sans-serif;color:#fff;background:#0007;padding:4px 8px;border-radius:6px}</style>
+<div id="i">carregando</div>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.js","three/addons/":"../../vendor/three/addons/"}}</script>
+<script type="module">
+// Arraste para passear, dois dedos ou botão direito para girar. ?parado=1 desliga o laço (usado nas fotos).
+import * as THREE from 'three';
+import { criarTumbas } from './tumbas.js';
+const parado = new URLSearchParams(location.search).has('parado');
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: parado });
+r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+document.body.append(r.domElement);
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#c6d3d9');
+const cam = new THREE.PerspectiveCamera(30, 1, 1, 400);
+const t0 = performance.now(), c = await criarTumbas(THREE); cena.add(c.grupo);
+const boneco = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.8, 12), new THREE.MeshLambertMaterial({ color: '#ff3b8d' })); cena.add(boneco);
+const alvo = { x: c.inicio.x + 0.5, z: c.inicio.z + 0.5, giro: 0 };
+function olha(x, z, giro = 0, dist = 28, incl = 50) {
+  const y = c.altura(x, z), a = incl * Math.PI / 180, h = Math.cos(a) * dist;
+  boneco.position.set(x, y + 0.9, z);
+  cam.position.set(x + Math.sin(giro) * h, y + 0.9 + Math.sin(a) * dist, z + Math.cos(giro) * h); cam.lookAt(x, y + 0.9, z);
+}
+function tam() { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', tam); tam();
+window.T = { c, r, cena, cam, boneco, THREE, foto(x, z, g, d, i) { olha(x, z, g, d, i); c.atualizar(0.3); r.render(cena, cam); return { ...r.info.render }; }, ms: performance.now() - t0 };
+const info = document.getElementById('i');
+if (parado) info.remove(); else {
+  const p = new Map();
+  r.domElement.onpointerdown = (e) => p.set(e.pointerId, e.button); addEventListener('pointerup', (e) => p.delete(e.pointerId)); addEventListener('pointercancel', (e) => p.delete(e.pointerId));
+  addEventListener('pointermove', (e) => {
+    if (!p.has(e.pointerId)) return;
+    if (p.size > 1 || p.get(e.pointerId) === 2) { alvo.giro -= e.movementX * 0.006; return; }
+    const s = 0.035, a = -e.movementX * s, b = -e.movementY * s;
+    alvo.x = Math.min(79, Math.max(1, alvo.x + a * Math.cos(alvo.giro) + b * Math.sin(alvo.giro))); alvo.z = Math.min(79, Math.max(1, alvo.z - a * Math.sin(alvo.giro) + b * Math.cos(alvo.giro)));
+  });
+  addEventListener('contextmenu', (e) => e.preventDefault());
+  let q = 0, u = performance.now(), ant = u;
+  r.setAnimationLoop((t) => { c.atualizar(Math.min(0.1, Math.max(0, t - ant) / 1000)); ant = t; olha(alvo.x, alvo.z, alvo.giro); r.render(cena, cam);
+    if (++q % 30 === 0) { info.textContent = `${Math.round(30000 / (t - u))} qps · ${r.info.render.calls} desenhos · ${Math.round(r.info.render.triangles / 1000)} mil tri · ${c.anda(alvo.x, alvo.z) ? 'pisa' : 'não pisa'} ${alvo.x | 0},${alvo.z | 0} ${c.area(alvo.x, alvo.z)}`; u = t; } });
+}
+document.title = 'pronto';
+</script></html>

@@ -6,6 +6,12 @@ export const LISTA = [
   'cavaleiro', 'maga', 'cacadora', 'guarda', 'moradora',
   'andarilho', 'barbaro', 'comerciante', 'sabio', 'aprendiz',
 ];
+// Só baixam quando alguém usa: a figura nova e a roupa de cada região, `<figura>-<regiao>`, que aproveita
+// os dados (.json) da figura de base e troca apenas a folha.
+export const SOB_DEMANDA = [
+  'teleporte',
+  ...['guarda', 'cavaleiro', 'comerciante', 'moradora', 'sabio', 'cacadora', 'aprendiz', 'barbaro', 'andarilho', 'maga', 'teleporte'].map((f) => `${f}-deserto`),
+];
 
 const ALTURA = 1.8;        // unidades do mundo, do pé à cabeça
 const ADIANTE = 0.35;      // folga de profundidade para o pé não sumir no chão
@@ -55,13 +61,20 @@ export async function carregarBonecos(THREE) {
   }
 
   const tipos = new Map();
-  await Promise.all(LISTA.map(async (id) => {
+  const novoTipo = (id, dados, material) => tipos.set(id, { id, dados, material, folhas: new Map(), pedidos: new Map() });
+  await Promise.all([...LISTA, 'teleporte'].map(async (id) => {
     const [material, dados] = await Promise.all([
-      carregarFolha(id, true),
+      LISTA.includes(id) ? carregarFolha(id, true) : null,
       fetch(url(`${id}.json`)).then((r) => { if (!r.ok) throw new Error(`Boneco sem dados: ${id}`); return r.json(); }),
     ]);
-    tipos.set(id, { dados, material, folhas: new Map(), pedidos: new Map() });
+    novoTipo(id, dados, material);
   }));
+  for (const id of SOB_DEMANDA) if (!tipos.has(id)) novoTipo(id, tipos.get(id.slice(0, id.lastIndexOf('-'))).dados, null);
+
+  // Folha principal de quem é sob demanda. Sem rede, tenta de novo até chegar.
+  const vestir = (tipo) => (tipo.vindo ??= (async () => {
+    while (!tipo.material) try { tipo.material = await carregarFolha(tipo.id, true); } catch { await new Promise((r) => setTimeout(r, 3000)); }
+  })());
 
   // sombra oval cinza, única, repartida por todos
   const N = 64, px = new Uint8Array(N * N * 4);
@@ -84,17 +97,21 @@ export async function carregarBonecos(THREE) {
     return tipo.pedidos.get(nome);
   }
 
+  function tipoDe(id) {
+    const tipo = tipos.get(id);
+    if (!tipo) throw new Error(`Boneco desconhecido: ${id}`);
+    return tipo;
+  }
+
   const giroPai = new THREE.Quaternion(), onde = new THREE.Vector3();
 
   function criar(id) {
-    const tipo = tipos.get(id);
-    if (!tipo) throw new Error(`Boneco desconhecido: ${id}`);
-    const { dados, material } = tipo, lado = dados.quadro * ALTURA / dados.alturaPx;
+    const tipo = tipoDe(id), { dados } = tipo, lado = dados.quadro * ALTURA / dados.alturaPx;
 
     const objeto = new THREE.Group(); objeto.name = `boneco-${id}`;
     const geo = new THREE.PlaneGeometry(lado, lado);
     geo.translate((0.5 - dados.pes.x / dados.quadro) * lado, (dados.pes.y / dados.quadro - 0.5) * lado, 0);
-    const figura = new THREE.Mesh(geo, material); figura.renderOrder = 2; figura.name = 'figura';
+    const figura = new THREE.Mesh(geo, tipo.material ?? undefined); figura.renderOrder = 2; figura.name = 'figura';
     const sombra = new THREE.Mesh(geoSombra, matSombra); sombra.renderOrder = 1; sombra.position.y = 0.03; sombra.name = 'sombra';
     objeto.add(sombra, figura);
 
@@ -107,7 +124,8 @@ export async function carregarBonecos(THREE) {
       visto = folha ? acao : estado;
       const e = dados.estados[visto], q = folha ? Math.min(e.quadros - 1, Math.floor(tempo * e.fps)) : Math.floor(fase * e.quadros) % e.quadros, c = e.coluna + q;
       quadro = q;
-      const m = folha || material;
+      const m = folha || tipo.material;
+      if (!(figura.visible = !!m)) return; // folha a caminho: por enquanto só a sombra
       if (c === coluna && direcao === linha && figura.material === m) return;
       coluna = c; linha = direcao; figura.material = m;
       const colunas = folha ? e.quadros : dados.colunas;
@@ -116,7 +134,7 @@ export async function carregarBonecos(THREE) {
       const u0 = (c + f) / colunas, u1 = (c + 1 - f) / colunas, v1 = 1 - (linha + f) / 8, v0 = 1 - (linha + 1 - f) / 8;
       const uv = geo.attributes.uv; uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0); uv.needsUpdate = true;
     }
-    desenhar();
+    desenhar(); vestir(tipo);
 
     return {
       objeto,
@@ -160,5 +178,6 @@ export async function carregarBonecos(THREE) {
       encaixe: (ponto) => dados.encaixes[visto][direcao][quadro][ponto],
     };
   }
-  return { criar };
+  // Espera as folhas destes ids, para a cidade já abrir com todo mundo vestido.
+  return { criar, preparar: (ids) => Promise.all(ids.map((id) => vestir(tipoDe(id)))) };
 }

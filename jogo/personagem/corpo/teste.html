@@ -2,9 +2,9 @@
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#9fd0ea;touch-action:none}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"../../vendor/three/three.module.js","three/addons/":"../../vendor/three/addons/"}}</script>
 <body><script type="module">
-// Arraste para girar a câmera. ?foto=1.2 para num instante; &encaixe mostra mão (rosa) e costas (verde); &giro=graus
+// Arraste para girar a câmera. ?regiao=deserto mostra as roupas de lá. ?foto=1.2 para num instante; &encaixe mostra mão (rosa) e costas (verde); &giro=graus
 import * as THREE from 'three';
-import { LISTA, carregarBonecos } from './bonecos.js';
+import { LISTA, SOB_DEMANDA, carregarBonecos } from './bonecos.js';
 const op = new URLSearchParams(location.search);
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: op.has('foto') });
 r.setPixelRatio(Math.min(2, devicePixelRatio)); document.body.append(r.domElement);
@@ -15,9 +15,10 @@ x.fillStyle = '#8fbf6a'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#86b562'; x.
 const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(15, 15); t.colorSpace = THREE.SRGBColorSpace;
 cena.add(new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: t })));
 const muro = new THREE.Mesh(new THREE.BoxGeometry(5, 2, 1), new THREE.MeshLambertMaterial({ color: '#c9b79a' })); muro.position.set(0, 1, -4.5); cena.add(muro);
-const { criar } = await carregarBonecos(THREE);
+const { criar, preparar } = await carregarBonecos(THREE);
 const cam = new THREE.PerspectiveCamera(30, 1, 1, 100); let giro = (+op.get('giro') || 0) * Math.PI / 180;
-const lista = LISTA.map((id, i) => { const b = criar(id); cena.add(b.objeto); return { b, i, x: (i % 4) * 1.7 - 2.55, z: Math.floor(i / 4) * 2.3 - 2.2 }; });
+const ids = op.has('regiao') ? SOB_DEMANDA.filter((id) => id.endsWith('-' + op.get('regiao'))) : LISTA; await preparar(ids);
+const lista = ids.map((id, i) => { const b = criar(id); cena.add(b.objeto); return { b, i, x: (i % 4) * 1.7 - 2.55, z: Math.floor(i / 4) * 2.3 - 2.2 }; });
 const extra = criar('aventureiro'); extra.objeto.position.set(0, 0, -3.72); cena.add(extra.objeto); // encostado no muro
 const roda = criar('aventureiro'); cena.add(roda.objeto);
 const pontos = [];

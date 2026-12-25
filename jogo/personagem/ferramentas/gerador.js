@@ -1,6 +1,6 @@
 // Gera a folha de um boneco: veste a figura em cada pose, gira nas 8 direções e pinta em pixel art.
 import * as THREE from 'three';
-import { PERSONAGENS } from './personagens.js';
+import { TODOS } from './trajes.js';
 import { Figura, M } from './figura.js';
 import { parado, andando } from './poses.js';
 import { ACOES, poseDeAcao } from './acoes.js';
@@ -51,7 +51,7 @@ function acoes(id, p, num, rampas, dados) {
   for (const [nome, a] of Object.entries(ACOES)) {
     const n = a.quadros.length, cv = document.createElement('canvas'), enc = Array.from({ length: 8 }, () => []), votos = { mao: [], mao2: [], costas: [] }; cv.width = L * n; cv.height = L * 8; const cx = cv.getContext('2d');
     for (let i = 0; i < n; i++) {
-      const f = new Figura(p, poseDeAcao(a, i), num); f.cabeca(); p.vestir(f); const geo = f.m.geometria(); geo.scale(f.escala, f.escala, f.escala);
+      const f = new Figura(p, poseDeAcao(a, i), num); f.cabeca(); p.vestir(f); p.cabelo?.(f); p.chapeu?.(f); const geo = f.m.geometria(); geo.scale(f.escala, f.escala, f.escala);
       for (const q of f.pernas) if (q.t.distanceTo(V(0, 5, 0).applyMatrix4(q.F)) > 0.6) console.log(`${nome} quadro ${i}: perna ${q.s > 0 ? 'esquerda' : 'direita'} não alcança o pé`);
       for (let dir = 0; dir < 8; dir++) {
         const giro = -dir * Math.PI / 4, im = pintar(geo, rampas, giro, olhos(f, giro, dir, num('olhos'))); cx.putImageData(new ImageData(im, L, L), i * L, dir * L);
@@ -68,13 +68,13 @@ function acoes(id, p, num, rampas, dados) {
 }
 
 window.gerar = async (id) => {
-  const p = PERSONAGENS.find((x) => x.id === id), cols = PARADO + ANDANDO, nomes = Object.keys(p.cores), rampas = nomes.map((n) => rampa(p.cores[n], n === 'olhos', p.contorno));
+  const p = TODOS.find((x) => x.id === id), cols = PARADO + ANDANDO, nomes = Object.keys(p.cores), rampas = nomes.map((n) => rampa(p.cores[n], n === 'olhos' || n === 'luz', p.contorno));
   nomes.forEach((n, i) => { if (/cabelo/.test(n)) rampas[i].cabelo = true; }); rampas.pele = nomes.indexOf('pele');
   const num = (n) => { const i = nomes.indexOf(n); if (i < 0) throw new Error(`${id}: cor ${n} não existe`); return i; };
   const cv = document.createElement('canvas'); cv.width = L * cols; cv.height = L * 8; const cx = cv.getContext('2d');
   const enc = { parado: Array.from({ length: 8 }, () => []), andando: Array.from({ length: 8 }, () => []) }, ordem = []; let topo = Q, fundo = 0, larg = 0;
   for (const [est, qtd, c0, pose] of [['parado', PARADO, 0, parado], ['andando', ANDANDO, PARADO, andando]]) for (let i = 0; i < qtd; i++) {
-    const f = new Figura(p, pose(i / qtd), num); f.cabeca(); p.vestir(f); const geo = f.m.geometria(); geo.scale(f.escala, f.escala, f.escala);
+    const f = new Figura(p, pose(i / qtd), num); f.cabeca(); p.vestir(f); p.cabelo?.(f); p.chapeu?.(f); const geo = f.m.geometria(); geo.scale(f.escala, f.escala, f.escala);
     for (let dir = 0; dir < 8; dir++) {
       const giro = -dir * Math.PI / 4, im = pintar(geo, rampas, giro, olhos(f, giro, dir, num('olhos')));
       for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) if (im[(y * L + x) * 4 + 3]) { topo = Math.min(topo, y / D); fundo = Math.max(fundo, y / D); larg = Math.max(larg, Math.abs(x / D - 63.5)); }
@@ -84,7 +84,7 @@ window.gerar = async (id) => {
     geo.dispose();
   }
   const dados = { id, nome: p.nome, quadro: Q, densidade: D, pixel: true, pes: { x: Q / 2, y: PES }, alturaPx: ALTURA_PX, colunas: cols, estados: { parado: { coluna: 0, quadros: PARADO, fps: 5 }, andando: { coluna: PARADO, quadros: ANDANDO, passo: PASSO, ritmo: RITMO } }, encaixes: enc };
-  return { folhas: { [id]: cv.toDataURL('image/png').slice(22), ...(id === 'aventureiro' && acoes(id, p, num, rampas, dados)) }, dados, medida: { topo, fundo, meiaLargura: larg } };
+  return { traje: !!p.traje, folhas: { [id]: cv.toDataURL('image/png').slice(22), ...(id === 'aventureiro' && acoes(id, p, num, rampas, dados)) }, dados, medida: { topo, fundo, meiaLargura: larg } };
 };
-window.IDS = PERSONAGENS.map((p) => p.id);
+window.IDS = TODOS.map((p) => p.id);
 window.ok = 1;

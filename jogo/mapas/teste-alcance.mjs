@@ -1,21 +1,27 @@
 // node jogo/mapas/teste-alcance.mjs [id do mapa para desenhar]
-// Confere os quatro campos e a volta de cada um: tudo o que se pisa é alcançável e ninguém é cercado por 4 bravos.
+// Confere os campos de cada cidade e a volta de cada um: tudo o que se pisa é alcançável e ninguém é cercado por 4 bravos.
 import * as C from './capital/planta.js';
 let ruins = 0;
 const falha = (t) => { ruins++; console.log('  FALHA', t); };
-const dc = C.busca(C.inicio.x, C.inicio.z);
-for (const ida of C.portais) {
-  const P = (await import(`./${ida.para}/planta.js`)).default, d = P.busca(P.inicio.x, P.inicio.z), passos = (p) => d[p.z * P.TAM + p.x], volta = P.portais[0];
+const CIDADES = { capital: C, miragem: await import('./miragem/planta.js').then((m) => m.default || m, () => null) }; // cidade que ainda não existe: confere só os mapas dela
+const FORA = { miragem: ['dunas', 'rochedos', 'tumbas', 'piramides'] };
+for (const [cidade, C] of Object.entries(CIDADES)) for (const ida of C?.portais || FORA[cidade].map((para) => ({ para }))) {
+  const P = (await import(`./${ida.para}/planta.js`).catch(() => ({}))).default; if (!P) { console.log(`\n${ida.para}: ainda não existe`); continue; }
+  const dc = C?.busca(C.inicio.x, C.inicio.z), d = P.busca(P.inicio.x, P.inicio.z), passos = (p) => d[p.z * P.TAM + p.x], volta = P.portais[0];
   const ok = (nome, p) => { if (!P.anda(p.x, p.z) || passos(p) < 0) falha(`${nome} ${p.x},${p.z}`); return passos(p); };
   console.log(`\n${P.D.nome} (${ida.para}): portal a ${ok('portal', P.PORTAL)} passos; ${P.pontos.map((p) => `${p.nome} ${ok(p.nome, p)}`).join(', ')}`);
   // os dois lados do portal combinam, ninguém nasce em cima dele, e na capital os dois pontos estão livres
+  if (volta.para !== cidade) falha('volta para ' + volta.para);
+  if (ida.chega) {
   if (ida.chega.x !== P.inicio.x || ida.chega.z !== P.inicio.z) falha('chegada no campo');
-  if (volta.para !== 'capital' || volta.chega.x !== ida.volta.x || volta.chega.z !== ida.volta.z) falha('volta para a capital');
+  if (volta.chega.x !== ida.volta.x || volta.chega.z !== ida.volta.z) falha(`volta: o mapa manda para ${volta.chega.x},${volta.chega.z} e a cidade espera ${ida.volta.x},${ida.volta.z}`);
   if (Math.hypot(P.inicio.x - P.PORTAL.x, P.inicio.z - P.PORTAL.z) < 2 || Math.hypot(ida.volta.x - ida.x, ida.volta.z - ida.z) < 2) falha('nasce em cima do portal');
-  for (const q of [ida, ida.volta]) if (!C.anda(q.x, q.z) || dc[q.z * C.TAM + q.x] < 0) falha(`capital ${q.x},${q.z}`);
-  console.log(`  capital: portal (${ida.x}, ${ida.z}) a ${dc[ida.z * C.TAM + ida.x]} passos da praça, volta (${ida.volta.x}, ${ida.volta.z}) a ${dc[ida.volta.z * C.TAM + ida.volta.x]}`);
-  const n = {}; P.covas.forEach((k) => { (n[k.especie] ||= []).push(ok('cova ' + k.especie, k)); });
-  for (const e in n) console.log('  ' + e.padEnd(18), n[e].length, 'bichos, de', Math.min(...n[e]), 'a', Math.max(...n[e]), 'passos');
+  for (const q of [ida, ida.volta]) if (!C.anda(q.x, q.z) || dc[q.z * C.TAM + q.x] < 0) falha(`${cidade} ${q.x},${q.z}`);
+  console.log(`  ${cidade}: portal (${ida.x}, ${ida.z}) a ${dc[ida.z * C.TAM + ida.x]} passos da praça, volta (${ida.volta.x}, ${ida.volta.z}) a ${dc[ida.volta.z * C.TAM + ida.volta.x]}`);
+  }
+  const n = {}; for (const t of P.TRILHAS) for (const [x, z] of t.s) if (P.D.GRANDES && x > 3 && z > 3 && x < 77 && z < 77 && !P.anda(x, z)) falha(`trilha tapada em ${x.toFixed(0)},${z.toFixed(0)}`);
+  P.covas.forEach((k) => { (n[k.especie] ||= []).push(ok('cova ' + k.especie, k)); });
+  for (const e in n) console.log('  ' + (e === 'null' ? 'a definir' : e).padEnd(18), n[e].length, 'bichos, de', Math.min(...n[e]), 'a', Math.max(...n[e]), 'passos');
   const total = P.covas.reduce((s, k) => s + k.quantos, 0); if (ida.para !== 'campo' && (total < 20 || total > 26)) falha('quantidade: ' + total);
   const livres = []; let longe = 0;
   for (let z = 0; z < P.TAM; z++) for (let x = 0; x < P.TAM; x++) if (P.anda(x, z)) {
