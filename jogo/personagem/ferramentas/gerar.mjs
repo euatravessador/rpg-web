@@ -1,11 +1,11 @@
-// Uso: node jogo/personagem/ferramentas/gerar.mjs [--so=id,id] [--densidade=1] [--saida=pasta]
+// Uso: node jogo/personagem/ferramentas/gerar.mjs [--so=id,id] [--saida=pasta]
 // Precisa de playwright-core (PLAYWRIGHT=pasta com node_modules), Chrome (CHROME=caminho) e Python com Pillow (para o WebP).
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const raiz = path.resolve(import.meta.dirname, '../../..');
 const arg = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')));
-const saida = path.resolve(arg.saida || path.join(raiz, 'jogo/personagem/corpo/folhas')), dens = +(arg.densidade || 1);
+const saida = path.resolve(arg.saida || path.join(raiz, 'jogo/personagem/corpo/folhas'));
 const { chromium } = createRequire((process.env.PLAYWRIGHT || '/home/claude/ferramentas') + '/')('playwright-core');
 const tipos = { '.js': 'text/javascript', '.html': 'text/html' };
 const srv = http.createServer((q, r) => {
@@ -21,14 +21,19 @@ await pg.waitForFunction('window.ok');
 fs.mkdirSync(saida, { recursive: true });
 let total = 0;
 for (const id of arg.so ? arg.so.split(',') : await pg.evaluate('IDS')) {
-  const r = await pg.evaluate(([i, d]) => window.gerar(i, d), [id, dens]);
+  const r = await pg.evaluate((i) => window.gerar(i), id);
   const tmp = path.join(saida, id + '.png'), webp = path.join(saida, id + '.webp');
   fs.writeFileSync(tmp, Buffer.from(r.png, 'base64'));
-  // 32 níveis por cor e 16 de transparência: não se nota no desenho e pesa menos da metade
-  execFileSync('python3', ['-c', `import sys
+  // a cor do contorno vaza um ponto para dentro do transparente, para a borda não escurecer nem clarear na tela
+  execFileSync('python3', ['-c', `import sys, numpy as np
 from PIL import Image
-im=Image.open(sys.argv[1]).convert('RGBA');n=lambda k:[round(round(x*k/255)*255/k) for x in range(256)]
-im.point(n(31)*3+n(15)).save(sys.argv[2],lossless=True,quality=100,method=6)`, tmp, webp]);
+a=np.array(Image.open(sys.argv[1]).convert('RGBA')); c=a.copy(); ok=a[...,3]>0
+for _ in range(2):
+  novo=ok.copy()
+  for d,e in ((0,1),(0,-1),(1,0),(-1,0)):
+    v=np.roll(ok,e,d)&~novo; c[v,:3]=np.roll(c,e,d)[v,:3]; novo|=v
+  ok=novo
+Image.fromarray(c).save(sys.argv[2],lossless=True,exact=True,quality=100,method=6)`, tmp, webp]);
   fs.unlinkSync(tmp); fs.writeFileSync(path.join(saida, id + '.json'), JSON.stringify(r.dados));
   const t = fs.statSync(webp).size + fs.statSync(path.join(saida, id + '.json')).size; total += t;
   console.log(id, (t / 1024).toFixed(0) + ' KB', JSON.stringify(r.medida), 'passo', r.dados.estados.andando.passo);

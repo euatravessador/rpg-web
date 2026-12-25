@@ -19,3 +19,12 @@
 A tarefa 2 inclui parado e andando porque os modelos já vêm animados; os próximos movimentos são do agente `movimentacao`.
 
 **Fora desta etapa:** monstros, combate, níveis, loja funcionando, online.
+
+## Pedidos do dono em 25/12
+
+| Tarefa | Agente | Como saber que ficou pronta | Situação |
+|---|---|---|---|
+| Bonecos na proporção e no tom do print dele (3 primeiros) | personagem | silhueta de cerca de 3,2 cabeças, corpo fino, pixel pintado | pronta, falta o dono aprovar |
+| Refazer os outros 8 no mesmo estilo | personagem | nenhum boneco antigo na cidade | fazendo |
+| Cores da cidade mais suaves e opacas | mapas | tom claro, pouca saturação | pronta, falta o dono aprovar |
+| Controles com o celular deitado | interface | direcional à esquerda, botões de poder à direita, arrastar skill para o botão; em pé segue o toque no chão; no computador só a barra F1 a F9 | fazendo |

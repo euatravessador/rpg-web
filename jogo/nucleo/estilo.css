@@ -1,5 +1,5 @@
 html, body {
-  margin: 0; position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: #a9d4ee;
+  margin: 0; position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: #c6d3d9;
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%; font: 600 15px/1.35 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: #fff6df;
 }

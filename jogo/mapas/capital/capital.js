@@ -35,10 +35,11 @@ export async function criarCapital(THREE) {
   const grupo = new THREE.Group();
   grupo.name = 'capital';
   const modelos = {};
-  const [atlas] = await Promise.all([
-    new THREE.TextureLoader().loadAsync(new URL('./modelos/hexagons_medieval.png', import.meta.url).href),
+  const [figura] = await Promise.all([
+    new THREE.ImageLoader().loadAsync(new URL('./modelos/hexagons_medieval.png', import.meta.url).href),
     ...ARQUIVOS.map(async ([n, a]) => { modelos[n] = await lerModelo(THREE, a); }),
   ]);
+  const atlas = new THREE.CanvasTexture(Tex.suavizarAtlas(figura));
   atlas.flipY = false; atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 4;
 
   const tempo = { value: 0 };
@@ -60,7 +61,7 @@ export async function criarCapital(THREE) {
       const base = a.pos.length / 3;
       for (let i = 0; i < p.pos.length; i += 3) {
         V.set(p.pos[i] + p.em[0], p.pos[i + 1] + p.em[1], p.pos[i + 2] + p.em[2]).applyMatrix4(m);
-        const pe = sombraPe ? 0.62 + 0.38 * Math.min(1, Math.max(0, V.y - chao) / 1.1) : 1;
+        const pe = sombraPe ? 0.74 + 0.26 * Math.min(1, Math.max(0, V.y - chao) / 1.1) : 1;
         a.pos.push(V.x, V.y, V.z);
         V.set(p.nor[i], p.nor[i + 1], p.nor[i + 2]).applyMatrix3(NM).normalize();
         a.nor.push(V.x, V.y, V.z);
@@ -70,13 +71,12 @@ export async function criarCapital(THREE) {
         if (telha) u += cor * 0.125;
         const copa = nome.startsWith('tree') && v > 0.5; // pinheiro: troca o verde-azulado pelo verde-claro da paleta
         a.uv.push(copa ? u + 0.375 : u, copa ? v - 0.25 : v);
-        const t = copa ? [0.62, 0.86, 0.7] : cinza ? [1.42 * tinta[0], 1.28 * tinta[1], 1.08 * tinta[2]] : telha ? TELHA[cor] : tinta;
+        const t = copa ? [0.8, 0.86, 0.84] : cinza ? [1.3 * tinta[0], 1.24 * tinta[1], 1.13 * tinta[2]] : tinta;
         a.cor.push(t[0] * pe, t[1] * pe, t[2] * pe);
       }
       for (const i of p.ind) a.ind.push(base + i);
     }
   }
-  const TELHA = [[1.05, 1.05, 1], [0.95, 1.9, 1.5], [0.98, 0.95, 0.95], [2.6, 1.05, 1.15], [0.82, 0.66, 0.95], [0.9, 0.62, 0.5]];
 
   // Copia uma geometria do three. cor: [r,g,b] ou função (x,y,z locais) => cor. vento: quanto balança.
   function forma(id, geo, m, cor, vento = null) {
@@ -112,15 +112,16 @@ export async function criarCapital(THREE) {
     return o;
   }
   const caixa = (id, x, y, z, sx, sy, sz, cor, ry = 0) => forma(id, cubo, matriz(x, y + sy / 2, z, ry, sx, sy, sz), cor);
+  // Paleta desbotada: pouca saturação e claros leitosos, para o boneco ser o mais colorido da tela
   const C = {
-    pedra: lin('#cfc0a2'), pedraC: lin('#e6dabd'), pedraE: lin('#a4967c'), madeira: lin('#8a5a36'), madeiraC: lin('#b57f4c'), ferro: lin('#3f4450'),
-    luz: [2.2, 1.7, 0.8], terra: lin('#6b4a30'), azul: lin('#2f63c4'), ouro: lin('#f0b93a'), vermelho: lin('#d8402f'), creme: lin('#fff3da'), verde: lin('#4c9a3b'), roxo: lin('#8a55b8'),
+    pedra: lin('#cdc6b8'), pedraC: lin('#ded8cb'), pedraE: lin('#aca699'), madeira: lin('#8b705b'), madeiraC: lin('#b0967b'), ferro: lin('#5c6068'),
+    luz: [1.35, 1.2, 0.85], terra: lin('#85705c'), azul: lin('#7d93ae'), ouro: lin('#d8b976'), vermelho: lin('#c4867a'), creme: lin('#ebe4d6'), verde: lin('#8fa576'), roxo: lin('#9a8ba4'), laranja: lin('#c69a7a'),
   };
-  const FLORES = ['#ff5a6e', '#ffd23f', '#ffffff', '#ff9ecb', '#b57bff', '#ff8a3c'].map(lin);
+  const FLORES = ['#cc8f8f', '#d8c48a', '#efebe0', '#d9b3b8', '#ac9dbb', '#cfa384'].map(lin);
 
   // ---- Folhagem ----
-  const VERDES = [['#3f8f34', '#9ed653'], ['#4a9a35', '#b4dc58'], ['#2f8140', '#7cc75a'], ['#5a9c2e', '#c9e060']].map((p) => p.map(lin));
-  const FLORIDA = [['#d9628f', '#ffc6dc'], ['#e08a2e', '#ffd867']].map((p) => p.map(lin));
+  const VERDES = [['#6f8a5c', '#adc18a'], ['#7a9160', '#bdca92'], ['#688866', '#a2ba8e'], ['#869463', '#c8ce99']].map((p) => p.map(lin));
+  const FLORIDA = [['#b38a90', '#dcc3c3'], ['#b28d62', '#d8c190']].map((p) => p.map(lin));
   const tomFolha = ([b, c]) => (x, y, z) => { const t = Math.min(1, Math.max(0, 0.5 + y * 0.5 + (x - z) * 0.08)); return [0, 1, 2].map((i) => b[i] + (c[i] - b[i]) * t); };
   function arvore(id, x, y, z, v, r, e = 1, simples = false) {
     const g = simples ? bolinha : bola, pal = v > 0.96 ? FLORIDA[1] : v > 0.88 ? FLORIDA[0] : VERDES[Math.floor(v * 40) % 4];
@@ -142,12 +143,12 @@ export async function criarCapital(THREE) {
   petala.setIndex([0, 2, 1, 0, 3, 2, 0, 4, 3, 0, 1, 4]);
   const flora = (x, z) => `flora:${x < 40 ? 0 : 1}${z < 40 ? 0 : 1}`;
   function tufo(x, y, z, alto = 0.28, n = 4) {
-    const claro = lin('#b9df5c'), esc = lin('#5b9a35');
+    const claro = lin('#bcc88e'), esc = lin('#829661');
     for (let k = 0; k < n; k++) forma(flora(x, z), folha, matriz(x + (rnd() - 0.5) * 0.25, y, z + (rnd() - 0.5) * 0.25, rnd() * 6.3, 1, alto * (0.7 + rnd() * 0.6), 1, (rnd() - 0.5) * 0.7), (a, b) => (b > 0.5 ? claro : esc), (a, b) => (b > 0.5 ? 0.35 : 0));
   }
   function flor(x, y, z, cor, tam = 0.09) {
     const h = 0.16 + rnd() * 0.16;
-    forma(flora(x, z), folha, matriz(x, y, z, rnd() * 6, 0.6, h, 1), lin('#4f8f33'), (a, b) => b * 0.2);
+    forma(flora(x, z), folha, matriz(x, y, z, rnd() * 6, 0.6, h, 1), lin('#7c8a5c'), (a, b) => b * 0.2);
     forma(flora(x, z), petala, matriz(x, y + h, z, rnd() * 2, tam, tam, tam), (a, b) => (b > 0.05 ? C.ouro : cor), () => 0.2);
   }
 
@@ -160,7 +161,7 @@ export async function criarCapital(THREE) {
     let b = casa && blocos.find((q) => q.casa && q.n < 2 && Math.hypot(q.x - it.x, q.z - it.z) < 6.6);
     if (!b) blocos.push((b = { id: `alto:${it.m}-${i}`, x: it.x, z: it.z, n: 0, casa }));
     b.n++;
-    const t = 0.94 + rnd() * 0.1, tinta = casa ? [[1, 1, 1], [1.02, 0.96, 0.86], [1, 0.93, 0.9], [0.94, 0.98, 1]][Math.floor(rnd() * 4)].map((q) => q * t) : [1, 1, 1];
+    const t = 0.94 + rnd() * 0.1, tinta = casa ? [[1, 1, 1], [1.02, 0.98, 0.92], [1, 0.95, 0.93], [0.95, 0.98, 1]][Math.floor(rnd() * 4)].map((q) => q * t) : [1, 1, 1];
     const m = matriz(it.x, y, it.z, it.r, it.e);
     if (it.m === 'windmill' || it.m === 'watermill') {
       const roda = modelos[it.m].filter((p) => /fan|wheel/.test(p.nome));
@@ -175,7 +176,7 @@ export async function criarCapital(THREE) {
     const id = `alto:barraca-${i}`, c = Math.cos(it.r), s = Math.sin(it.r);
     const w = (x, z) => [it.x + x * c + z * s, it.z - x * s + z * c];
     const L = (x, y, z, sx, sy, sz, cor, rx = 0) => { const [a, b] = w(x, z); forma(id, cubo, matriz(a, y, b, it.r, sx, sy, sz, rx), cor); };
-    const cor = [C.vermelho, C.azul, C.ouro, C.verde, C.roxo, lin('#e8743b')][it.cor];
+    const cor = [C.vermelho, C.azul, C.ouro, C.verde, C.roxo, C.laranja][it.cor];
     for (const x of [-1.25, 1.25]) { L(x, 1.2, 0.65, 0.12, 2.4, 0.12, C.madeira); L(x, 1.4, -0.65, 0.12, 2.8, 0.12, C.madeira); }
     for (let k = 0; k < 7; k++) { // toldo listrado com babado
       const x = -1.26 + k * 0.42, q = k % 2 ? C.creme : cor;
@@ -183,7 +184,7 @@ export async function criarCapital(THREE) {
       L(x, 2.3, 1.03, 0.42, 0.28, 0.05, q.map((v) => v * 0.85));
     }
     L(0, 0.42, 0.25, 2.4, 0.84, 0.75, C.madeira); L(0, 0.88, 0.28, 2.6, 0.1, 0.95, C.madeiraC);
-    const FR = ['#e23b2e', '#f39a2b', '#f5d33c', '#7fc241', '#8f4fb0', '#d98b52'].map(lin);
+    const FR = ['#b5675a', '#cb9560', '#d3bb73', '#96a669', '#8b7596', '#b98f6d'].map(lin);
     for (let k = 0; k < 3; k++) { // caixas de fruta
       const x = -0.8 + k * 0.8, f = FR[(i * 2 + k) % 6];
       L(x, 1.02, 0.3, 0.68, 0.18, 0.68, C.madeiraC, 0.12);
@@ -222,6 +223,7 @@ export async function criarCapital(THREE) {
   }
 
   // Miúdos e árvores
+  const PINHO = [1.25, 1.02, 0.9]; // tronco
   const perto = (x, z) => {
     let m = null;
     for (const b of blocos) { const d = Math.hypot(b.x - x, b.z - z); if (d < 5.5 && (!m || d < m.d)) m = { d, id: b.id }; }
@@ -237,7 +239,7 @@ export async function criarCapital(THREE) {
   for (const q of P.miudos) {
     const { x, z, r, v } = q, y = P.altura(x, z), id = `baixo:${x < 40 ? 0 : 1}`, e = (n, s, o) => modelo(id, n, matriz(x, y, z, r, s), { chao: y, ...o });
     if (q.t === 'arvore') {
-      if (v < 0.16) modelo(perto(x, z), 'tree_single_B', matriz(x, y, z, r, 3.6 + v * 5), { tinta: [3.4, 1.35, 1.1], chao: y });
+      if (v < 0.16) modelo(perto(x, z), 'tree_single_B', matriz(x, y, z, r, 3.6 + v * 5), { tinta: PINHO, chao: y });
       else arvore(perto(x, z), x, y, z, v, r);
       for (let k = 0; k < 3; k++) tufo(x + Math.sin(k * 2 + r) * 0.4, y, z + Math.cos(k * 2 + r) * 0.4, 0.3, 3);
     } else if (q.t === 'arvoreta') { caixa(id, x, y, z, 1, 0.45, 1, C.pedraC); arvore(perto(x, z), x, y + 0.3, z, v * 0.8, r, 0.72); }
@@ -268,7 +270,7 @@ export async function criarCapital(THREE) {
   }
   for (const q of P.mata) {
     const id = `mata:${q.x < 0 ? 'o' : q.x > 80 ? 'l' : q.z < 0 ? 'n' : 's'}`, y = P.altura(q.x, q.z);
-    if (q.v < 0.3) modelo(id, 'tree_single_A', matriz(q.x, y, q.z, q.r, 4 + q.v * 5), { tinta: [3.4, 1.35, 1.1], chao: y }); else arvore(id, q.x, y, q.z, q.v, q.r, 1.15, true);
+    if (q.v < 0.3) modelo(id, 'tree_single_A', matriz(q.x, y, q.z, q.r, 4 + q.v * 5), { tinta: PINHO, chao: y }); else arvore(id, q.x, y, q.z, q.v, q.r, 1.15, true);
   }
 
   for (let i = 0; i < 34; i++) { // vitórias-régias junto ao cais
@@ -312,7 +314,7 @@ export async function criarCapital(THREE) {
       return o.ind.push(k, k + 1, k + 2, k, k + 2, k + 3);
     }
     const n = v3(b).sub(v3(a)).cross(v3(d).sub(v3(a))).normalize();
-    const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z), E = 1 / 4;
+    const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z), E = 1 / Tex.LADO_PEDRA;
     const uv = (p) => (ay > ax && ay > az ? [p[0] * E, p[2] * E] : ax > az ? [p[2] * E, p[1] * E] : [p[0] * E, p[1] * E]);
     const pts = [a, b, c, a, c, d], iu = [0, 1, 2, 0, 2, 3];
     pts.forEach((p, i) => { alv.pos.push(...p); alv.nor.push(n.x, n.y, n.z); alv.uv.push(...(uvs ? uvs[iu[i]] : uv(p))); alv.cor.push(...(Array.isArray(cor[0]) ? cor[iu[i]] : cor)); });
@@ -332,7 +334,7 @@ export async function criarCapital(THREE) {
       if (vao && (k === 1 || k === 2)) continue;
       const [a, b] = [perfil[k], perfil[k + 1]], cor = [[1, 1, 1], [0.8, 0.78, 0.75], [1.15, 1.13, 1.08], [0.72, 0.72, 0.74]][k];
       const q = [p(a[0], a[1], z), p(a[0], a[1], z + 1), p(b[0], b[1], z + 1), p(b[0], b[1], z)];
-      const L = [[a[0], z], [a[0], z + 1], [b[0] + b[1] * (k === 3 ? 1 : 0), z + 1], [b[0] + b[1] * (k === 3 ? 1 : 0), z]].map(([u, w]) => [u / 4, w / 4]);
+      const L = [[a[0], z], [a[0], z + 1], [b[0] + b[1] * (k === 3 ? 1 : 0), z + 1], [b[0] + b[1] * (k === 3 ? 1 : 0), z]].map(([u, w]) => [u / Tex.LADO_PEDRA, w / Tex.LADO_PEDRA]);
       if (s > 0) face(q[0], q[3], q[2], q[1], cor, [L[0], L[3], L[2], L[1]]); else face(q[0], q[1], q[2], q[3], cor, L);
     }
   }
@@ -378,12 +380,12 @@ export async function criarCapital(THREE) {
   {
     const { x, z, r: R } = P.PRACA, aneis = [2.6, 3.5, 3.9, 5.2, 6.5, 6.9, 8.2, 9.5, 9.9, R], n = 96;
     for (let k = 0; k < aneis.length - 1; k++) {
-      const r0 = aneis[k], r1 = aneis[k + 1], faixa = r1 - r0 < 0.7, voltas = Math.max(1, Math.round((6.283 * r1) / 4));
+      const r0 = aneis[k], r1 = aneis[k + 1], faixa = r1 - r0 < 0.7, voltas = Math.max(1, Math.round((6.283 * r1) / Tex.LADO_PEDRA));
       for (let i = 0; i < n; i++) {
         const a0 = (i / n) * 2 * Math.PI, a1 = ((i + 1) / n) * 2 * Math.PI, p = (r, a) => [x + Math.sin(a) * r, 0.035, z + Math.cos(a) * r];
         const ang = Math.abs((((i + 0.5) / n) * 8) % 1 - 0.5) * 2, rm = (r0 + r1) / 2, estrela = rm > 3.9 && rm < 9.5 && ang < 1 - (rm - 3.9) / 5.8;
-        const cor = faixa ? [0.78, 0.62, 0.52] : estrela ? [1.16, 1.14, 1.12] : k % 2 ? [0.86, 0.76, 0.68] : [0.8, 0.72, 0.66];
-        face(p(r0, a0), p(r1, a0), p(r1, a1), p(r0, a1), cor, [[(i / n) * voltas, r0 / 4], [(i / n) * voltas, r1 / 4], [((i + 1) / n) * voltas, r1 / 4], [((i + 1) / n) * voltas, r0 / 4]]);
+        const cor = faixa ? [0.86, 0.76, 0.72] : estrela ? [1.04, 1.03, 1.01] : k % 2 ? [0.92, 0.89, 0.85] : [0.87, 0.86, 0.82];
+        face(p(r0, a0), p(r1, a0), p(r1, a1), p(r0, a1), cor, [[(i / n) * voltas, r0 / Tex.LADO_PEDRA], [(i / n) * voltas, r1 / Tex.LADO_PEDRA], [((i + 1) / n) * voltas, r1 / Tex.LADO_PEDRA], [((i + 1) / n) * voltas, r0 / Tex.LADO_PEDRA]]);
       }
     }
   }
@@ -485,20 +487,21 @@ export async function criarCapital(THREE) {
       s.vertexShader = 'varying vec2 vChao;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vChao = position.xz;');
       s.fragmentShader = 'varying vec2 vChao;\nuniform sampler2D tPedra, tGrama, tMapa;\n' + s.fragmentShader.replace('#include <map_fragment>', `
         vec4 mk = texture2D(tMapa, (vChao + ${P.MARGEM.toFixed(1)}) / ${LADO.toFixed(1)});
-        vec4 ped = texture2D(tPedra, vChao / 4.0);
+        vec4 ped = texture2D(tPedra, vChao / ${Tex.LADO_PEDRA.toFixed(1)});
         vec4 gr = texture2D(tGrama, vChao / 5.0);
         vec4 gr2 = texture2D(tGrama, vec2(vChao.y - vChao.x * 0.6, vChao.x + vChao.y * 0.6) / 13.0);
-        vec3 verde = mix(gr.rgb, gr2.rgb, 0.4) * mix(vec3(0.72, 0.86, 0.78), vec3(1.12, 1.04, 0.95), smoothstep(0.2, 0.8, mk.a));
-        vec3 terra = vec3(0.50, 0.34, 0.19) * (0.75 + 0.5 * gr.a);
+        vec3 verde = mix(gr.rgb, gr2.rgb, 0.4) * mix(vec3(0.86, 0.92, 0.90), vec3(1.07, 1.03, 0.98), smoothstep(0.2, 0.8, mk.a));
+        vec3 terra = vec3(0.46, 0.37, 0.27) * (0.85 + 0.3 * gr.a);
         float pisado = smoothstep(0.12, 0.30, mk.g + (gr.a - 0.5) * 0.25) * 0.75;
         pisado = max(pisado, smoothstep(0.35, 0.6, mk.b + (gr.a - 0.5) * 0.3));
         vec3 cor = mix(verde, terra, pisado);
         float beira = (0.5 - mk.r) * 4.0 + (mk.a - 0.5) * 0.35;
         float naRua = smoothstep(0.10, -0.10, beira + (0.5 - ped.a) * 0.5);
-        vec3 rua = ped.rgb * mix(vec3(0.86, 0.85, 0.86), vec3(1.05, 1.02, 0.97), mk.a);
-        rua *= mix(vec3(1.0), vec3(0.88, 0.82, 0.76), smoothstep(-0.75, -0.62, beira) * smoothstep(-0.1, -0.3, beira));
+        vec3 rua = ped.rgb * mix(vec3(0.94, 0.96, 0.98), vec3(1.03, 1.02, 1.02), smoothstep(0.25, 0.75, mk.a));
+        rua *= mix(vec3(1.03, 0.98, 0.95), vec3(0.95, 0.99, 0.94), smoothstep(0.35, 0.65, gr2.a)); // manchas de aquarela
+        rua *= mix(vec3(1.0), vec3(0.91, 0.87, 0.83), smoothstep(-0.75, -0.62, beira) * smoothstep(-0.1, -0.3, beira));
         cor = mix(cor, rua, naRua);
-        cor *= 1.0 - 0.42 * smoothstep(0.1, 0.75, mk.g);
+        cor *= 1.0 - 0.24 * smoothstep(0.1, 0.75, mk.g);
         diffuseColor.rgb *= cor;`);
     };
     const m = new THREE.Mesh(g, mat);
@@ -541,16 +544,16 @@ export async function criarCapital(THREE) {
     const n = 64, dd = new Uint8Array(n * n * 4), r = P.sorteio(3), col = Array.from({ length: n }, () => r());
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 4; dd[k] = dd[k + 1] = dd[k + 2] = 255; dd[k + 3] = 255 * Math.max(0, col[i] - 0.25) * (0.55 + 0.45 * Math.sin(((j / n) + col[(i * 7) % n]) * 12.566)); }
     const tj = new THREE.DataTexture(dd, n, n); tj.wrapS = tj.wrapT = THREE.RepeatWrapping; tj.repeat.set(4, 1); tj.magFilter = tj.minFilter = THREE.LinearFilter; tj.needsUpdate = true;
-    const mj = new THREE.Mesh(jatos, new THREE.MeshBasicMaterial({ map: tj, color: 0xe4f8ff, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    const mj = new THREE.Mesh(jatos, new THREE.MeshBasicMaterial({ map: tj, color: 0xeef4f4, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     mj.position.set(P.PRACA.x, 0, P.PRACA.z); mj.renderOrder = 2; mj.name = 'fonte-agua'; grupo.add(mj);
     var texJato = tj;
   }
 
   // ---- Luz ----
-  grupo.add(new THREE.HemisphereLight(0xdcecff, 0xc9b48a, 1.75));
-  const sol = new THREE.DirectionalLight(0xffe9c4, 2.5);
+  grupo.add(new THREE.HemisphereLight(0xf6f7f8, 0xd6cec0, 2.6));
+  const sol = new THREE.DirectionalLight(0xfff6ea, 1.55);
   sol.position.set(40 - 42, 70, 40 + 34); sol.target.position.set(40, 0, 40);
-  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.intensity = 0.72;
+  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.intensity = 0.62;
   Object.assign(sol.shadow.camera, { left: -52, right: 52, top: 48, bottom: -48, near: 5, far: 160 });
   sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.06;
   sol.shadow.autoUpdate = false; sol.shadow.needsUpdate = true; // a sombra é calculada uma vez só

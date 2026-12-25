@@ -55,7 +55,7 @@ async function comecar() {
   const [cidade, bonecos] = await Promise.all([criarCapital(THREE), carregarBonecos(THREE)]);
   parar(); aviso.progresso(0.85, 'Chamando os moradores');
 
-  const cena = new THREE.Scene(); cena.background = new THREE.Color('#a9d4ee'); cena.add(cidade.grupo);
+  const cena = new THREE.Scene(); cena.background = new THREE.Color('#c6d3d9'); cena.add(cidade.grupo);
   const caminho = criarCaminho(cidade.tamanho, cidade.anda, PARADOS); // morador parado ocupa o quadradinho
   const vista = criarCamera(THREE), { camera } = vista;
   const vidro = criarTransparencia(THREE, cidade.obstrui);

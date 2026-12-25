@@ -22,9 +22,15 @@ export async function carregarBonecos(THREE) {
 
   // A figura fica de frente para a câmera, mas a profundidade é a de um plano em pé
   // sobre os pés: assim ela não achata, não afunda no chão e não entra na parede de trás.
-  function materialDaFolha(mapa) {
+  // Folha de pixel art (`pixel`): cada ponto fica chapado e só a divisa entre dois pontos, com a
+  // largura de um ponto da tela, é misturada. Fica nítido e não tremula quando o boneco anda.
+  function materialDaFolha(mapa, pixel) {
     const m = new THREE.MeshBasicMaterial({ map: mapa, transparent: true, alphaTest: 0.08, toneMapped: false, side: THREE.DoubleSide });
     m.onBeforeCompile = (s) => {
+      if (pixel) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `
+        vec2 tam = vec2(textureSize(map, 0)), pt = vMapUv * tam, larg = max(fwidth(pt), 1e-4), meio = floor(pt - .5) + .5;
+        vec2 k = clamp((pt - meio - .5) / min(larg, 1.) + .5, 0., 1.);
+        diffuseColor *= texture2D(map, (meio + k) / tam);`);
       s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
         {
           vec3 pe = (modelViewMatrix * vec4(0., 0., 0., 1.)).xyz;
@@ -36,6 +42,7 @@ export async function carregarBonecos(THREE) {
           gl_Position.z = clamp(q.z / q.w, -1., 1.) * gl_Position.w;
         }`);
     };
+    m.customProgramCacheKey = () => (pixel ? 'boneco-pixel' : 'boneco');
     return m;
   }
 
@@ -48,19 +55,19 @@ export async function carregarBonecos(THREE) {
     mapa.colorSpace = THREE.SRGBColorSpace;
     mapa.magFilter = mapa.minFilter = THREE.LinearFilter;
     mapa.generateMipmaps = false;
-    tipos.set(id, { dados, material: materialDaFolha(mapa) });
+    tipos.set(id, { dados, material: materialDaFolha(mapa, dados.pixel) });
   }));
 
-  // sombra única, repartida por todos
+  // sombra oval cinza, única, repartida por todos
   const N = 64, px = new Uint8Array(N * N * 4);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const r = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) / (N / 2), k = Math.min(1, Math.max(0, (1 - r) / 0.55));
-    px.set([18, 12, 36, 120 * k * k * (3 - 2 * k)], (y * N + x) * 4);
+    const r = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) / (N / 2), k = Math.min(1, Math.max(0, (1 - r) / 0.16));
+    px.set([46, 44, 50, 112 * k * k * (3 - 2 * k)], (y * N + x) * 4);
   }
   const mapaSombra = new THREE.DataTexture(px, N, N); mapaSombra.colorSpace = THREE.SRGBColorSpace;
   mapaSombra.magFilter = mapaSombra.minFilter = THREE.LinearFilter; mapaSombra.needsUpdate = true;
   const matSombra = new THREE.MeshBasicMaterial({ map: mapaSombra, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-  const geoSombra = new THREE.PlaneGeometry(1.05, 0.95).rotateX(-Math.PI / 2);
+  const geoSombra = new THREE.PlaneGeometry(0.98, 0.8).rotateX(-Math.PI / 2);
 
   const giroPai = new THREE.Quaternion(), onde = new THREE.Vector3();
 
@@ -104,9 +111,11 @@ export async function carregarBonecos(THREE) {
       atualizar(dt, camera) {
         const e = dados.estados[estado];
         objeto.getWorldPosition(onde);
-        if (e.passo) { // o passo acompanha o quanto o boneco andou, para o pé não escorregar
-          const andou = Math.hypot(onde.x - antes.x, onde.z - antes.z), v = dt > 0 ? andou / dt : 0;
-          const alvo = v > 0.05 && v < 20 ? Math.min(3.4, Math.max(0.6, v / e.passo)) : 1.1;
+        // `passo` = unidades do mundo por volta da caminhada; `ritmo` = [mínimo, máximo] de voltas por segundo,
+        // para quem anda devagar não parecer em câmera lenta. O quadro troca seco; o corpo desliza sem parar.
+        if (e.passo) {
+          const [min, max] = e.ritmo || [0.6, 3.4], andou = Math.hypot(onde.x - antes.x, onde.z - antes.z), v = dt > 0 ? andou / dt : 0;
+          const alvo = v > 0.05 && v < 20 ? Math.min(max, Math.max(min, v / e.passo)) : min;
           ritmo += (alvo - ritmo) * Math.min(1, dt * 12); fase += dt * ritmo;
         } else fase += dt * e.fps / e.quadros;
         antes.copy(onde); fase %= 1;
