@@ -13,8 +13,10 @@ Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo a
 - Falha da Soul: a arma volta ao +0 e o item fica. Esmeralda sempre 100%.
 - Mostrar imagens e vídeos para o dono aprovar antes de colocar no jogo.
 
+- Pedras: arte feita pelo dono (`docs/esbocos/classes/pedras-do-dono.jpg`). Bless sem brilho, Soul com reflexos suaves, Esmeralda com vários pontos acendendo e apagando.
+
 ## Falta o dono responder
-1. Aprova armas, skills, pedras e a tela do Aprimorador?
+1. Aprova armas, skills e a tela do Aprimorador?
 2. O jogo vai se chamar Shamangnarok?
 3. Aprova os bonecos, as cores e o ritmo da caminhada?
 4. Conta e login por Firebase ou Supabase, no nome dele?

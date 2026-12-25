@@ -3,7 +3,7 @@
 import { ARMAS, icone as iconeArma } from '../armas/armas.js';
 import desenhos from '../armas/desenhos.js';
 import { moldura, pincel, pintar } from '../armas/pintor.js';
-import { icone as iconePedra } from '../itens/pedras.js';
+import { icone as iconePedra, pronto as pedrasProntas } from '../itens/pedras.js';
 import { iconeTela } from './icones.js';
 
 const NOMES = { bless: 'Bless', soul: 'Soul', esmeralda: 'Esmeralda' }, COR_PEDRA = { bless: [176, 156, 205], soul: [255, 150, 200], esmeralda: [110, 240, 165] };
@@ -221,8 +221,9 @@ export function criarAprimorador({ jogador, avaliar, aprimorar, ponto, aoFechar 
     if (item && !passo.classList.contains('vazio')) { vAntes.preparar(item.id); vAntes.desenhar(+passo.dataset.de, t); vDepois.preparar(item.id); vDepois.desenhar(+passo.dataset.para, t); }
     const mostra = pedra && fase === 'escolha' ? pedra : null, chave = `${mostra} ${mostra === 'bless' ? 0 : Math.floor(t * 12)}`; // na cena a pedra é desenhada por cima
     if (chave !== chavePedra) { chavePedra = chave; const x = cPedra.getContext('2d'); if (cPedra.width !== 228) cPedra.width = cPedra.height = 228; x.clearRect(0, 0, 228, 228);
-      if (mostra) { const c = COR_PEDRA[mostra], g = x.createRadialGradient(114, 106, 26, 114, 106, 112), a = { bless: 0.1, soul: 0.36 + 0.1 * Math.sin(t * 2.4), esmeralda: 0.55 + 0.08 * Math.sin(t * 3) }[mostra]; g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0)); x.fillStyle = g; x.fillRect(0, 0, 228, 228); x.imageSmoothingEnabled = false; x.drawImage(iconePedra(mostra, 48, t), 42, 32, 144, 144); } }
+      if (mostra) { const c = COR_PEDRA[mostra], g = x.createRadialGradient(114, 106, 26, 114, 106, 112), a = { bless: 0, soul: 0.22 + 0.05 * Math.sin(t * 1.3), esmeralda: 0.62 + 0.14 * Math.sin(t * 2) }[mostra]; g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0)); x.fillStyle = g; x.fillRect(0, 0, 228, 228); x.drawImage(iconePedra(mostra, 144, t), 42, 32); } }
   }
+  pedrasProntas.then(() => { chavePedra = null; if (fase === 'escolha') mochila(); });
   function girar(agora) { if (fase === 'fechado') return; quadro = requestAnimationFrame(girar); if (agora - ultimo < 1000 / FPS - 2) return; ultimo = agora; desenhar(agora); }
 
   // ---- Tocar e arrastar ----

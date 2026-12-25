@@ -37,3 +37,5 @@ Os 11 primeiros vieram do [open-game-sfx-index](https://github.com/Mcamento8/ope
 ## Skills
 
 Origem e licença em [EQUIPE](EQUIPE.md).
+
+Pedras do Aprimorador (`jogo/itens/pedras-arte.js`): arte criada pelo dono do jogo, enviada em 25/12/2026.
