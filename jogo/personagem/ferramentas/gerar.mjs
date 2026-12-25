@@ -22,8 +22,10 @@ fs.mkdirSync(saida, { recursive: true });
 let total = 0;
 for (const id of arg.so ? arg.so.split(',') : await pg.evaluate('IDS')) {
   const r = await pg.evaluate((i) => window.gerar(i), id);
-  const tmp = path.join(os.tmpdir(), `boneco-${process.pid}.png`), webp = path.join(saida, id + '.webp'), json = path.join(saida, id + '.json');
-  fs.writeFileSync(tmp, Buffer.from(r.png, 'base64'));
+  const tmp = path.join(os.tmpdir(), `boneco-${process.pid}.png`), json = path.join(saida, id + '.json'), webps = []; let t = 0;
+  for (const [nome, png] of Object.entries(r.folhas)) {
+  const webp = path.join(saida, nome + '.webp'); webps.push(webp);
+  fs.writeFileSync(tmp, Buffer.from(png, 'base64'));
   // a cor do contorno vaza um ponto para dentro do transparente, para a borda não escurecer nem clarear na tela
   execFileSync('python3', ['-c', `import sys, numpy as np
 from PIL import Image
@@ -34,9 +36,12 @@ for _ in range(2):
     v=np.roll(ok,e,d)&~novo; c[v,:3]=np.roll(c,e,d)[v,:3]; novo|=v
   ok=novo
 Image.fromarray(c).save(sys.argv[2],lossless=True,exact=True,quality=100,method=6,format='WEBP')`, tmp, webp + '.tmp']);
+  fs.unlinkSync(tmp);
+  }
   // só troca o arquivo depois de pronto: quem estiver com o jogo aberto nunca pega folha pela metade
-  fs.unlinkSync(tmp); fs.writeFileSync(json + '.tmp', JSON.stringify(r.dados)); fs.renameSync(webp + '.tmp', webp); fs.renameSync(json + '.tmp', json);
-  const t = fs.statSync(webp).size + fs.statSync(json).size; total += t;
+  fs.writeFileSync(json + '.tmp', JSON.stringify(r.dados));
+  for (const f of [...webps, json]) { fs.renameSync(f + '.tmp', f); t += fs.statSync(f).size; }
+  total += t;
   console.log(id, (t / 1024).toFixed(0) + ' KB', JSON.stringify(r.medida), 'passo', r.dados.estados.andando.passo);
 }
 console.log('total', (total / 1048576).toFixed(2), 'MB');

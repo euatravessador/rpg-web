@@ -1,0 +1,75 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Teste dos poderes</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#c6d3d9}canvas{display:block}#b{position:fixed;inset:auto 0 0;display:flex;gap:6px;overflow:auto;padding:8px}button{font:14px sans-serif;padding:10px;white-space:nowrap}</style>
+<div id="b"></div>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script type="module">
+// Chão da cidade, o aventureiro e um alvo a 5 unidades. ?parado=1 desliga o laço (filmagem) e tira os botões.
+// window.__poder: tocar(id, {alvos: 1 a 4, rumo: graus na tela, 0 = direita, 90 = para baixo}), avancar(s), desenhar(), limpar(), pronto.
+import * as THREE from 'three';
+import { criarCapital } from '../mapas/capital/capital.js';
+import { carregarBonecos } from '../personagem/corpo/bonecos.js';
+import { criarArmas } from '../armas/armas.js';
+import { criarPoderes } from './poderes.js';
+const parado = new URLSearchParams(location.search).has('parado');
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(Math.min(devicePixelRatio, 2)); document.body.append(r.domElement);
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#c6d3d9');
+const [cidade, bonecos] = await Promise.all([criarCapital(THREE), carregarBonecos(THREE)]);
+cena.add(cidade.grupo);
+for (const m of cidade.obstrui) m.visible = false;
+const cam = new THREE.PerspectiveCamera(30, 1, 1, 400), EU = { x: 38.5, z: 51.2 };
+const heroi = bonecos.criar('aventureiro'); cena.add(heroi.objeto);
+const chao = (x, z) => cidade.altura(x, z) + 0.08, quem = { ...EU, rumo: Math.PI / 2, chao, figura: heroi.objeto.getObjectByName('figura') };
+const palha = new THREE.MeshLambertMaterial({ color: '#c9a566' }), pau = new THREE.MeshLambertMaterial({ color: '#7a5636' });
+const alvos = Array.from({ length: 4 }, () => {
+  const g = new THREE.Group(), por = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; g.add(m); return m; };
+  por(new THREE.CylinderGeometry(0.07, 0.07, 1.5, 8), pau, 0.75); por(new THREE.CylinderGeometry(0.24, 0.3, 0.75, 12), palha, 1);
+  por(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 8), pau, 1.15).rotation.z = Math.PI / 2; por(new THREE.SphereGeometry(0.22, 12, 10), palha, 1.6);
+  cena.add(g); return g;
+});
+const poderes = criarPoderes(THREE, cena, []);
+// Movimento e arma de cada classe. ACERTO = segundo em que o movimento acerta em velocidade 1.
+const JEITO = { tempestario: ['magia', 'cajado-da-mare', 0.45], bacamarteiro: ['tiro', 'canela-seca', 0.25], ventaneiro: ['flecha', 'asa-de-gaviao', 0.42], montante: ['espada', 'espada-do-ipe', 0.21], ferrabras: ['soco', 'garra-de-onca', 0.14], vulto: ['adaga', 'espinho-de-mandacaru', 0.13] };
+const oficina = criarArmas(THREE), daClasse = new Map(), armas = new Map(); let arma = null;
+for (const c in JEITO) for (const id of Object.keys(await import(`./efeitos/${c}.js`).then((m) => m.default, () => ({})))) daClasse.set(id, c);
+await Promise.all(Object.values(JEITO).map(([m]) => heroi.preparar(m)));
+const carregadas = /tiro-certeiro|boca-de-canhao|flecha-(?!s)|brasa|raio-|coroa|vendaval|queda/;
+function agir(id) {
+  const [mov, qual, acerto] = JEITO[daClasse.get(id)] || []; if (!mov) return;
+  const sai = carregadas.test(id) ? 0.4 : { tiro: 0.12, flecha: 0.2, magia: 0.2 }[mov] || acerto;
+  if (arma) arma.objeto.visible = false;
+  if (!armas.has(qual)) { armas.set(qual, oficina.criar(qual)); heroi.objeto.add(armas.get(qual).objeto); }
+  arma = armas.get(qual); arma.objeto.visible = true; heroi.agir(mov, acerto / sai);
+}
+function arrumar({ alvos: n = 1, rumo = 0 } = {}) {
+  quem.rumo = Math.PI / 2 - rumo * Math.PI / 180;
+  const onde = [[0, 5], [18, 5.4], [-18, 5.4], [32, 4.4]].map(([g, d]) => { const a = quem.rumo + g * Math.PI / 180; return { x: EU.x + Math.sin(a) * d, z: EU.z + Math.cos(a) * d }; });
+  alvos.forEach((g, i) => { g.visible = i < n; g.position.set(onde[i].x, chao(onde[i].x, onde[i].z), onde[i].z); });
+  return onde.slice(0, n);
+}
+arrumar();
+const y0 = chao(EU.x, EU.z); heroi.objeto.position.set(EU.x, y0, EU.z);
+let tempo = 0;
+function passo(dt) {
+  tempo += dt; poderes.atualizar(dt); heroi.mostrar('parado', quem.rumo, 0); heroi.atualizar(dt, cam);
+  if (arma) { const mao = heroi.agindo === 'flecha' ? 'mao2' : 'mao', e = heroi.encaixe(heroi.agindo ? mao : 'costas'); if (e) arma.por(e, cam, { costas: !heroi.agindo }); arma.atualizar(dt); }
+  const k = poderes.tremor * 0.16, a = 50 * Math.PI / 180, D = 18, fx = EU.x + 2.5 * Math.sin(quem.rumo) + Math.sin(tempo * 91) * k, fz = EU.z + 2.5 * Math.cos(quem.rumo), fy = y0 + 0.9 + Math.cos(tempo * 77) * k;
+  cam.position.set(fx, fy + Math.sin(a) * D, fz + Math.cos(a) * D); cam.lookAt(fx, fy, fz); cam.updateMatrixWorld();
+}
+function tam() { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', tam); tam(); passo(1 / 60);
+const desenhar = () => { r.render(cena, cam); return r.domElement; };
+window.__poder = {
+  pronto: true, poderes, desenhar,
+  tocar: async (id, o) => { const a = arrumar(o); await poderes.aquecer([id]); agir(id); return poderes.tocar(id, quem, a); },
+  avancar(s) { for (let t = 0; t < s - 1e-9; t += 1 / 60) passo(1 / 60); },
+  limpar() { for (let i = 0; i < 900 && poderes.ativos.length; i++) poderes.atualizar(1 / 30); },
+};
+if (!parado) {
+  const barra = document.getElementById('b');
+  for (const c of ['tempestario', 'bacamarteiro', 'ventaneiro', 'montante', 'ferrabras', 'vulto']) for (const id of Object.keys(await import(`./efeitos/${c}.js`).then((m) => m.default, () => ({})))) {
+    const b = document.createElement('button'); b.textContent = id; b.onclick = () => __poder.tocar(id, { alvos: 3 }); barra.append(b);
+  }
+  let antes = 0; r.setAnimationLoop((t) => { passo(Math.min(0.1, (t - antes) / 1000)); antes = t; desenhar(); });
+}
+</script></html>

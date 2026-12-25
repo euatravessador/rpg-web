@@ -97,7 +97,9 @@ export function pintar(geo, rampas, giro, olhos) {
     else { let z = 1e9; for (const [a, d] of V4) { const q = em(x + a, y + d); if (q >= 0 && M[q] >= 0 && Z[q] < z) { z = Z[q]; const t = rampas[M[q]]; c = mistura(t[0], t[2], a > 0 || d > 0 ? 0.42 : 0.08); } } } // mais claro do lado da luz
     if (c) im.set([c[0], c[1], c[2], 255], p * 4);
   }
+  im.fundo = Z; // distância da câmera em cada ponto
   return im;
 }
 const v3 = new THREE.Vector3();
+export const distancia = (v) => -v3.copy(v).applyMatrix4(cam.matrixWorldInverse).z;
 export const naFolha = (v) => { v3.copy(v).project(cam); return [(v3.x + 1) / 2 * Q, (1 - v3.y) / 2 * Q]; };

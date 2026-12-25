@@ -34,6 +34,12 @@ export class Figura {
   #braco(i, b) {
     const s = i ? -1 : 1, larg = this.fem ? 0.84 : this.lT, R = new THREE.Matrix4().extractRotation(this.Mp);
     const o = V(s * M.ombro * larg, M.ombroY, -0.3).applyMatrix4(this.Mp);
+    if (b.m || b.em) { // ação: a mão vai a um ponto e o cotovelo se ajeita; passar de 1 estica um pouco o braço, de propósito
+      const T = M.braco + M.antebraco, d = b.em ? V(...b.em).sub(o) : V(...b.m).multiplyScalar(T), L = Math.min(d.length(), T * 1.12), k = Math.max(1, L / (T * 0.995)), A = M.braco * k, B = M.antebraco * k;
+      d.normalize(); const cot = V(...(b.cot || [s * 0.6, -1, -0.4])); cot.addScaledVector(d, -cot.dot(d)).normalize();
+      const x = Math.min(A, Math.max(-A, (L * L + A * A - B * B) / (2 * L))), h = o.clone().addScaledVector(d, L), e = o.clone().addScaledVector(d, x).addScaledVector(cot, Math.sqrt(A * A - x * x));
+      return { s, o, e, h, d: V().subVectors(h, e).normalize(), cima: b.arma ? V(...b.arma).normalize() : V().subVectors(h, e).normalize(), frente: V().crossVectors(d, cot).multiplyScalar(-s).normalize(), punho: b.aberta ? 0 : b.forte || 1 };
+    }
     const dir = (sw, ab) => V(s * Math.sin(ab), -Math.cos(ab) * Math.cos(sw), Math.cos(ab) * Math.sin(sw)).applyMatrix4(R);
     const e = o.clone().addScaledVector(dir(b.balanca, b.abre), M.braco), d = dir(b.balanca + b.dobra, b.abre - (b.dentro || 0)), h = e.clone().addScaledVector(d, M.antebraco);
     const cima = dir(b.balanca + b.dobra + Math.PI / 2, 0.12);
@@ -77,6 +83,7 @@ export class Figura {
       const rx = Math.max(lerp(a0 + 0.9, raio, v ** 0.8), k * ((Math.max(...xs) - Math.min(...xs)) / 2 + g)), rz = Math.max(lerp(b0 + 0.9, raio * 0.84, v ** 0.8), k * ((Math.max(...zs) - Math.min(...zs)) / 2 + g));
       const cx = k * (Math.max(...xs) + Math.min(...xs)) / 2, cz = k * (Math.max(...zs) + Math.min(...zs)) / 2, dob = 1 + 0.05 * v * Math.cos(u * TAU * (op.pregas || 7) + 1);
       r.set(cheio(Math.sin(u * TAU), k) * rx * dob, y, cheio(Math.cos(u * TAU), k) * rz * dob);
+      if (this.pose.vento) { const w = this.pose.vento * v * v; r.x *= 1 + 0.45 * w; r.z *= 1 + 0.45 * w; r.y += w * (6 + 2 * Math.sin(u * TAU * 5)); } // magia levanta o pano
       const q = r.clone().applyMatrix4(this.Mq); r.x += cx; r.z += cz; r.lerp(q, 1 - k); 
     }, op);
   }
@@ -108,7 +115,9 @@ export class Figura {
     return this.cano([b.o, b.o.clone().lerp(b.e, 0.5), b.e, b.e.clone().lerp(b.h, 0.5), b.h], (x) => { const [r] = tabela([[0, 3.7], [0.2, 3.3], [0.5, 2.5], [0.68, 2.6], [1, 1.9]], x); return r * g + folga * (op.boca ? 1 + op.boca * suave(op.v0 ?? 0, op.v1 ?? 1, x) : 1); }, { ref: b.frente, tipo: 'manga', nv: 24, e0: (op.v0 ?? 0) === 0 ? 0.12 : 0, ...op });
   }
   mao(i, op) {
-    const b = this.bracos[i], g = this.p.forte ? 1.2 : this.fem ? 0.86 : 1, a = b.h.clone().addScaledVector(b.d, -0.6), c = b.h.clone().addScaledVector(b.d, 5 * g).addScaledVector(b.frente, 0.5);
+    const b = this.bracos[i], g = this.p.forte ? 1.2 : this.fem ? 0.86 : 1;
+    if (b.punho) { const q = g * b.punho; return this.cano([b.h.clone().addScaledVector(b.d, -0.6), b.h.clone().addScaledVector(b.d, 4.6 * q)], (x) => lerp(2, 2.7, suave(0, 0.5, x)) * q, { ref: b.frente, tipo: 'pele', nv: 10, e0: 0.1, e1: 0.35, ...op }); } // mão fechada
+    const a = b.h.clone().addScaledVector(b.d, -0.6), c = b.h.clone().addScaledVector(b.d, 5 * g).addScaledVector(b.frente, 0.5);
     this.cano([a, c], (x) => { const [r, f] = tabela([[0, 1.7, 1.7], [0.45, 1.9, 2.6], [1, 1.5, 2]], x); return [r * g, f * g]; }, { ref: b.frente, tipo: 'pele', nv: 10, e0: 0.1, e1: 0.4, ...op });
     const pol = b.h.clone().addScaledVector(b.d, 1.2).addScaledVector(b.frente, 1.8);
     this.cano([pol, pol.clone().addScaledVector(b.d, 2.6 * g).addScaledVector(b.frente, 0.7)], () => 0.95 * g, { ref: b.frente, tipo: 'pele', nv: 6, nu: 8, e0: 0.3, e1: 0.4, ...op });
@@ -147,6 +156,7 @@ export class Figura {
       r.y = y * (y > 0 ? vol : 1); r.lerp(topo, (1 - s) ** 1.6 * 0.9);
       const fuga = abre * k ** 3; r.x += Math.sin(a) * fuga; r.z += Math.cos(a) * fuga;
       const so = solta * suave(0.55, 1, k) * suave(4, -8, ate) * an; r.y += so * 1.1 * Math.sin(fa * 2 + 0.5); r.x += so * 1.1 * Math.sin(fa); r.z -= so * 1.4;
+      if (this.pose.leva) { const l = this.pose.leva, g = solta * suave(0.35, 1, k), w = this.pose.vento * g; r.x += l[0] * g + Math.sin(a) * w * 2.5; r.y += l[1] * g + w * (7 + 2 * Math.sin(fi * 40)); r.z += l[2] * g + Math.cos(a) * w * 2.5; }
       return r.add(C);
     };
     return this.m.grade(10, 14, (u, v, r) => {

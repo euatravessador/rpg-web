@@ -10,8 +10,8 @@ A arma é o cartão de visita do jogador. Ela sempre aparece no boneco e vai de 
 3. Um botão deixa sacar a arma na cidade para exibir.
 4. O brilho aparece nos dois casos, para todos os jogadores.
 5. Nas costas, a arma fica por cima da capa e das asas.
-6. O ferreiro evolui +1 por tentativa, gastando material e moedas.
-7. Até +5 é garantido. De +6 em diante pode falhar.
+6. O **Aprimorador**, NPC na praça da cidade central, sobe +1 por tentativa, gastando uma pedra.
+7. **Bless**, pedra roxa apagada, serve até o +7 e nunca falha. **Soul**, pedra rosa brilhante e rara, serve do +7 ao +15.
 8. Qualquer arma pode chegar ao +15; a cor depende do nível, não da arma.
 
 ## Cores
@@ -55,21 +55,30 @@ Roxo não faz parte dessa sequência. Nas fotos ele aparece em armas com um segu
 
 **Aprovado pelo dono em 24/12/2026:** [brilho-de-arma.html](../../esbocos/brilho-de-arma.html). É a referência do visual; no jogo, o brilho deve ficar igual a ele. Não altere sem o dono pedir.
 
-## Números
-| Tentativa para | Chance | Média acumulada de tentativas desde +5 |
-|---|---|---|
-| +6 | 60% | 1,7 |
-| +7 | 50% | 3,7 |
-| +8 | 40% | 6,2 |
-| +9 | 30% | 9,5 |
-| +10 | 25% | 13,5 |
-| +11 | 20% | 18,5 |
-| +12 | 15% | 25,2 |
-| +13 | 12% | 33,5 |
-| +14 | 10% | 43,5 |
-| +15 | 8% | 56 |
+## Tela do Aprimorador
+Duas lacunas lado a lado: a arma e a pedra. Assim que as duas estão no lugar, a tela diz se aquela pedra serve para aquela arma. Se servir, mostra embaixo a chance de sucesso e o botão OK; se não, explica o motivo ("Esta arma já está no +7: use Soul").
 
-Chances são [ASSUMPTION] e valem para falha que só gasta o material. Se a arma puder quebrar ou cair de nível, precisam ser refeitas.
+## Números
+| Para chegar a | Pedra | Chance | Soul gastas, em média, desde o +7 |
+|---|---|---|---|
+| +1 a +7 | 1 Bless cada | 100% | 0 |
+| +8 | 1 Soul | 100% | 1 |
+| +9 | 1 Soul | 100% | 2 |
+| +10 | 1 Soul | 90% | 3,1 |
+| +11 | 1 Soul | 80% | 4,4 |
+| +12 | 1 Soul | 70% | 5,8 |
+| +13 | 1 Soul | 60% | 7,5 |
+| +14 | 1 Soul | 50% | 9,5 |
+| +15 | 1 Soul | 40% | 12 |
+
+A média vale para falha que só perde a pedra [ASSUMPTION]. Se a arma também cair de nível, o +15 fica bem mais caro.
+
+| Pedra | Onde cai | Chance por monstro [ASSUMPTION] | Tempo caçando sem parar |
+|---|---|---|---|
+| Bless | qualquer monstro | 1 em 100 | perto de 25 minutos cada |
+| Soul | monstro de nível 30 ou mais; chefe tem chance maior | 1 em 800 | perto de 3 horas cada |
+
+Contas com cerca de 250 monstros por hora. Do +0 ao +7 dá umas 3 horas; do +7 ao +15, umas 38 horas.
 
 ## Casos especiais
 - Arco vai nas costas com aljava; adagas na cintura; escudo nas costas sob a arma.
@@ -77,7 +86,7 @@ Chances são [ASSUMPTION] e valem para falha que só gasta o material. Se a arma
 
 ## Open questions
 - Teto: +15 com as cores encaixadas (proposta) ou +20 igual ao Lineage.
-- Falha: só perde material (proposta), cai um nível, ou quebra a arma.
+- Falha com Soul: só perde a pedra (proposta), cai um nível, ou quebra a arma.
 - [ASSUMPTION] dano ganho por nível, a definir junto com o combate.
 
 ## History
@@ -87,3 +96,4 @@ Chances são [ASSUMPTION] e valem para falha que só gasta o material. Se a arma
 - 2026-12-24: meio termo entre arma toda acesa e miolo limpo, a pedido do dono.
 - 2026-12-24: mais cor dentro da arma, a pedido do dono.
 - 2026-12-24: dono escolheu a primeira versão das cores do Lineage; as três seguintes foram descartadas.
+- 2026-12-25: pedras Bless e Soul, NPC Aprimorador e chances novas, a pedido do dono.

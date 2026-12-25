@@ -34,7 +34,7 @@ caçar → ganhar XP e itens → distribuir pontos → evoluir arma → mapa mai
 | Feature | Status | Scope | Summary | Docs |
 |---|---|---|---|---|
 | Mundo e movimento | designed | MVP | mapas em quadradinhos, toque para andar, portais, teleporte por NPC | [design](features/mundo-e-movimento/design.md) |
-| Níveis e atributos | designed | MVP | nível de base e de classe, 6 atributos, pontos de skill | [design](features/niveis-e-atributos/design.md) |
+| Níveis e atributos | designed | MVP | nível de base, 6 atributos e pontos para distribuir | [design](features/niveis-e-atributos/design.md) |
 | Evolução de arma | designed | MVP | arma na mão ou nas costas, +0 a +15 com cor por nível | [design](features/evolucao-de-arma/design.md) |
 | Combate | idea | MVP | tocar no monstro ataca; skills em botões | — |
 | Classes, armas e skills | designed | MVP | todos começam iguais; no nível 20, uma de 6 classes | [design](features/classes/design.md) |
@@ -66,6 +66,7 @@ caçar → ganhar XP e itens → distribuir pontos → evoluir arma → mapa mai
 | D-009 | 2026-12-25 | Seis classes escolhidas no nível 20, com o mesmo boneco | uma classe só na primeira versão | pedido do dono | classes |
 | D-010 | 2026-12-25 | Arma na mão durante a ação e nas costas ou cintura no resto (ajusta a D-003) | na mão o tempo todo em área de risco | pedido do dono | classes, evolucao-de-arma |
 | D-011 | 2026-12-25 | Senha nunca no GitHub, no Drive ou em e-mail | guardar no Drive do dono | qualquer jogador conseguiria copiar a chave | conta-e-personagem |
+| D-012 | 2026-12-25 | Bless até o +7 sem falha; Soul do +7 ao +15, de 100% a 40% | material e moedas no ferreiro | pedido do dono | evolucao-de-arma |
 
 ## Open questions
 - **A confirmar com o dono:** falha na evolução da arma; quando entra o online; nome do jogo.

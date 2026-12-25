@@ -46,16 +46,21 @@ export async function carregarBonecos(THREE) {
     return m;
   }
 
-  const tipos = new Map();
-  await Promise.all(LISTA.map(async (id) => {
-    const [mapa, dados] = await Promise.all([
-      carregador.loadAsync(url(`${id}.webp`)),
-      fetch(url(`${id}.json`)).then((r) => { if (!r.ok) throw new Error(`Boneco sem dados: ${id}`); return r.json(); }),
-    ]);
+  async function carregarFolha(nome, pixel) {
+    const mapa = await carregador.loadAsync(url(`${nome}.webp`));
     mapa.colorSpace = THREE.SRGBColorSpace;
     mapa.magFilter = mapa.minFilter = THREE.LinearFilter;
     mapa.generateMipmaps = false;
-    tipos.set(id, { dados, material: materialDaFolha(mapa, dados.pixel) });
+    return materialDaFolha(mapa, pixel);
+  }
+
+  const tipos = new Map();
+  await Promise.all(LISTA.map(async (id) => {
+    const [material, dados] = await Promise.all([
+      carregarFolha(id, true),
+      fetch(url(`${id}.json`)).then((r) => { if (!r.ok) throw new Error(`Boneco sem dados: ${id}`); return r.json(); }),
+    ]);
+    tipos.set(id, { dados, material, folhas: new Map(), pedidos: new Map() });
   }));
 
   // sombra oval cinza, única, repartida por todos
@@ -68,6 +73,16 @@ export async function carregarBonecos(THREE) {
   mapaSombra.magFilter = mapaSombra.minFilter = THREE.LinearFilter; mapaSombra.needsUpdate = true;
   const matSombra = new THREE.MeshBasicMaterial({ map: mapaSombra, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const geoSombra = new THREE.PlaneGeometry(0.98, 0.8).rotateX(-Math.PI / 2);
+
+  // Folha de um movimento de ação: vem da rede só na primeira vez que alguém precisa dela.
+  function preparar(tipo, estado) {
+    const nome = tipo.dados.estados[estado]?.folha;
+    if (!nome) return Promise.resolve(false);
+    if (!tipo.pedidos.has(nome)) tipo.pedidos.set(nome, carregarFolha(nome, tipo.dados.pixel).then(
+      (m) => { tipo.folhas.set(nome, m); return true; },
+      () => { tipo.pedidos.delete(nome); return false; })); // sem rede: tenta de novo no próximo golpe
+    return tipo.pedidos.get(nome);
+  }
 
   const giroPai = new THREE.Quaternion(), onde = new THREE.Vector3();
 
@@ -84,16 +99,21 @@ export async function carregarBonecos(THREE) {
     objeto.add(sombra, figura);
 
     let estado = 'parado', direcao = 0, fase = Math.random(), quadro = -1, coluna = -1, linha = -1;
+    let acao = null, tempo = 0, pressa = 1, visto = 'parado'; // movimento que toca uma vez, por cima do estado
     const antes = new THREE.Vector3(NaN, 0, 0); let ritmo = 1;
 
     function desenhar() {
-      const e = dados.estados[estado], q = Math.floor(fase * e.quadros) % e.quadros, c = e.coluna + q;
+      const a = acao && dados.estados[acao], folha = a && tipo.folhas.get(a.folha); // enquanto a folha não chega, fica a pose de antes
+      visto = folha ? acao : estado;
+      const e = dados.estados[visto], q = folha ? Math.min(e.quadros - 1, Math.floor(tempo * e.fps)) : Math.floor(fase * e.quadros) % e.quadros, c = e.coluna + q;
       quadro = q;
-      if (c === coluna && direcao === linha) return;
-      coluna = c; linha = direcao;
+      const m = folha || material;
+      if (c === coluna && direcao === linha && figura.material === m) return;
+      coluna = c; linha = direcao; figura.material = m;
+      const colunas = folha ? e.quadros : dados.colunas;
       // meio ponto de folga para não puxar cor do quadro vizinho
       const f = 0.5 / (dados.quadro * dados.densidade);
-      const u0 = (c + f) / dados.colunas, u1 = (c + 1 - f) / dados.colunas, v1 = 1 - (linha + f) / 8, v0 = 1 - (linha + 1 - f) / 8;
+      const u0 = (c + f) / colunas, u1 = (c + 1 - f) / colunas, v1 = 1 - (linha + f) / 8, v0 = 1 - (linha + 1 - f) / 8;
       const uv = geo.attributes.uv; uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0); uv.needsUpdate = true;
     }
     desenhar();
@@ -101,7 +121,7 @@ export async function carregarBonecos(THREE) {
     return {
       objeto,
       mostrar(novo, direcaoMundo, anguloCamera) {
-        if (!dados.estados[novo]) novo = 'parado';
+        if (!dados.estados[novo] || dados.estados[novo].uma) novo = 'parado';
         if (novo !== estado) { estado = novo; fase = 0; }
         // só troca de direção quando passa bem da divisa, para não tremer
         let alvo = -(direcaoMundo - anguloCamera) / (Math.PI / 4), dif = (((alvo - direcao) % 8) + 12) % 8 - 4;
@@ -119,11 +139,25 @@ export async function carregarBonecos(THREE) {
           ritmo += (alvo - ritmo) * Math.min(1, dt * 12); fase += dt * ritmo;
         } else fase += dt * e.fps / e.quadros;
         antes.copy(onde); fase %= 1;
+        if (acao) { tempo += dt * pressa; const a = dados.estados[acao]; if (tempo >= a.quadros / a.fps) { acao = null; if (estado === 'parado') fase = 0; } }
         objeto.getWorldQuaternion(giroPai).invert();
         figura.quaternion.copy(giroPai).multiply(camera.quaternion);
         desenhar();
       },
-      encaixe: (ponto) => dados.encaixes[estado][direcao][quadro][ponto],
+      // Baixa antes a folha do movimento, para o primeiro golpe já sair desenhado.
+      preparar: (novo) => preparar(tipo, novo),
+      // Toca o movimento uma vez e volta ao estado. Devolve quando ele acerta e quanto dura, em segundos;
+      // `null` se este boneco não tem o movimento. Chamar de novo no meio recomeça.
+      agir(novo, velocidade = 1) {
+        const a = dados.estados[novo];
+        if (!a?.uma || !(velocidade > 0)) return null;
+        preparar(tipo, novo); acao = novo; tempo = 0; pressa = velocidade; desenhar();
+        return { acertos: a.acertos.map((q) => q / a.fps / velocidade), dura: a.quadros / a.fps / velocidade };
+      },
+      get agindo() { return acao; }, // nome do movimento, ou null
+      get quadro() { return quadro; },
+      // Mão direita ('mao'), mão esquerda ('mao2') ou 'costas', no quadro que está na tela.
+      encaixe: (ponto) => dados.encaixes[visto][direcao][quadro][ponto],
     };
   }
   return { criar };

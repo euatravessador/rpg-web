@@ -9,7 +9,7 @@ Um nível só, de 1 a 99. Cada nível dá pontos de atributo, que o jogador esco
 2. Subir do nível x para x+1 dá `arredonda para baixo(x / 5) + 3` pontos de atributo.
 3. Aumentar um atributo de x para x+1 custa `arredonda para baixo((x - 1) / 10) + 2` pontos.
 4. As skills abrem sozinhas pelo nível, sem pontos de skill.
-5. Todo mundo começa Peregrino e escolhe a classe no nível 20: ver [classes](../classes/design.md).
+5. Todo mundo começa Zé Ruela Desocupado e escolhe a classe no nível 20: ver [classes](../classes/design.md).
 
 ## Atributos (nomes nossos a definir)
 | Papel | O que faz |
