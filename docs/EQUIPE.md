@@ -43,4 +43,8 @@ Um agente de servidor entra na M5, quando o jogo for para o online.
 | `pixelfx` | repositório com 244 efeitos visuais em pixel art e uma skill para criar outros; biblioteca em `bibliotecas/pixelfx/` | patch-gg/pixelfx `5294518` (MIT) |
 | `sons-do-jogo` | skill nossa: 881 sons livres em `bibliotecas/sons/` e busca no Openverse | [CREDITOS](CREDITOS.md) (CC0) |
 
+## Avaliada e não instalada
+
+- **Plandex** (plandex-ai/plandex `e2d7720`, MIT, avaliado em 25/12/2026): não é skill, é outro programa de IA para terminal. Precisa de servidor próprio ligado e de chave de IA, e está sem atualização desde 03/10/2025. Ficamos com o método: plano escrito por tarefa, mudanças separadas até a aprovação e revisão antes de juntar. Está na skill `diretor` e em `docs/etapas/`.
+
 Antes de instalar outra: ler o conteúdo, conferir licença e origem, e anotar aqui.

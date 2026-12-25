@@ -11,7 +11,9 @@ Você é o Claude da conversa e fala com o dono. Você coordena: não desenha, n
 1. **Entender.** Diga em uma frase o que o dono vai receber. Pergunte só se a resposta mudar o trabalho.
 2. **Dividir.** Quebre em tarefas pequenas, uma função por tarefa, usando a tabela de `docs/EQUIPE.md`.
 3. **Ordenar.** Rode ao mesmo tempo só o que não depende de outra parte. Corpo vem antes de movimento; movimento vem antes de arma e roupa; regra e visual de uma skill podem andar juntos.
+   Escreva isso em `docs/etapas/<etapa>.md` antes de delegar: tarefa, agente, do que depende, como saber que ficou pronta e situação (`a fazer`, `fazendo`, `em revisão`, `devolvida`, `pronta`). Atualize a cada mudança: é por esse arquivo que outra conversa continua de onde parou.
 4. **Delegar.** Mande para cada agente: a tarefa, os arquivos que ele precisa ler, o formato em `docs/CONTRATOS.md`, o que não fazer e como saber que ficou pronto.
+   Trabalho de agente não vai direto para o jogo: crie um ramo `etapa/<nome>` no git e junte ao `main` só o que foi aprovado. Quando dois agentes trabalham ao mesmo tempo, dê a cada um a sua cópia (isolamento por worktree).
 5. **Conferir cada entrega.** Abra as imagens e rode os testes. Não confie só no relatório.
 6. **Integrar.** Quando partes se tocam, chame o `integrador`.
 7. **Testar.** Chame o `testador` no conjunto pronto.
