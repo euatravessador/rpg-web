@@ -1,7 +1,7 @@
 // Moradores da cidade: quem são, onde ficam, o que dizem e como passeiam.
 import { seguirRota } from './caminho.js';
 
-const S = 0, SE = Math.PI / 4, L = Math.PI / 2, O = -Math.PI / 2, SO = -Math.PI / 4;
+const S = 0, SE = Math.PI / 4, O = -Math.PI / 2, SO = -Math.PI / 4;
 const PASSEIO = 2.5;   // unidades por segundo
 const ESPACO = 0.95;   // distância que um guarda do outro
 
@@ -13,7 +13,7 @@ export const PARADOS = [
   { id: 'guarda', nome: 'Caio', x: 70, z: 35, olha: S, falas: ['Quartel à esquerda, portão à direita. Circulando.', 'Meu turno acaba quando o sol encostar no moinho.'] },
   { id: 'guarda', nome: 'Otávio', x: 9, z: 44, olha: SE, falas: ['As carroças da feira chegam por aqui.', 'Por este lado a noite cai mais cedo.'] },
   { id: 'cavaleiro', nome: 'Dom Valério', x: 61, z: 21, olha: SE, falas: ['O castelo está em reunião. Volte outro dia.', 'Uma boa lâmina brilha porque foi bem cuidada.'] },
-  { id: 'comerciante', nome: 'Zeca Trigueiro', x: 54, z: 52, olha: L, falas: ['Fruta fresca! Colhida hoje, vendida hoje.', 'Pode olhar à vontade. Apertar o pêssego, não.'] },
+  { id: 'comerciante', nome: 'Zeca Trigueiro', x: 54, z: 53, olha: SE, falas: ['Fruta fresca! Colhida hoje, vendida hoje.', 'Pode olhar à vontade. Apertar o pêssego, não.'] },
   { id: 'moradora', nome: 'Lila', x: 44, z: 58, olha: S, falas: ['Tecido bom é aquele que aguenta chuva.', 'Hoje a feira está cheia. Adoro assim.'] },
   { id: 'sabio', nome: 'Mestre Anselmo', x: 30, z: 26, olha: S, falas: ['Toda arma guarda uma luz. Poucos sabem acordá-la.', 'Ouça o sino antes de sair da cidade.'] },
   { id: 'aprendiz', nome: 'Nina', x: 39, z: 47, olha: SE, falas: ['Joguei uma moeda na fonte. Não conto o pedido!', 'Se você toca no chão, seus pés obedecem. Legal, né?'] },
@@ -21,15 +21,16 @@ export const PARADOS = [
   { id: 'andarilho', nome: 'Sombra', x: 36, z: 51, olha: SE, falas: ['A taverna tem a melhor sopa. E os piores bancos.', 'Já vi estradas demais. Esta cidade é diferente.'] },
 ];
 
-// Passeiam entre os pontos da cidade; "sai" é por qual ponto começam.
+// Passeiam entre os pontos da cidade. "rota": só por estes, longe do parado de mesma figura; começam no primeiro.
+// Sem rota, a figura é única e passeia pela cidade toda a partir de "sai".
 export const PASSEANTES = [
   { id: 'maga', nome: 'Serena', sai: 'Largo da Igreja', falas: ['Estou contando as pedras da rua. Já perdi a conta.', 'O canal reflete as estrelas. De dia, os patos.'] },
   { id: 'cacadora', nome: 'Jaciara', sai: 'Portão Oeste', falas: ['Vi pegadas estranhas lá fora, perto do rio.', 'Ando rápido porque a mata não espera.'] },
-  { id: 'moradora', nome: 'Rosália', sai: 'Praça Leste', falas: ['Bom dia! Esqueci o pão de novo.', 'Você já subiu a escadaria do castelo? Que vista!'] },
-  { id: 'aprendiz', nome: 'Dorinha', sai: 'Feira', falas: ['Quando eu crescer, vou ter uma espada azul!', 'Aposto que chego na fonte antes de você.'] },
-  { id: 'cavaleiro', nome: 'Leandro', sai: 'Escadaria do Castelo', falas: ['Ronda de rotina. Tudo em paz.', 'Esta armadura é linda e nada confortável.'] },
-  { id: 'andarilho', nome: 'Cinza', sai: 'Taverna', falas: ['Só estou de passagem. Há três anos.', 'Quem anda devagar escuta mais.'] },
-  { id: 'comerciante', nome: 'Abílio', sai: 'Ponte Grande', falas: ['Três pontes, uma só feira. Bom negócio!', 'Deixei a barraca com meu primo. Que perigo.'] },
+  { id: 'moradora', nome: 'Rosália', rota: ['Rua dos Artesãos', 'Ferreiro', 'Escadaria do Castelo', 'Quartel'], falas: ['Bom dia! Esqueci o pão de novo.', 'Você já subiu a escadaria do castelo? Que vista!'] },
+  { id: 'aprendiz', nome: 'Dorinha', rota: ['Moinho de Vento', 'Ferreiro', 'Portão Leste'], falas: ['Quando eu crescer, vou ter uma espada azul!', 'Aposto que chego na fonte antes de você.'] },
+  { id: 'cavaleiro', nome: 'Leandro', rota: ['Portão Sul', 'Fim da Feira', 'Ponte dos Barqueiros'], falas: ['Ronda de rotina. Tudo em paz.', 'Esta armadura é linda e nada confortável.'] },
+  { id: 'andarilho', nome: 'Cinza', rota: ['Largo da Igreja', 'Ponte do Moinho', 'Portão Norte'], falas: ['Só estou de passagem. Há três anos.', 'Quem anda devagar escuta mais.'] },
+  { id: 'comerciante', nome: 'Abílio', rota: ['Ponte Grande', 'Portão Oeste', 'Beira do Canal', 'Ponte dos Barqueiros'], falas: ['Três pontes, uma só feira. Bom negócio!', 'Deixei a barraca com meu primo. Que perigo.'] },
 ];
 
 export function criarMoradores({ cidade, bonecos, caminho, assentar, acaso = Math.random }) {
@@ -37,13 +38,13 @@ export function criarMoradores({ cidade, bonecos, caminho, assentar, acaso = Mat
   const todos = [];
   const novo = (q, x, z, anda) => {
     const b = bonecos.criar(q.id);
-    const m = { id: q.id, nome: q.nome, falas: q.falas, fala: 0, boneco: b, objeto: b.objeto, x, z, anda, rumo: q.olha || 0, casa: q.olha || 0, rota: [], estado: 'parado', pausa: acaso() * 5, preso: 0, vigia: 0, vx: x, vz: z, atento: 0, destino: null };
+    const m = { id: q.id, nome: q.nome, falas: q.falas, pontos: q.rota ? pontos.filter((p) => q.rota.includes(p.nome)) : pontos, fala: 0, boneco: b, objeto: b.objeto, x, z, anda, rumo: q.olha || 0, casa: q.olha || 0, rota: [], estado: 'parado', pausa: acaso() * 5, preso: 0, vigia: 0, vx: x, vz: z, atento: 0, destino: null };
     assentar(b.objeto, x, z);
     todos.push(m);
   };
   for (const q of PARADOS) novo(q, q.x + 0.5, q.z + 0.5, false);
   for (const q of PASSEANTES) {
-    const p = pontos.find((r) => r.nome === q.sai), l = vaga(p.x + 0.5, p.z + 0.5, null) || { x: p.x + 0.5, z: p.z + 0.5 };
+    const p = pontos.find((r) => r.nome === (q.sai || q.rota[0])), l = vaga(p.x + 0.5, p.z + 0.5, null) || { x: p.x + 0.5, z: p.z + 0.5 };
     novo(q, l.x, l.z, true);
   }
 
@@ -58,7 +59,7 @@ export function criarMoradores({ cidade, bonecos, caminho, assentar, acaso = Mat
     return lugares[Math.floor(acaso() * lugares.length)];
   }
   function passear(m) {
-    const perto = pontos.map((p) => ({ p, d: Math.hypot(p.x - m.x, p.z - m.z) })).filter((q) => q.d > 5).sort((a, b) => a.d - b.d).slice(0, 6);
+    const perto = m.pontos.map((p) => ({ p, d: Math.hypot(p.x - m.x, p.z - m.z) })).filter((q) => q.d > 5).sort((a, b) => a.d - b.d).slice(0, 6);
     const { p } = perto[Math.floor(acaso() * perto.length)], l = vaga(p.x, p.z, m);
     m.rota = (l && caminho.achar(m, l)) || []; m.destino = m.rota.length ? l : null; m.preso = 0; m.vigia = 0; m.vx = m.x; m.vz = m.z; m.pausa = 1 + acaso() * 2;
   }

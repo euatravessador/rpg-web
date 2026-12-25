@@ -38,7 +38,7 @@ export function criarTransparencia(THREE, obstrui) {
     return raio.intersectObjects(malhas, false);
   }
   return {
-    escondido: (camera, ponto) => entre(camera, ponto, estado.filter((e) => !e.tapa).map((e) => e.malha)).length > 0,
+    escondido: (camera, ponto) => entre(camera, ponto, estado.filter((e) => !e.tapa && !e.malha.userData.vazado).map((e) => e.malha)).length > 0,
     atualizar(dt, camera, pes, altura) {
       if ((espera -= dt) <= 0) {
         espera = 0.1;

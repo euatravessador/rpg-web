@@ -13,6 +13,7 @@
 <body>
 <div id="tela"></div>
 <div id="rotulos" aria-hidden="true"></div>
+<div id="recorte" aria-hidden="true"></div>
 <div id="balao" role="status" hidden><b></b><span></span></div>
 <div id="area" role="status"></div>
 <div id="carregando" role="status">
@@ -26,6 +27,17 @@
   var caixa = document.getElementById('carregando'), texto = document.getElementById('carregando-texto');
   var botao = document.getElementById('carregando-botao'), barra = document.getElementById('carregando-barra');
   var acabou = false, cheio = 0;
+  var velho = 'Este aparelho está com o sistema antigo demais para o jogo. No iPhone, abra Ajustes, Geral, Atualização de Software e instale o iOS 16.4 ou mais novo.';
+  function iosAntigo() { // o iPad se apresenta como Mac, mas o número do Safari acompanha o do iOS
+    var u = navigator.userAgent, m = /(?:iPhone|iPad|iPod).*? OS (\d+)_(\d+)/.exec(u) || (/Macintosh/.test(u) && /Version\/(\d+)\.(\d+).*Safari/.exec(u));
+    return !!m && (+m[1] < 16 || (+m[1] === 16 && +m[2] < 4));
+  }
+  function semRecurso() {
+    var S = window.HTMLScriptElement;
+    if (!('noModule' in document.createElement('script'))) return true;
+    return !!document.querySelector('script[type=importmap]') && !(S && S.supports && S.supports('importmap'));
+  }
+  function naoLeu(e) { return /SyntaxError|does not resolve|module specifier/i.test(String(e.error || '') + ' ' + e.message); }
   botao.onclick = function () { location.reload(); };
   window.__aviso = {
     progresso: function (parte, frase) {
@@ -36,12 +48,14 @@
     pronto: function () { acabou = true; caixa.className = 'saiu'; },
     falha: function (frase, erro) {
       if (erro) console.error(erro);
-      acabou = true; caixa.className = 'falhou'; texto.textContent = frase; botao.hidden = false;
+      if (caixa.className === 'falhou') return; // vale a primeira explicação
+      acabou = true; caixa.className = 'falhou'; texto.textContent = iosAntigo() ? velho : frase; botao.hidden = false;
     }
   };
   var geral = 'Não consegui abrir o jogo. Confira a internet e tente de novo.';
-  addEventListener('error', function (e) { if (!acabou) window.__aviso.falha(geral, e.error || e.message); });
+  addEventListener('error', function (e) { if (!acabou) window.__aviso.falha(naoLeu(e) ? velho : geral, e.error || e.message); });
   addEventListener('unhandledrejection', function (e) { if (!acabou) window.__aviso.falha(geral, e.reason); });
+  if (semRecurso()) window.__aviso.falha(velho);
   setTimeout(function () { if (!acabou) window.__aviso.progresso(0, 'Ainda carregando. A internet parece lenta'); }, 30000);
 })();
 </script>

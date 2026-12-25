@@ -172,7 +172,7 @@ export async function criarCapital(THREE) {
   });
 
   function barraca(it, i) {
-    const id = `baixo:${it.x < 52 ? 0 : 1}`, c = Math.cos(it.r), s = Math.sin(it.r);
+    const id = `alto:barraca-${i}`, c = Math.cos(it.r), s = Math.sin(it.r);
     const w = (x, z) => [it.x + x * c + z * s, it.z - x * s + z * c];
     const L = (x, y, z, sx, sy, sz, cor, rx = 0) => { const [a, b] = w(x, z); forma(id, cubo, matriz(a, y, b, it.r, sx, sy, sz, rx), cor); };
     const cor = [C.vermelho, C.azul, C.ouro, C.verde, C.roxo, lin('#e8743b')][it.cor];
@@ -276,17 +276,20 @@ export async function criarCapital(THREE) {
     if (!P.PONTES.some((p) => Math.abs(z - p.z) < 4)) modelo('baixo:0', 'waterlily_B', matriz(x, P.AGUA + 0.02, z, rnd() * 6, 3 + rnd() * 2.5), { sombraPe: false });
   }
 
-  // Bandeirinhas sobre a feira
+  // Bandeirinhas sobre a feira: cada fio é uma malha, para ficar transparente quando passa na frente do jogador
+  const fios = new Map();
   {
     const f = P.RUAS.find((r) => r.id === 'feira').s;
     for (let i = 5; i < f.length - 6; i += 4) {
-      const a = f[i], b = f[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, k0 = 3.1;
-      for (const s of [-1, 1]) caixa(`baixo:${a[0] < 52 ? 0 : 1}`, a[0] + nx * k0 * s, 0, a[1] + nz * k0 * s, 0.1, 3.9, 0.1, C.madeira);
+      const a = f[i], b = f[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, k0 = 3.1, fio = `varal:varal-${i}`, faixa = [];
+      for (const s of [-1, 1]) caixa(`baixo:${a[0] < 52 ? 0 : 1}`, a[0] + nx * k0 * s, 0, a[1] + nz * k0 * s, 0.1, 4.6, 0.1, C.madeira);
       for (let k = 0; k < 14; k++) {
-        const t = (k + 0.5) / 14, d = (t - 0.5) * 2 * k0, y = 3.8 - 0.75 * (1 - (2 * t - 1) ** 2), g = Math.atan2(-nz, nx);
-        forma(flora(a[0], a[1]), folha, matriz(a[0] + nx * d, y, a[1] + nz * d, g, 3.4, -0.42, 1), [C.vermelho, C.ouro, C.azul, C.creme, C.verde][k % 5], (p, q) => q * 0.5);
-        forma(flora(a[0], a[1]), folha, matriz(a[0] + nx * d, y, a[1] + nz * d, g, 4.4, 0.03, 1), C.madeira, () => 0);
+        const t = (k + 0.5) / 14, d = (t - 0.5) * 2 * k0, y = 4.5 - 0.7 * (1 - (2 * t - 1) ** 2), g = Math.atan2(-nz, nx);
+        forma(fio, folha, matriz(a[0] + nx * d, y, a[1] + nz * d, g, 3.4, -0.42, 1), [C.vermelho, C.ouro, C.azul, C.creme, C.verde][k % 5], (p, q) => q * 0.5);
+        forma(fio, folha, matriz(a[0] + nx * d, y, a[1] + nz * d, g, 4.4, 0.03, 1), C.madeira, () => 0);
       }
+      const p = (s, y) => [a[0] + nx * (k0 + 0.4) * s, y, a[1] + nz * (k0 + 0.4) * s];
+      faixa.push(...p(-1, 2.9), ...p(1, 2.9), ...p(1, 4.95), ...p(-1, 2.9), ...p(1, 4.95), ...p(-1, 4.95)); fios.set(fio, faixa);
     }
   }
   // Grama alta e flores soltas
@@ -403,8 +406,7 @@ export async function criarCapital(THREE) {
   // Cada malha de "obstrui" tem material próprio: basta mudar transparent e opacity, sem recompilar.
   const semOpaco = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'gl_FragColor = vec4(outgoingLight, diffuseColor.a);'); };
   const materialAlto = () => { const m = base.clone(); m.onBeforeCompile = semOpaco; return m; };
-  const comVento = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  comVento.onBeforeCompile = (s) => {
+  const aoVento = (s) => {
     s.uniforms.uTempo = tempo;
     s.vertexShader = 'uniform float uTempo;\nattribute float vento;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       float onda = sin(uTempo * 2.1 + position.x * 1.7 + position.z * 1.3 + position.y * 1.5);
@@ -412,6 +414,9 @@ export async function criarCapital(THREE) {
     // luz igual dos dois lados do pano
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\n normal *= faceDirection;\n#endif');
   };
+  const comVento = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  comVento.onBeforeCompile = aoVento;
+  const materialFio = () => { const m = comVento.clone(); m.forceSinglePass = true; m.onBeforeCompile = (s) => { aoVento(s); semOpaco(s); }; return m; };
   function malha(nome, a, mat, { vento = false } = {}) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(a.pos, 3));
@@ -427,7 +432,13 @@ export async function criarCapital(THREE) {
   const giros = [];
   for (const [id, a] of massas) {
     if (id.startsWith('alto:')) obstrui.push(malha(id.slice(5), a, materialAlto()));
-    else if (id.startsWith('flora:')) malha(id, a, comVento, { vento: true });
+    else if (id.startsWith('varal:')) {
+      const m = malha(id.slice(6), a, materialFio(), { vento: true });
+      // o raio procura uma faixa inteira, porque passaria entre as bandeirinhas
+      const faixa = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(fios.get(id), 3)), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+      m.raycast = (raio, l) => { const n = l.length; faixa.raycast(raio, l); for (let k = n; k < l.length; k++) l[k].object = m; };
+      m.userData.vazado = true; obstrui.push(m);
+    } else if (id.startsWith('flora:')) malha(id, a, comVento, { vento: true });
     else if (id.startsWith('gira:')) {
       const g = girar.find((q) => q.mi === id), m = malha(id, a, base), pai = new THREE.Group();
       pai.position.copy(g.lugar); pai.rotation.y = g.r; m.matrixAutoUpdate = true; pai.add(m); grupo.add(pai); giros.push({ m, ...g });

@@ -75,7 +75,7 @@ async function comecar() {
   const eu = { x: cidade.inicio.x + 0.5, z: cidade.inicio.z + 0.5, estado: 'parado', rumo: 0, rota: [], conversa: null };
   assentar(heroi.objeto, eu.x, eu.z); vista.ir(heroi.objeto.position);
   const marca = criarMarca(); cena.add(marca);
-  let area = '', tempo = 0, dedo = null, esperaDedo = 0;
+  let area = '', noLimite = false, tempo = 0, dedo = null, esperaDedo = 0;
 
   // ---- Pedidos ----
   function marcar(p) {
@@ -165,7 +165,9 @@ async function comecar() {
     }
     const agora = cidade.area(eu.x, eu.z);
     if (agora !== area) { area = agora; avisos.area(area); }
-    avisos.atualizar(dt, escondido);
+    const falta = Math.min(eu.x, eu.z, cidade.tamanho - eu.x, cidade.tamanho - eu.z); // até a borda do mapa
+    if (!noLimite && falta < 1.6) { noLimite = true; avisos.limite(); } else if (falta > 4) noLimite = false;
+    avisos.atualizar(dt, escondido, heroi);
   }
 
   // ---- Tela ----

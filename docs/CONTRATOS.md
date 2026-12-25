@@ -33,7 +33,7 @@ Tudo em JavaScript de navegador (ES modules, sem compilar), three.js r187 em `jo
 | `inicio` | `{x, z}` onde o jogador nasce, livre |
 | `pontos` | lista de `{nome, x, z}` livres e ligados entre si, para os moradores passearem |
 | `chao` | malha para o toque acertar com raycast |
-| `obstrui` | lista de malhas altas que podem tapar o jogador |
+| `obstrui` | lista de malhas que podem tapar o jogador, cada uma com material próprio; `userData.vazado` marca as que não escondem morador (varal) |
 | `atualizar(dt)` | anima água, bandeiras; pode ser vazio |
 
 **`jogo/personagem/corpo/bonecos.js`** exporta `LISTA` (ids) e `async carregarBonecos(THREE)`, que devolve `{criar(id)}`. Cada boneco criado tem:
@@ -53,5 +53,6 @@ Tudo em JavaScript de navegador (ES modules, sem compilar), three.js r187 em `jo
 
 - **Ordem de desenho** (`renderOrder`): cenário 0, sombra e marca do destino 1, bonecos 2, prédio transparente 3. Efeitos e armas novos ficam entre 2 e 3.
 - **Boneco no chão:** o núcleo inclina `objeto` como o piso e o põe 0,08 acima de `altura`, porque ponte, cais e portões são desenhados até 0,1 acima dela.
+- **Morador que passeia** com figura igual à de um parado tem `rota`, uma lista de `pontos` longe dele.
 - **Morador parado** ocupa o quadradinho: o caminho desvia dele. Quem passeia não bloqueia ninguém.
 - **Teste:** `window.__jogo` tem `pronto`, `jogador {x, z, estado}`, `irPara(x, z)`, `area`, `moradores`, `fps`, `camera`, `transparentes`, `naTela(x, z)`, `pausar(sim)`, `avancar(segundos)` e `desenhar()`. Com `pausar(true)`, `avancar` adianta o relógio sem esperar.
