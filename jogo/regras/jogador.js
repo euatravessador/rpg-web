@@ -1,23 +1,25 @@
 // O jogador que se salva: só dados simples. O que dá para calcular (pontos livres, vida, ataque) não é guardado.
 import { ARMAS, ATAQUE, CLASSES, NIVEL_DA_ESCOLHA, SKILLS, armaDe } from './classes.js';
 import { MAIS_MAXIMO, PEDRAS } from './aprimorar.js';
-import { ATRIBUTOS, ATRIBUTO_MAXIMO, NIVEL_MAXIMO, calcularFicha, custoDoPonto, pontosGastos, pontosTotais, xpParaSubir } from './progresso.js';
+import { ATRIBUTOS, ATRIBUTO_MAXIMO, NIVEL_MAXIMO, calcularFicha, custoDoPonto, parteDoXp, pontosGastos, pontosTotais, xpParaSubir } from './progresso.js';
 
-export const VERSAO = 1, LUGARES = 9, NOME_MAXIMO = 16;
+export const VERSAO = 2, LUGARES = 9, NOME_MAXIMO = 16;
 const CHAVE = 'rpg-web.jogador';
 const ok = { ok: true }, nao = (motivo, texto) => ({ ok: false, motivo, texto });
 const tem = (tabela, id) => typeof id === 'string' && Object.hasOwn(tabela, id);
 const zerados = () => Object.fromEntries(ATRIBUTOS.map((a) => [a, 1]));
 const contarPedras = (salvas) => Object.fromEntries(Object.keys(PEDRAS).map((id) => [id, inteiro(salvas?.[id], 0, Number.MAX_SAFE_INTEGER) ? salvas[id] : 0]));
+const autoLimpo = (a) => Object.fromEntries([['vida', 50], ['sp', 30]].map(([k, porcento]) => [k, { ligado: a?.[k]?.ligado === true, porcento: inteiro(a?.[k]?.porcento, 1, 99) ? a[k].porcento : porcento, item: palavra(a?.[k]?.item) ? a[k].item : null }]));
 const limparNome = (nome) => (typeof nome === 'string' ? [...nome.replace(/\p{C}/gu, '').trim()].slice(0, NOME_MAXIMO).join('') : '');
 
 // itens: [{ n, id, mais }], com n único por jogador; `arma` guarda o n do item na mão. pedras: { id: quantidade }.
+// mochila: { id: quantidade }, sem zeros. auto: uso sozinho de itens; item null = o mais fraco que sirva.
 export function criarJogador({ nome, cabelo, cor }) {
   return {
     versao: VERSAO, nome: limparNome(nome) || 'Aventureiro', aparencia: { cabelo, cor },
     nivel: 1, xp: 0, classe: 'peregrino', atributos: zerados(),
     itens: [{ n: 1, id: 'espada-de-treino', mais: 0 }], arma: 1,
-    pedras: contarPedras(),
+    pedras: contarPedras(), mochila: {}, patacas: 0, auto: autoLimpo(),
     atalhos: [ATAQUE, ...Array(LUGARES - 1).fill(null)],
   };
 }
@@ -31,7 +33,9 @@ export const pontosLivres = (j) => pontosTotais(j.nivel) - pontosGastos(j.atribu
 export const skillsAbertas = (j) => Object.values(SKILLS).filter((s) => s.classe === j.classe && s.nivel <= j.nivel);
 
 // Devolve quantos níveis subiu, os pontos ganhos e as skills que abriram.
-export function ganharXp(j, xp) {
+// nivelDoMonstro: quando vem, monstro muito abaixo do jogador rende menos.
+export function ganharXp(j, xp, nivelDoMonstro = null) {
+  if (nivelDoMonstro !== null) xp = Math.max(1, xp * parteDoXp(nivelDoMonstro, j.nivel));
   if (!(xp > 0 && Number.isFinite(xp))) return { subiu: 0, pontos: 0, skills: [] };
   const antes = j.nivel, livres = pontosLivres(j), abertas = skillsAbertas(j);
   j.xp += Math.round(xp);
@@ -46,6 +50,16 @@ export function gastarPonto(j, atributo) {
   if (pontosLivres(j) < custoDoPonto(j.atributos[atributo])) return nao('pontos', 'Faltam pontos');
   j.atributos[atributo]++;
   return ok;
+}
+
+// O que muda ao pôr +1: [{ nome, de, para }], já arredondado como vai na tela, só com o que mudou. [] no máximo.
+const NA_TELA = [['Ataque', (f) => f.ataque], ['Vida', (f) => f.vidaMax], ['SP', (f) => f.manaMax], ['Defesa', (f) => f.defesa], ['Acerto', (f) => f.acerto], ['Esquiva', (f) => f.esquiva, 1],
+  ['Crítico (%)', (f) => f.critico, 1], ['Golpes por minuto', (f) => 60 / f.intervalo, 1], ['Recarga das skills (%)', (f) => -100 * f.encurta, 1], ['Velocidade de andar (%)', (f) => 100 * f.andar, 1],
+  ['SP por segundo', (f) => f.regenMana, 2], ['Vida por segundo', (f) => f.regenVida, 1], ['Sorte de achar itens (%)', (f) => 100 * f.queda, 1]];
+export function previa(j, atributo) {
+  if (!ATRIBUTOS.includes(atributo) || j.atributos[atributo] >= ATRIBUTO_MAXIMO) return [];
+  const antes = fichaDoJogador(j), depois = fichaDoJogador({ ...j, atributos: { ...j.atributos, [atributo]: j.atributos[atributo] + 1 } });
+  return NA_TELA.map(([nome, ver, casas = 0]) => ({ nome, de: +ver(antes).toFixed(casas), para: +ver(depois).toFixed(casas) })).filter((l) => l.de !== l.para);
 }
 
 export function ganharArma(j, id, mais = 0) {
@@ -79,7 +93,9 @@ export function escolherClasse(j, classe) {
 const noAparelho = { ler: (chave) => localStorage.getItem(chave), gravar: (chave, texto) => localStorage.setItem(chave, texto) };
 
 // MIGRACOES[v] recebe o dado da versão v e devolve o da versão v + 1.
-export const MIGRACOES = {};
+export const MIGRACOES = {
+  1: (d) => d, // mochila, patacas e uso automático nasceram na 2; lerJogador preenche o que falta
+};
 
 const inteiro = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const palavra = (v) => typeof v === 'string' && /^[\w#-]{1,32}$/.test(v);
@@ -100,6 +116,9 @@ function lerJogador(texto) {
   j.atributos = Object.fromEntries(ATRIBUTOS.map((a) => [a, d.atributos?.[a]]));
   if (!ATRIBUTOS.every((a) => inteiro(j.atributos[a], 1, ATRIBUTO_MAXIMO)) || pontosLivres(j) < 0) j.atributos = zerados(); // devolve os pontos
   j.pedras = contarPedras(d.pedras); // quem salvou antes das pedras começa com zero
+  j.mochila = Object.fromEntries(Object.entries(d.mochila ?? {}).filter(([id, n]) => palavra(id) && inteiro(n, 1, Number.MAX_SAFE_INTEGER)));
+  j.patacas = inteiro(d.patacas, 0, Number.MAX_SAFE_INTEGER) ? d.patacas : 0;
+  j.auto = autoLimpo(d.auto);
   const vistos = new Set();
   j.itens = d.itens.filter((i) => inteiro(i?.n, 1, Number.MAX_SAFE_INTEGER - 1) && palavra(i.id) && !vistos.has(i.n) && vistos.add(i.n))
     .map((i) => (tem(ARMAS, i.id) && !inteiro(i.mais, 0, MAIS_MAXIMO) ? { ...i, mais: 0 } : i));

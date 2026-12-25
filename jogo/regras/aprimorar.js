@@ -3,13 +3,12 @@ import { ARMAS, armaDe } from './classes.js';
 
 export const MAIS_MAXIMO = 15;
 const TROCA = 7, SEM_RISCO = 9; // Bless leva até o TROCA; dali em diante é Soul, que não falha até o SEM_RISCO
-const CHEFE = 10; // [ASSUMPTION] quantas vezes a chance de Soul e Esmeralda aumenta no chefe
 
-// cai: chance por monstro, de 0 a 1. nivel: nível mínimo do monstro.
+// cai e chefe: chance por monstro comum e por chefe, de 0 a 1. nivel: nível mínimo do monstro. A Esmeralda do chefe depende da região (quedas.js).
 export const PEDRAS = {
-  bless: { id: 'bless', nome: 'Bless', cai: 1 / 100, nivel: 1, chefe: 1 },
-  soul: { id: 'soul', nome: 'Soul', cai: 1 / 800, nivel: 30, chefe: CHEFE },
-  esmeralda: { id: 'esmeralda', nome: 'Esmeralda', cai: 1 / 4400, nivel: 30, chefe: CHEFE },
+  bless: { id: 'bless', nome: 'Bless', cai: 1 / 100, nivel: 1, chefe: 1 / 100 },
+  soul: { id: 'soul', nome: 'Soul', cai: 1 / 800, nivel: 30, chefe: 1 / 80 },
+  esmeralda: { id: 'esmeralda', nome: 'Esmeralda', cai: 0, nivel: 30, chefe: 0.15 },
 };
 
 const naoServe = (texto) => ({ pode: false, chance: 0, volta: false, texto });
@@ -38,9 +37,10 @@ export function aprimorar(jogador, idDoItem, idDaPedra, sorte) {
   return { ok: true, subiu, de, mais: arma.mais, texto: subiu ? `Deu certo! Sua arma agora é +${arma.mais}` : 'Não deu certo. Sua arma voltou ao +0' };
 }
 
+// Os dois sorteios abaixo saem quando o núcleo passar a usar sortearQuedas, de quedas.js.
 // Ids das pedras que o monstro soltou, uma de cada no máximo. Cada pedra tem seu próprio sorteio.
 export const sorteioDePedras = (nivelDoMonstro, chefe, sorte) => Object.values(PEDRAS)
-  .filter((p) => nivelDoMonstro >= p.nivel && sorte() < p.cai * (chefe ? p.chefe : 1)).map((p) => p.id);
+  .filter((p) => nivelDoMonstro >= p.nivel && sorte() < (chefe ? p.chefe : p.cai)).map((p) => p.id);
 
 // Arma que o monstro soltou, do tipo da classe do jogador, ou null. Chefe sempre larga uma. [ASSUMPTION] chance e degraus.
 const ARMA_CAI = 1 / 60;

@@ -11,6 +11,12 @@ import { criarPlacar } from './placar.js';
 import { criarMochila } from './mochila.js';
 import { criarAtributos } from './atributos.js';
 import { criarEscolha } from './escolha.js';
+import { criarLoja } from './loja.js';
+import { criarBancada } from './bancada.js';
+import { criarAutomatico } from './automatico.js';
+import { pegou } from './ganhos.js';
+import { ITENS } from '../itens/itens.js';
+import { comprar, fabricar, guardar, usarAutomatico, usarItem, vender, venderArma } from '../regras/itens.js';
 import { criarModoTeste } from './modo-teste.js';
 import { criarAvisosDeLuta, criarBarraMonstro, numero } from './luta.js';
 import { ARMAS, ATAQUE } from '../regras/classes.js';
@@ -29,13 +35,19 @@ let alvo = bichos[2];
 const onde = (b) => [document.body.clientWidth * b.x, document.body.clientHeight * b.y];
 const mostrar = (b, golpes) => golpes.forEach((g, i) => setTimeout(() => { const [x, y] = onde(b); numero(x, y - 10, g.errou ? 'errou' : g.dano, g.errou ? 'errou' : g.critico ? 'critico' : 'dano'); }, i * 90));
 
-const mochila = criarMochila({ jogador: () => j, equipar: (n) => { const r = equipar(j, n); mudou(); return r; } });
+// Usar um item: a mochila, os botões e o uso automático passam por aqui. A mochila quer { ok, texto }; o botão só quer saber se foi.
+const usar = (id) => { const r = usarItem(j, eu, id, agora()); if (r.ok) { salvou++; const x = document.body.clientWidth / 2, y = document.body.clientHeight * 0.7; if (r.vida) numero(x, y, r.vida, 'cura'); if (r.sp) numero(x, y, r.sp, 'sp'); } return r; };
+const salvar = (fazer) => (...a) => { const r = fazer(j, ...a); if (r.ok) salvou++; return r; };
+const loja = criarLoja({ jogador: () => j, comprar: salvar(comprar), vender: salvar(vender), venderArma: salvar(venderArma) });
+const bancada = criarBancada({ jogador: () => j, fabricar: salvar(fabricar) });
+const automatico = criarAutomatico({ jogador: () => j, guardar: () => { salvou++; }, ponto: (x, y) => controles.ponto(x, y) });
+const mochila = criarMochila({ jogador: () => j, usar, equipar: (n) => { const r = equipar(j, n); mudou(); return r; } });
 const atributos = criarAtributos({ jogador: () => j, gastar: (a) => { const r = gastarPonto(j, a); mudou(); return r; } });
 const escolha = criarEscolha({ escolher: (id) => { const r = escolherClasse(j, id); if (r.ok) { mudou(); controles.encaixar(skillsAbertas(j).map((s) => s.id)); } return r; } });
 const teste = criarModoTeste({ nivel: (n) => { j.nivel = 1; j.xp = 0; j.atributos = Object.fromEntries(Object.keys(j.atributos).map((a) => [a, 1])); subirAte(n); }, classe: virar, pedras: () => { for (const id in j.pedras) j.pedras[id] += 10; }, armas: () => { Object.keys(ARMAS).forEach((id, i) => ganharArma(j, id, i * 7 % 16)); } });
 const avisos = criarAvisosDeLuta({ voltar: () => { eu.vida = eu.ficha.vidaMax; } });
 const controles = criarInterface({
-  jogador: () => j, guardar: () => { salvou++; }, falar() {}, aoComecarAndar() {},
+  jogador: () => j, usarItem: (id) => usar(id).ok, guardar: () => { salvou++; }, falar() {}, aoComecarAndar() {},
   usar(id) {
     const r = id === ATAQUE ? atacar(eu, alvo.l, agora(), Math.random) : usarSkill(eu, id, [alvo.l], agora(), Math.random);
     if (!r || r.ok === false) return false;
@@ -46,10 +58,11 @@ const controles = criarInterface({
   menu: [
     { nome: 'Escolher classe', icone: 'classe', abrir: escolha.abrir, visivel: () => j.classe === 'peregrino' && j.nivel >= 20, marca: () => true },
     { nome: 'Mochila', icone: 'mochila', abrir: mochila.abrir }, { nome: 'Atributos', icone: 'atributos', abrir: atributos.abrir, marca: () => pontosLivres(j) > 0 },
+    { nome: 'Uso automático', icone: 'automatico', abrir: automatico.abrir }, { nome: 'Loja', icone: 'loja', abrir: loja.abrir }, { nome: 'Bancada', icone: 'bancada', abrir: bancada.abrir },
     { nome: 'Modo teste', icone: 'teste', abrir: teste.abrir, provisorio: true },
   ],
 });
 const placar = criarPlacar();
-(function passo() { const t = agora(); passar(eu, t); placar.mostrar(j, eu, t); controles.atualizar(null); for (const b of bichos) { const [x, y] = onde(b); b.d.style.transform = `translate(${x}px,${y}px)`; b.barra.mostrar(b.l.vida, b.l.ficha.vidaMax, x, y - 12, b === alvo); } requestAnimationFrame(passo); })();
-window.__teste = { j, eu, usos, controles, mochila, atributos, escolha, teste, avisos, numero, bichos, subirAte, virar, agora, get salvou() { return salvou; } };
+(function passo() { const t = agora(); passar(eu, t); usarAutomatico(j, eu, t); placar.mostrar(j, eu, t); controles.atualizar(null); for (const b of bichos) { const [x, y] = onde(b); b.d.style.transform = `translate(${x}px,${y}px)`; b.barra.mostrar(b.l.vida, b.l.ficha.vidaMax, x, y - 12, b === alvo, true); } requestAnimationFrame(passo); })();
+window.__teste = { pegou, loja, bancada, automatico, encher: () => { j.patacas = 12480; ITENS.forEach((i, k) => guardar(j, i.id, 1 + k * 7 % 23)); }, j, eu, usos, controles, mochila, atributos, escolha, teste, avisos, numero, bichos, subirAte, virar, agora, get salvou() { return salvou; } };
 </script></body></html>

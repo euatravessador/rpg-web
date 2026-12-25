@@ -1,33 +1,48 @@
-// Atributos: onde gastar os pontos de cada nível.
+// Atributos: experimenta os pontos na tela, mostra o que muda e só gasta ao confirmar.
 import { CLASSES, TIPOS } from '../regras/classes.js';
-import { ATRIBUTOS, ATRIBUTO_MAXIMO, custoDoPonto } from '../regras/progresso.js';
-import { fichaDoJogador, pontosLivres } from '../regras/jogador.js';
+import { ATRIBUTOS, ATRIBUTO_MAXIMO, custoDoPonto, pontosGastos } from '../regras/progresso.js';
+import { fichaDoJogador, pontosLivres, previa } from '../regras/jogador.js';
+import { segurar } from './bolsa.js';
 import { conta, criarJanela, el } from './janela.js';
 
 const TEXTO = {
-  forca: ['Força', 'Dano de espada, soqueira e adaga'], agilidade: ['Agilidade', 'Bater mais rápido e desviar mais'], vitalidade: ['Vitalidade', 'Mais vida e mais defesa'],
-  inteligencia: ['Inteligência', 'Dano do cajado e mais mana'], destreza: ['Destreza', 'Errar menos; dano de pistola e arco'], sorte: ['Sorte', 'Mais golpes críticos'],
+  forca: ['Força', 'Aumenta o dano de espada, soqueira e adaga.'], agilidade: ['Agilidade', 'Bate, atira e conjura mais rápido, desvia mais e anda um pouco mais rápido.'], vitalidade: ['Vitalidade', 'Dá mais vida e mais defesa.'],
+  inteligencia: ['Inteligência', 'Aumenta o dano do cajado e dá mais SP.'], destreza: ['Destreza', 'Aumenta o dano de pistola e arco e faz errar menos.'], sorte: ['Sorte', 'Dá mais golpes críticos e faz cair mais itens.'],
 };
+const TEMPO = [['Vida', (f) => conta(f.vidaMax)], ['SP', (f) => conta(f.manaMax)], ['Ataque', (f) => conta(f.ataque)], ['Defesa', (f) => conta(f.defesa)], ['Crítico', (f) => `${conta(f.critico)}%`], ['Golpes por min', (f) => numero(+(60 / f.intervalo).toFixed(1))]];
+const numero = (n) => n.toLocaleString('pt-BR');
 
-// jogador(): o jogador salvo. gastar(atributo): soma, salva e devolve { ok, texto }.
+// jogador(): o jogador salvo. gastar(atributo): soma 1, salva e devolve { ok, texto }; roda uma vez por ponto ao confirmar.
 export function criarAtributos({ jogador, gastar }) {
-  const janela = criarJanela({ id: 'atributos', titulo: 'Atributos', miolo: '<p class="livres" role="status"><b></b><span></span></p><div class="rola lista"></div><div class="ficha"></div>', montar });
+  const janela = criarJanela({ id: 'atributos', titulo: 'Atributos', montar, antesDeFechar: () => { if (!pendente()) return true; q('.sair').hidden = false; return false; }, aoFechar: () => { mais = {}; }, miolo: `
+    <p class="livres" role="status"><b></b><span></span></p><div class="rola lista"></div><div class="ficha"></div>
+    <div class="dupla fim"><button class="botao claro desfazer" type="button">Desfazer</button><button class="botao confirma" type="button"></button></div>
+    <div class="sair" role="alertdialog" aria-label="Pontos sem confirmar" hidden><div class="folha"><h3>Ficar com esses pontos?</h3><p>Você ainda não confirmou.</p><div class="dupla"><button class="botao claro" type="button">Desfazer</button><button class="botao" type="button">Confirmar</button></div></div></div>` });
+  const { q } = janela; let mais = {}; // o que o jogador está experimentando: { atributo: quantos }
+  const pendente = () => Object.values(mais).some(Boolean);
+  const teste = () => { const j = jogador(); return { ...j, atributos: Object.fromEntries(ATRIBUTOS.map((a) => [a, j.atributos[a] + (mais[a] ?? 0)])) }; };
   const linhas = Object.fromEntries(ATRIBUTOS.map((a) => {
-    const linha = el('linha'), texto = el('texto'), nome = el('nome'), valor = el('valor', '', 'b'), mais = el('botao somar', '', 'button'), custo = el('custo', '', 'small'), bom = el('bom', 'Da sua classe', 'em');
-    nome.append(el('', TEXTO[a][0], 'span'), bom); texto.append(nome, el('faz', TEXTO[a][1], 'small')); mais.append(el('', '+', 'b'), custo); linha.append(valor, texto, mais); janela.q('.lista').append(linha);
-    mais.addEventListener('click', () => { gastar(a); montar(); });
-    return [a, { valor, mais, custo, bom }];
+    const linha = el('linha'), texto = el('texto'), nome = el('nome'), valor = el('valor', '', 'b'), menos = el('botao claro menos', '−', 'button'), soma = el('botao somar', '', 'button'), custo = el('custo', '', 'small'), bom = el('bom', 'Da sua classe', 'em'), muda = el('muda', '', 'small');
+    nome.append(el('', TEXTO[a][0], 'span'), bom); texto.append(nome, el('faz', TEXTO[a][1], 'small'), muda); soma.append(el('', '+', 'b'), custo); linha.append(valor, texto, menos, soma); q('.lista').append(linha); menos.setAttribute('aria-label', `Tirar um de ${TEXTO[a][0]}`);
+    segurar(soma, () => { const t = teste(), v = t.atributos[a]; if (v < ATRIBUTO_MAXIMO && pontosLivres(t) >= custoDoPonto(v)) { mais[a] = (mais[a] ?? 0) + 1; montar(); } });
+    segurar(menos, () => { if (mais[a]) { mais[a]--; montar(); } });
+    return [a, { valor, menos, soma, custo, bom, muda }];
   }));
   function montar() {
-    const j = jogador(), livres = pontosLivres(j), f = fichaDoJogador(j), t = TIPOS[CLASSES[j.classe].tipo];
-    janela.q('.livres b').textContent = livres; janela.q('.livres span').textContent = livres === 1 ? 'ponto livre' : 'pontos livres'; janela.q('.livres').classList.toggle('zero', !livres);
+    const j = jogador(), t = teste(), livres = pontosLivres(t), antes = fichaDoJogador(j), f = fichaDoJogador(t), tipo = TIPOS[CLASSES[j.classe].tipo]; q('.sair').hidden = true;
+    q('.livres b').textContent = conta(livres); q('.livres span').textContent = livres === 1 ? 'ponto livre' : 'pontos livres'; q('.livres').classList.toggle('zero', !livres);
     for (const a of ATRIBUTOS) {
-      const v = j.atributos[a], custo = custoDoPonto(v), cheio = v >= ATRIBUTO_MAXIMO, l = linhas[a];
-      l.valor.textContent = v; l.custo.textContent = cheio ? 'máximo' : `${custo} pontos`; l.mais.disabled = cheio || livres < custo; l.bom.hidden = a !== t.principal;
-      l.mais.setAttribute('aria-label', cheio ? `${TEXTO[a][0]} no máximo` : `Aumentar ${TEXTO[a][0]}, custa ${custo} pontos`);
+      const v = t.atributos[a], custo = custoDoPonto(v), cheio = v >= ATRIBUTO_MAXIMO, l = linhas[a];
+      l.valor.textContent = v; l.valor.classList.toggle('subiu', !!mais[a]); l.custo.textContent = cheio ? 'máximo' : `${custo} pontos`; l.soma.disabled = cheio || livres < custo; l.menos.hidden = !mais[a]; l.bom.hidden = a !== tipo.principal;
+      l.soma.setAttribute('aria-label', cheio ? `${TEXTO[a][0]} no máximo` : `Aumentar ${TEXTO[a][0]}, custa ${custo} pontos`);
+      l.muda.replaceChildren(...previa(t, a).slice(0, 3).map((m) => { const s = el('', `${m.nome.replace(' (%)', '')} `, 'span'), u = m.nome.endsWith('(%)') ? '%' : ''; s.append(el('', `${numero(m.de)}${u} → ${numero(m.para)}${u}`, 'b')); return s; }));
     }
-    janela.q('.ficha').replaceChildren(...[['Vida', conta(f.vidaMax)], ['Mana', conta(f.manaMax)], ['Ataque', conta(f.ataque)], ['Defesa', conta(f.defesa)], ['Crítico', `${conta(f.critico)}%`], ['Golpes por s', (1 / f.intervalo).toFixed(2).replace('.', ',')]]
-      .map(([n, v]) => { const d = el('dado'); d.append(el('', n, 'span'), el('', v, 'b')); return d; }));
+    q('.ficha').replaceChildren(...TEMPO.map(([n, ver]) => { const d = el('dado'), de = ver(antes), para = ver(f); d.append(el('', n, 'span'), el('', de === para ? de : `${de} → ${para}`, 'b')); d.classList.toggle('subiu', de !== para); return d; }));
+    const gasta = pontosGastos(t.atributos) - pontosGastos(j.atributos); q('.confirma').textContent = gasta ? `Confirmar ${conta(gasta)} pontos` : 'Confirmar'; q('.confirma').disabled = q('.desfazer').disabled = !gasta;
   }
+  function confirmar() { for (const a of ATRIBUTOS) for (let i = mais[a] ?? 0; i > 0 && gastar(a).ok; i--); mais = {}; montar(); }
+  const desfazer = () => { mais = {}; montar(); };
+  q('.desfazer').addEventListener('click', desfazer); q('.confirma').addEventListener('click', confirmar);
+  const [nao, sim] = q('.sair').querySelectorAll('button'); nao.addEventListener('click', () => { desfazer(); janela.fechar(); }); sim.addEventListener('click', () => { confirmar(); janela.fechar(); });
   return janela;
 }

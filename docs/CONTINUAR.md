@@ -1,6 +1,6 @@
 # Continuar daqui
 
-Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo ao fim de cada rodada e apaga o que já passou. **Atualizado:** 25/12/2026, 16h.
+Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo ao fim de cada rodada e apaga o que já passou. **Atualizado:** 25/12/2026, 17h.
 
 ## Onde estamos
 - Ramo `etapa/classes`, que inclui `etapa/m1`. Nada disso foi para o `main`.
@@ -15,13 +15,19 @@ Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo a
 - Pedras com a arte dele. Falha da Soul volta ao +0 e o item fica.
 - Mostrar imagens e vídeos para o dono aprovar antes de colocar no jogo. Dar opções quando a ideia estiver aberta.
 
+- Itens e bichinhos aprovados em 25/12. Monstros da floresta aprovados, com a sombra embaixo quase sumindo (`jogo/monstros/corpos.js`).
+- Dano dado em branco, crítico maior e laranja, dano recebido sempre vermelho. Agilidade acelera ataque, magia e andar.
+
 ## Falta o dono responder
-1. Aprova os 6 bichinhos e os 44 itens?
-2. O jogo vai se chamar Shamangnarok?
-3. Conta e login por Firebase ou Supabase, no nome dele?
+1. Aprova a tabela de dano e o que cada atributo faz? ([níveis](features/niveis-e-atributos/design.md))
+2. Aprova a ambientação do deserto, da lava e do gelo? Esboços em `docs/esbocos/regioes/`.
+3. O jogo vai se chamar Shamangnarok? O dinheiro vai se chamar pataca?
+4. Conta e login por Firebase ou Supabase, no nome dele?
 
 ## Próximo passo
-Com o ok: tarefa 22 (itens, loja, bancada, uso automático, quedas, XP de 15 h). Depois região 2, o deserto: cidade, teleporte, 4 mapas, monstros. Depois os bichinhos no jogo, que dependem de itens do deserto.
+- **Tarefa 22 parada no meio.** As regras (`jogo/regras/`) estão prontas e testadas em `teste.mjs`. As telas (`jogo/interface/`) foram interrompidas pelo dono: mochila em abas, loja, bancada e uso automático estão escritos, mas ninguém conferiu. Só retomar se ele pedir. Falta depois ligar tudo em `jogo/nucleo/` (`sortearQuedas`, nível do monstro em `ganharXp`, `usarAutomatico`).
+- Skill mais forte passa do combinado a partir do nível 50 (10.500 no 99, alvo 6.000).
+- Depois: região 2 completa e bichinhos no jogo.
 
 ## Página do jogo
 Gerar com `ferramentas/publicar.mjs` e atualizar o artefato "RPG Web" que já existe, sem criar outro: `09337479-b789-42a9-a498-728d7b4bcb27`.

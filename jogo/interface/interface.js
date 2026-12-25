@@ -2,10 +2,12 @@
 import { criarTela } from './tela.js';
 import { criarDirecional } from './direcional.js';
 import { criarAtalhos, LUGARES } from './atalhos.js';
+import { abas } from './bolsa.js';
 import { iconeTela } from './icones.js';
 
 const MOLDE = `
 <div id="direcional" aria-label="Direcional"><div class="base"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="pino"></span></div></div>
+<div id="rapidos" role="group" aria-label="Recuperar vida e SP"></div>
 <div id="atalhos" role="group" aria-label="Botões de poder"></div>
 <button id="falar" type="button" hidden>${iconeTela('fala')}<span></span></button>
 <div id="cantos">
@@ -15,15 +17,16 @@ const MOLDE = `
 </div>
 <nav id="menu" aria-label="Menu" hidden></nav>
 <section id="skills" aria-label="Skills" hidden>
-  <header><h2>Skills</h2><button id="fechar-skills" type="button" aria-label="Fechar">${iconeTela('fechar')}</button></header>
+  <header><div></div><button id="fechar-skills" type="button" aria-label="Fechar">${iconeTela('fechar')}</button></header>
   <div class="lista"></div>
   <footer><p></p><button id="tirar" type="button" hidden>Tirar</button></footer>
 </section>
 <div id="fantasma" aria-hidden="true" hidden></div>`;
 
 // jogador(): o jogador salvo. usar(id) -> bool. pode(id): resultado de podeUsar ('ataque' também). resta(id): segundos de recarga. guardar(): salva.
+// usarItem(id) -> bool: gasta o item, salva e avisa o jogador. resta('item'): segundos até poder usar outro. Sem usarItem, itens não vão para os botões.
 // menu: [{ nome, icone, abrir, visivel?(), marca?(), provisorio? }], além de Skills. aoSoltar(): larga também os toques da cena.
-export function criarInterface({ jogador, usar, pode, resta, guardar, menu, falar, aoComecarAndar, aoSoltar }) {
+export function criarInterface({ jogador, usar, pode, resta, guardar, menu, usarItem, falar, aoComecarAndar, aoSoltar }) {
   const caixa = document.createElement('div'); caixa.id = 'interface'; caixa.innerHTML = MOLDE;
   document.getElementById('carregando').before(caixa);
   const q = (s) => caixa.querySelector(s), painel = q('#skills'), abrirMenu = q('#abrir-menu'), lista = q('#menu'), botaoFalar = q('#falar');
@@ -32,7 +35,7 @@ export function criarInterface({ jogador, usar, pode, resta, guardar, menu, fala
   const tela = criarTela(() => soltarTudo());
   const direcional = criarDirecional(q('#direcional'), tela.ponto, aoComecarAndar);
   const atalhos = criarAtalhos({
-    jogador, pode, resta, guardar, barra: q('#atalhos'), painel: painel.querySelector('.lista'), fantasma: q('#fantasma'), dica: painel.querySelector('footer p'), tirar: q('#tirar'),
+    jogador, pode, resta, guardar, barra: q('#atalhos'), rapidos: q('#rapidos'), usarItem: usarItem && ((id) => { const foi = usarItem(id); if (foi) document.dispatchEvent(new CustomEvent('item-usado', { detail: { id } })); return foi; }), painel: painel.querySelector('.lista'), fantasma: q('#fantasma'), dica: painel.querySelector('footer p'), tirar: q('#tirar'),
     ponto: tela.ponto, arrumando: () => aberto,
     usar(id, lugar) {
       if (!usar(id)) return false;
@@ -40,10 +43,11 @@ export function criarInterface({ jogador, usar, pode, resta, guardar, menu, fala
       return true;
     },
   });
+  const verAba = abas(painel.querySelector('header div'), usarItem ? { skills: 'Skills', itens: 'Itens' } : { skills: 'Skills' }, atalhos.mostrar); verAba('skills');
   function soltarTudo() { direcional?.soltar(); atalhos?.soltar(); aoSoltar?.(); }
   function mostrarPainel(sim) {
     if (sim === aberto) return;
-    soltarTudo(); aberto = sim; painel.hidden = !sim; caixa.classList.toggle('arrumando', sim);
+    soltarTudo(); aberto = sim; painel.hidden = !sim; if (sim) verAba('skills'); caixa.classList.toggle('arrumando', sim);
   }
   function mostrarMenu(sim) {
     if (sim) { soltarTudo(); mostrarPainel(false); for (const i of entradas) { i.el.hidden = !(i.visivel?.() ?? true); i.el.classList.toggle('marcado', !!i.marca?.()); } }

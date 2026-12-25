@@ -49,7 +49,7 @@ export async function carregarMonstros(THREE) {
   const N = 64, px = new Uint8Array(N * N * 4);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = Math.min(1, Math.max(0, (1 - Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) / (N / 2)) / 0.16)); px.set([46, 44, 50, 112 * k * k * (3 - 2 * k)], (y * N + x) * 4); }
   const mapaSombra = new THREE.DataTexture(px, N, N); mapaSombra.colorSpace = THREE.SRGBColorSpace; mapaSombra.magFilter = mapaSombra.minFilter = THREE.LinearFilter; mapaSombra.needsUpdate = true;
-  const matSombra = new THREE.MeshBasicMaterial({ map: mapaSombra, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  const matSombra = new THREE.MeshBasicMaterial({ map: mapaSombra, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const geoSombra = new THREE.PlaneGeometry(1.5, 1.2).rotateX(-Math.PI / 2);
   const giroPai = new THREE.Quaternion(), onde = new THREE.Vector3();
 

@@ -22,14 +22,14 @@ export const ESPECIES = Object.fromEntries([
   E('capim-vivo', 'Capim-Vivo', 23, false, 2, 6, 1.04, 0.57, 16, { alcance: 1.8 }),
   E('aranha-cipo', 'Aranha-Cipó', 26, true, 4, 6.5, 0.96, 0.75, 18),
   E('onca-musgo', 'Onça-Musgo', 30, true, 5.6, 7, 1.1, 0.68, 20),
-  E('mapinguari', 'Mapinguari', 36, true, 3.8, 8, 3.01, 1.3, 360, { chefe: true, alcance: 2.8 }),
+  E('mapinguari', 'Mapinguari', 36, true, 3.8, 8, 3.01, 1.3, 1200, { chefe: true, alcance: 2.8 }),
   // região de gelo, ainda fora dos mapas
-  E('boiuna-de-gelo', 'Boiúna de Gelo', 99, true, 5, 9, 3.41, 1.3, 600, { chefe: true, alcance: 2.8 }),
+  E('boiuna-de-gelo', 'Boiúna de Gelo', 99, true, 5, 9, 3.41, 1.3, 1200, { chefe: true, alcance: 2.8 }),
 ].map((e) => [e.id, e]));
 
-const CHEFE = { vidaMax: 12, ataque: 1.6, xp: 15 }; // [ASSUMPTION] quantas vezes a ficha de um monstro comum do nível dele
+const CHEFE = { vidaMax: 12, ataque: 1.5, xp: 15 }, RITMO_DO_CHEFE = 2.4; // segundos entre golpes: poucos e pesados. // [ASSUMPTION] quantas vezes a ficha de um monstro comum do nível dele
 export function fichaDaEspecie({ nivel, chefe, alcance }) {
   const f = { ...fichaDeMonstro(nivel), chefe, ...(alcance && { alcance }) };
-  if (chefe) for (const k in CHEFE) f[k] = Math.round(f[k] * CHEFE[k]);
+  if (chefe) { f.intervalo = RITMO_DO_CHEFE; for (const k in CHEFE) f[k] = Math.round(f[k] * CHEFE[k]); }
   return f;
 }

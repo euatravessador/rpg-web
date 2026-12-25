@@ -40,11 +40,11 @@ Nomes escolhidos pelo dono em 25/12/2026. O `id` é interno, o jogador nunca vê
 |  | `muralha` | Muralha | 28 | si mesmo | defesa em dobro por 12 s | 60 | 30 | silhueta de escudo em volta do corpo inteiro |
 |  | `quebra-guarda` | Quebra-Guarda | 33 | um | 1,2 e alvo com menos 30% de defesa por 8 s | 14 | 20 | pancada que racha um escudo sobre o alvo |
 | Feiticeiro | `brasa-viva` | Brasa Viva | 20 | um | 2 | 2 | 6 | bola de fogo |
-| | `folego-novo` | Fôlego Novo | 20 | si mesmo | cura 25% da vida | 12 | 15 | luz dourada subindo |
+| | `folego-novo` | Fôlego Novo | 20 | si mesmo | cura 25% da vida | 20 | 15 | luz dourada subindo |
 | | `espinho-de-pedra` | Espinho de Pedra | 24 | área no alvo | 1,8 | 5 | 9 | pedra brota do chão |
 | | `coroa-de-gelo` | Coroa de Gelo | 28 | área em volta | 1,8 e lentidão de 50% por 3 s | 9 | 12 | cristais em círculo |
 | | `vendaval` | Vendaval | 32 | área no alvo | 2,4 | 10 | 15 | furacão |
-| | `redoma-dourada` | Redoma Dourada | 36 | si mesmo | segura 30% da vida por 5 s | 25 | 20 | bolha de proteção |
+| | `redoma-dourada` | Redoma Dourada | 36 | si mesmo | segura 30% da vida por 5 s | 40 | 20 | bolha de proteção |
 | | `raio-partido` | Raio Partido | 40 | um | 3,2 | 8 | 14 | raio que cai do céu |
 | | `queda-do-ceu` | Queda do Céu | 45 | área no alvo | 4 | 20 | 28 | meteoro |
 | Pistoleiro | `tiro-certeiro` | Tiro Certeiro | 20 | um | 2 | 3 | 6 | um tiro só, com clarão |
@@ -71,7 +71,7 @@ Nomes escolhidos pelo dono em 25/12/2026. O `id` é interno, o jogador nunca vê
 | | `mil-murros` | Mil Murros | 40 | um | 10 de 0,42 | 16 | 20 | rajada de punhos de luz |
 |  | `sangue-quente` | Sangue Quente | 28 | si mesmo | mais 50% de velocidade de ataque por 15 s | 60 | 28 | vapor e brilho vermelho saindo dos punhos |
 |  | `rasteira` | Rasteira | 33 | um | 1,2 e derruba por 2 s | 14 | 20 | varrida baixa com poeira; alvo tomba |
-| Lâmina | `corte-duplo` | Corte Duplo | 20 | um | 2 de 1,1 | 2 | 5 | dois cortes cruzados |
+| Lâmina | `corte-duplo` | Corte Duplo | 20 | um | 2 de 1,1 | 3 | 5 | dois cortes cruzados |
 | | `lamina-de-veneno` | Lâmina de Veneno | 20 | um | 1,4 e veneno de 6 s (0,2 por segundo) | 7 | 8 | corte verde |
 | | `passo-sombrio` | Passo Sombrio | 25 | um | 2 | 8 | 8 | some e aparece atrás do alvo |
 | | `leque-de-adagas` | Leque de Adagas | 30 | até 4 à frente | 1,7 | 8 | 10 | adagas arremessadas |
@@ -94,11 +94,11 @@ Nomes escolhidos pelo dono em 25/12/2026. O `id` é interno, o jogador nunca vê
 
 | Degrau | Nível para usar | Ataque |
 |---|---|---|
-| 1 | 1 (espada), 20 (demais) | 12 |
-| 2 | 20 | 28 |
-| 3 | 30 | 52 |
-| 4 | 42 | 84 |
-| 5 | 55 | 125 |
+| 1 | 1 (espada), 20 (demais) | 5 |
+| 2 | 20 | 24 |
+| 3 | 30 | 55 |
+| 4 | 42 | 180 |
+| 5 | 55 | 420 |
 
 O brilho de +5 a +15 vale para todas: ver [evolução de arma](../evolucao-de-arma/design.md).
 

@@ -15,6 +15,9 @@ const TELA = {
   atributos: '<path d="M7 28h8v13H7zM20 18h8v23h-8zM33 25h8v16h-8z" fill="currentColor"/><path d="m24 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#c9a765"/>',
   classe: '<path d="M24 5q9 5 17 4 1 24-17 34Q6 33 7 9q8 1 17-4z" fill="currentColor"/><path d="m24 13 3 7 7 .6-5.3 4.9L30.4 33 24 29l-6.4 4 1.7-7.5L14 20.6l7-.6z" fill="#c9a765"/>',
   recomecar: '<path d="M38 14A17 17 0 1 0 41 27" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="m41 5-1 13-12-3z" fill="#c9a765"/>',
+  automatico: '<path d="M19 5h10v8l7 9v17q0 4-4 4H16q-4 0-4-4V22l7-9z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 27h20v11q0 3-3 3H17q-3 0-3-3z" fill="currentColor"/><path d="m27 19-9 12h6l-3 9 10-13h-6z" fill="#c9a765" stroke="#f9f2e0" stroke-width="1.5"/>',
+  loja: '<path d="M8 20h32v21H8z" fill="currentColor"/><path d="M7 8h34l4 12q-4 5-8 0-4 5-8.5 0-4.5 5-9 0-4 5-8 0-4 5-8.5 0z" fill="#c9a765"/><path d="M20 28h9v13h-9z" fill="#f9f2e0"/>',
+  bancada: '<path d="M5 24h38v7H5zM9 31h6v12H9zM33 31h6v12h-6z" fill="currentColor"/><path d="m17 21 9-9M22 6l10 10-4 4L18 10z" fill="#c9a765" stroke="#c9a765" stroke-width="3" stroke-linecap="round"/>',
   teste: '<path d="M18 6h12M21 6v13L9 38q-2 5 4 5h22q6 0 4-5L27 19V6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 30h16l5 9q0 1.5-2 1.5H13q-2 0-2-1.5z" fill="#c9a765"/>',
 };
 // id de SKILLS, ou 'ataque' com o tipo da arma na mão.

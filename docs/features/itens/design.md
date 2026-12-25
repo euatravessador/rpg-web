@@ -30,7 +30,52 @@ Todo item serve para alguma coisa além de vender: comer, usar, fabricar ou comp
 | Base da bancada | Frasco Vazio, Semente de Ipê, Resina, Pó de Osso, Tecido de Algodão, Carvão |
 
 ## Bancada
-Cada material tem uso próprio [ASSUMPTION]: por exemplo, 10 Papos Acesos e 1 Resina fazem 1 Lamparina; 10 Lascas de Pedra Viva e 1 Frasco Vazio fazem 2 Óleos de Pedra; 10 Penas Rubras fazem 1 Pena do Vento.
+Cada material tem uso próprio [ASSUMPTION]. Fazer rende mais do que vender o material e comprar pronto.
+
+| Gasta | Faz |
+|---|---|
+| 10 Casca de Tatu, 2 Pó de Osso | 2 Isca de Cheiro |
+| 10 Papo Aceso, 1 Resina | 1 Lamparina de Vaga-Lume |
+| 8 Pinhão Dourado, 1 Carvão | 3 Café Coado |
+| 8 Moeda Enferrujada, 1 Semente de Ipê | 1 Trevo da Sorte |
+| 10 Pena Rubra | 3 Pena do Vento |
+| 6 Coral Vivo, 3 Frasco Vazio | 3 Frasco de Vida Médio |
+| 6 Garra de Carcará, 1 Carvão | 2 Pimenta Brava |
+| 6 Crina de Guará, 1 Tecido de Algodão | 3 Pena de Retorno |
+| 10 Lasca de Pedra Viva, 1 Frasco Vazio | 2 Óleo de Pedra |
+| 8 Capim Trançado, 1 Carvão | 2 Fumo de Espantar |
+| 8 Fio de Cipó, 2 Frasco Vazio, 1 Semente de Ipê | 2 Frasco de SP Grande |
+| 6 Pelo de Onça, 2 Frasco Vazio, 1 Pó de Osso | 2 Frasco de Vida Grande |
+| 1 Olho do Mapinguari, 15 Frasco Vazio, 2 Resina | 15 Frasco de Vida Grande |
+| 3 Semente de Ipê, 2 Resina | 1 Mel de Jataí |
+| 1 Capim Trançado, 1 Frasco Vazio | 1 Chá de Boldo |
+| 2 Goiaba, 1 Frasco Vazio | 1 Frasco de Vida Pequeno |
+| 2 Rapadura, 1 Frasco Vazio | 1 Frasco de SP Pequeno |
+
+## Loja e quedas
+| A loja vende | Patacas | Paga por ele |
+|---|---|---|
+| Caju | 6 | 2 |
+| Goiaba | 10 | 3 |
+| Rapadura | 14 | 4 |
+| Frasco de Vida Pequeno | 30 | 8 |
+| Frasco de Vida Médio | 75 | 18 |
+| Frasco de SP Pequeno | 40 | 10 |
+| Frasco de SP Médio | 100 | 24 |
+| Pena de Retorno | 80 | 15 |
+| Pena do Vento | 60 | 12 |
+| Arma de degrau 1 | 150 | 15 |
+| Arma de degrau 2 | 1.200 | 90 |
+
+| O que cai | Chance por monstro comum [ASSUMPTION] |
+|---|---|
+| Material próprio da espécie | 30% a 40% |
+| Comida, base e frasco | 2% a 15% cada |
+| Arma do degrau da região | 2% |
+| Bless | 1% |
+| Soul, nível 30 ou mais | 1 em 800; chefe 1 em 80 |
+
+O chefe larga sempre o material dele e uma arma, que em 25% das vezes é a do degrau seguinte. A Sorte e a Lamparina aumentam item e arma, nunca pedra. A tabela por espécie está em `jogo/regras/quedas.js`.
 
 ## History
 - 2026-12-25: criado a partir do pedido do dono.

@@ -8,25 +8,25 @@ export const NIVEL_DA_ESCOLHA = 20;
 export const CLASSES = {
   peregrino: { id: 'peregrino', nome: 'Desocupado', tipo: 'espada', vida: 1, defesa: 1, mana: 1 },
   montante: { id: 'montante', nome: 'Espadeiro', tipo: 'espada', vida: 1.35, defesa: 1.3, mana: 1 },
-  tempestario: { id: 'tempestario', nome: 'Feiticeiro', tipo: 'cajado', vida: 0.95, defesa: 1, mana: 1.3 },
-  bacamarteiro: { id: 'bacamarteiro', nome: 'Pistoleiro', tipo: 'pistola', vida: 1.09, defesa: 1, mana: 1 },
-  ventaneiro: { id: 'ventaneiro', nome: 'Arqueiro', tipo: 'arco', vida: 1.05, defesa: 1, mana: 1 },
-  ferrabras: { id: 'ferrabras', nome: 'Socador', tipo: 'soqueira', vida: 1.07, defesa: 1.15, mana: 1 },
-  vulto: { id: 'vulto', nome: 'Lâmina', tipo: 'adaga', vida: 1.2, defesa: 1, mana: 1 },
+  tempestario: { id: 'tempestario', nome: 'Feiticeiro', tipo: 'cajado', vida: 0.94, defesa: 0.85, mana: 1.3 },
+  bacamarteiro: { id: 'bacamarteiro', nome: 'Pistoleiro', tipo: 'pistola', vida: 1.04, defesa: 1.15, mana: 1 },
+  ventaneiro: { id: 'ventaneiro', nome: 'Arqueiro', tipo: 'arco', vida: 0.99, defesa: 1.15, mana: 1 },
+  ferrabras: { id: 'ferrabras', nome: 'Socador', tipo: 'soqueira', vida: 1.03, defesa: 1.15, mana: 1 },
+  vulto: { id: 'vulto', nome: 'Lâmina', tipo: 'adaga', vida: 1.35, defesa: 1, mana: 1 },
 };
 
 // intervalo: segundos entre golpes com atributo 1. golpe: dano do ataque simples, em vezes o ataque.
-// principal e secundario somam no ataque; ritmo é o atributo que acelera. Mágico não erra e não dá crítico.
+// principal e secundario somam no ataque; quem acelera todas é a agilidade. Mágico não erra e não dá crítico.
 export const TIPOS = {
-  espada: { intervalo: 1.05, alcance: 1.6, golpe: 1.3, critico: 0, principal: 'forca', secundario: 'destreza', ritmo: 'agilidade' },
-  cajado: { intervalo: 1.2, alcance: 7, golpe: 0.9, critico: 0, principal: 'inteligencia', secundario: 'destreza', ritmo: 'destreza', magico: true },
-  pistola: { intervalo: 1, alcance: 7, golpe: 0.8, critico: 5, principal: 'destreza', secundario: 'sorte', ritmo: 'agilidade' },
-  arco: { intervalo: 1, alcance: 7.5, golpe: 1.05, critico: 0, principal: 'destreza', secundario: 'forca', ritmo: 'agilidade' },
-  soqueira: { intervalo: 0.85, alcance: 1.4, golpe: 0.8, critico: 0, principal: 'forca', secundario: 'destreza', ritmo: 'agilidade' },
-  adaga: { intervalo: 0.8, alcance: 1.4, golpe: 0.45, critico: 10, principal: 'forca', secundario: 'agilidade', ritmo: 'agilidade' },
+  espada: { intervalo: 1.05, alcance: 1.6, golpe: 1.3, critico: 0, principal: 'forca', secundario: 'destreza' },
+  cajado: { intervalo: 1.2, alcance: 7, golpe: 0.9, critico: 0, principal: 'inteligencia', secundario: 'destreza', magico: true },
+  pistola: { intervalo: 1, alcance: 6, golpe: 0.8, critico: 5, principal: 'destreza', secundario: 'sorte' },
+  arco: { intervalo: 1, alcance: 7, golpe: 1.05, critico: 0, principal: 'destreza', secundario: 'forca' },
+  soqueira: { intervalo: 0.85, alcance: 1.4, golpe: 0.8, critico: 0, principal: 'forca', secundario: 'destreza' },
+  adaga: { intervalo: 0.8, alcance: 1.4, golpe: 0.45, critico: 10, principal: 'forca', secundario: 'agilidade' },
 };
 
-const DEGRAUS = [{ nivel: 20, ataque: 12 }, { nivel: 20, ataque: 28 }, { nivel: 30, ataque: 52 }, { nivel: 42, ataque: 84 }, { nivel: 55, ataque: 125 }];
+const DEGRAUS = [{ nivel: 20, ataque: 5 }, { nivel: 20, ataque: 24 }, { nivel: 30, ataque: 55 }, { nivel: 42, ataque: 180 }, { nivel: 55, ataque: 420 }];
 const NOMES = {
   espada: ['Espada de Treino', 'Lâmina de Ferro', 'Espada do Ipê', 'Corta-Névoa', 'Aurora Partida'],
   cajado: ['Galho Torto', 'Bastão de Âmbar', 'Cajado da Maré', 'Vara do Trovão', 'Olho da Tormenta'],
@@ -67,16 +67,16 @@ export const SKILLS = Object.fromEntries([
   S('montante', 'quebra-guarda', 'Quebra-Guarda', 33, 14, 20, 'um', 1.2, { alcance: 1.8, ...est('abre', 8, 0.3) }),
 
   S('tempestario', 'brasa-viva', 'Brasa Viva', 20, 2, 6, 'um', 2, { alcance: 7 }),
-  S('tempestario', 'folego-novo', 'Fôlego Novo', 20, 12, 15, 'si', 0, { alcance: 0, cura: 0.25 }),
+  S('tempestario', 'folego-novo', 'Fôlego Novo', 20, 20, 15, 'si', 0, { alcance: 0, cura: 0.25 }),
   S('tempestario', 'espinho-de-pedra', 'Espinho de Pedra', 24, 5, 9, 'area', 1.8, { alcance: 7, raio: 1.5 }),
   S('tempestario', 'coroa-de-gelo', 'Coroa de Gelo', 28, 9, 12, 'volta', 1.8, { alcance: 3, ...est('lentidao', 3, 0.5) }),
   S('tempestario', 'vendaval', 'Vendaval', 32, 10, 15, 'area', 2.4, { alcance: 7, raio: 2 }),
-  S('tempestario', 'redoma-dourada', 'Redoma Dourada', 36, 25, 20, 'si', 0, { alcance: 0, ...est('redoma', 5, 0.3) }),
+  S('tempestario', 'redoma-dourada', 'Redoma Dourada', 36, 40, 20, 'si', 0, { alcance: 0, ...est('redoma', 5, 0.3) }),
   S('tempestario', 'raio-partido', 'Raio Partido', 40, 8, 14, 'um', 3.2, { alcance: 8 }),
   S('tempestario', 'queda-do-ceu', 'Queda do Céu', 45, 20, 28, 'area', 4, { alcance: 8, raio: 3 }),
 
-  S('bacamarteiro', 'tiro-certeiro', 'Tiro Certeiro', 20, 3, 6, 'um', 2, { alcance: 8 }),
-  S('bacamarteiro', 'tiro-triplo', 'Tiro Triplo', 20, 5, 8, 'um', 0.8, { alcance: 7, golpes: 3 }),
+  S('bacamarteiro', 'tiro-certeiro', 'Tiro Certeiro', 20, 3, 6, 'um', 2, { alcance: 6.5 }),
+  S('bacamarteiro', 'tiro-triplo', 'Tiro Triplo', 20, 5, 8, 'um', 0.8, { alcance: 6, golpes: 3 }),
   S('bacamarteiro', 'ricochete', 'Ricochete', 25, 7, 9, 'salta', 1.4, { alcance: 7, raio: 3 }),
   S('bacamarteiro', 'chumbo-grosso', 'Chumbo Grosso', 30, 8, 10, 'frente', 2, { alcance: 4 }),
   S('bacamarteiro', 'barril-de-polvora', 'Barril de Pólvora', 35, 12, 15, 'area', 2.6, { alcance: 6, raio: 2 }),
@@ -84,8 +84,8 @@ export const SKILLS = Object.fromEntries([
   S('bacamarteiro', 'mira-firme', 'Mira Firme', 28, 60, 28, 'si', 0, { alcance: 0, ...est('mira', 15, 0.3) }),
   S('bacamarteiro', 'bala-de-rede', 'Bala de Rede', 33, 14, 20, 'um', 0.8, { alcance: 8, ...est('preso', 3) }),
 
-  S('ventaneiro', 'flechada-dupla', 'Flechada Dupla', 20, 3, 6, 'um', 1.1, { alcance: 8, golpes: 2 }),
-  S('ventaneiro', 'leque-de-flechas', 'Leque de Flechas', 20, 5, 7, 'frente', 1.3, { alcance: 7 }),
+  S('ventaneiro', 'flechada-dupla', 'Flechada Dupla', 20, 3, 6, 'um', 1.1, { alcance: 7, golpes: 2 }),
+  S('ventaneiro', 'leque-de-flechas', 'Leque de Flechas', 20, 5, 7, 'frente', 1.3, { alcance: 6 }),
   S('ventaneiro', 'flecha-de-vento', 'Flecha de Vento', 25, 6, 8, 'um', 2.2, { alcance: 8 }),
   S('ventaneiro', 'passo-de-brisa', 'Passo de Brisa', 30, 60, 12, 'si', 0, { alcance: 0, estados: [{ id: 'pressa', dura: 15, valor: 0.25 }, { id: 'passada', dura: 15, valor: 0.25 }] }),
   S('ventaneiro', 'chuva-de-flechas', 'Chuva de Flechas', 35, 12, 15, 'area', 2.6, { alcance: 8, raio: 2.5 }),
@@ -102,7 +102,7 @@ export const SKILLS = Object.fromEntries([
   S('ferrabras', 'sangue-quente', 'Sangue Quente', 28, 60, 28, 'si', 0, { alcance: 0, ...est('pressa', 15, 0.5) }),
   S('ferrabras', 'rasteira', 'Rasteira', 33, 14, 20, 'um', 1.2, { alcance: 1.6, ...est('derruba', 2) }),
 
-  S('vulto', 'corte-duplo', 'Corte Duplo', 20, 2, 5, 'um', 1.1, { alcance: 1.6, golpes: 2 }),
+  S('vulto', 'corte-duplo', 'Corte Duplo', 20, 3, 5, 'um', 1.1, { alcance: 1.6, golpes: 2 }),
   S('vulto', 'lamina-de-veneno', 'Lâmina de Veneno', 20, 7, 8, 'um', 1.4, { alcance: 1.6, ...est('veneno', 6, 0.2) }),
   S('vulto', 'passo-sombrio', 'Passo Sombrio', 25, 8, 8, 'um', 2, { alcance: 6, move: 'atras' }),
   S('vulto', 'leque-de-adagas', 'Leque de Adagas', 30, 8, 10, 'frente', 1.7, { alcance: 5 }),

@@ -95,6 +95,25 @@ O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/inter
 
 **Uso:** o botão chama `combate.pedir(id)`, que devolve `false` se não dá. Quando vale, a interface avisa com `document` → `CustomEvent('skill-usada', { detail: { id, lugar } })`, que os sons podem ouvir.
 
+## Itens, atributos e quedas nas regras
+
+| Função | Uso |
+|---|---|
+| `previa(j, atributo)`, de `jogador.js` | o que muda ao pôr +1: `[{ nome, de, para }]`, já arredondado; `[]` no máximo |
+| `ganharXp(j, xp, nivelDoMonstro)` | com o nível do monstro, desconta o XP dos fracos demais |
+| `velocidadeDeAndar(ficha)`, de `progresso.js` | 1 a 1,2. `ritmoDeAndar(lutador, agora)` já multiplica por ela: use um só |
+| `recargaDaSkill(ficha, id)`, de `luta.js` | recarga de verdade, já com a agilidade, para a sombra do botão |
+| `usarItem(j, lutador, id, agora)`, de `itens.js` | `{ ok, texto, vida, sp, acao? }`; `acao` é `cidade`, `ao-acaso` ou `isca`, e o núcleo confere se cabe antes de chamar |
+| `usarAutomatico(j, lutador, agora)` | a cada quadro; devolve o id usado ou `null` |
+| `guardar(j, id, n)`, `quantos(j, id)` | pôr na mochila e contar |
+| `comprar(j, id, n)`, `vender(j, id, n)`, `venderArma(j, n)` | `{ ok, texto, patacas }`; `LOJA` é a vitrine, `PRECOS[id]` e `precoDaArma(id, mais)` têm `{ compra, venda }` |
+| `fabricar(j, receita, vezes)`, `vezesQueDa(j, receita)` | `RECEITAS[receita]` é `{ id, faz, n, gasta }` |
+| `sortearQuedas(especie, lutador, sorte)`, de `quedas.js` | lista de `{ tipo, id, mais? }`, tipo `item`, `pedra` ou `arma`; `lutador` é o do jogador |
+
+**Salvo em `j` (versão 2):** `mochila` `{ id: quantidade }`, `patacas` e `auto` `{ vida: { ligado, porcento, item }, sp: { ... } }`, com `item: null` para o mais fraco que houver.
+
+**Estados de item**, em `lutador.estados`: `fumo` (monstro bravo não ataca primeiro), `pimenta`, `oleo`, `mel`, `trevo` e `lamparina`.
+
 ## Classes: quem escreve o quê
 
 | Peça | Onde | Formato |
