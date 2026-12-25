@@ -10,7 +10,8 @@ Todo mundo começa igual: o mesmo boneco, só com a espada e a pancada simples. 
 3. Cada classe usa um tipo de arma. O ataque simples muda junto e fica no botão grande.
 4. As duas primeiras skills vêm na escolha; as outras abrem nos níveis da tabela.
 5. **Arma no boneco:** aparece na mão durante a ação, com a mesma aparência do item equipado, e volta para as costas 2 segundos depois do último golpe [ASSUMPTION]. Pistola e adaga voltam para a cintura; soqueira fica nas mãos.
-6. Skill em área acerta até 4 monstros, salvo quando a tabela diz outra coisa.
+6. **Cada classe tem 8 skills de três tipos:** dano, vantagem própria (cura, proteção, velocidade) e enfraquecimento do inimigo. Vantagem forte dura de 12 a 15 segundos e leva cerca de 60 para voltar.
+7. Skill em área acerta até 4 monstros, salvo quando a tabela diz outra coisa.
 
 ## Classes
 | id | Nome | Arma (`tipo`) | Jeito de lutar | De onde vem o nome |
@@ -26,46 +27,56 @@ Todo mundo começa igual: o mesmo boneco, só com a espada e a pancada simples. 
 ## Skills
 `Nv` = nível de base em que abre. Dano em vezes o ataque da arma. Tudo é ponto de partida [ASSUMPTION].
 
-| Classe | id | Nome | Nv | Alvo | Dano | Recarga | O que se vê |
-|---|---|---|---|---|---|---|---|
-| Montante | `corte-partido` | Corte Partido | 20 | um | 2,2 | 3 | corte pesado de cima para baixo |
-| | `meia-lua` | Meia-Lua | 20 | área à frente | 1,6 | 5 | arco largo de aço |
-| | `giro-de-lamina` | Giro de Lâmina | 25 | área em volta | 1,8 | 6 | anel de corte |
-| | `investida` | Investida | 30 | um | 2 | 8 | avança com a ponta da espada |
-| | `brado-de-guerra` | Brado de Guerra | 35 | si mesmo | mais 20% de ataque por 20 s | 40 | onda vermelha e dourada |
-| | `racha-chao` | Racha-Chão | 40 | área à frente | 3 | 14 | golpe abre fenda no chão |
-| Tempestário | `brasa-viva` | Brasa Viva | 20 | um | 2 | 2 | bola de fogo |
-| | `folego-novo` | Fôlego Novo | 20 | si mesmo | cura 25% da vida | 10 | luz dourada subindo |
-| | `espinho-de-pedra` | Espinho de Pedra | 24 | área no alvo | 1,8 | 5 | pedra brota do chão |
-| | `coroa-de-gelo` | Coroa de Gelo | 28 | área em volta | 1,8 e lentidão de 3 s | 9 | cristais em círculo |
-| | `vendaval` | Vendaval | 32 | área no alvo | 2,4 | 10 | furacão |
-| | `redoma-dourada` | Redoma Dourada | 36 | si mesmo | segura 30% da vida por 5 s | 25 | bolha de proteção |
-| | `raio-partido` | Raio Partido | 40 | um | 3,2 | 8 | raio que cai do céu |
-| | `queda-do-ceu` | Queda do Céu | 45 | área no alvo | 4 | 20 | meteoro |
-| Bacamarteiro | `tiro-certeiro` | Tiro Certeiro | 20 | um | 2 | 3 | um tiro só, com clarão |
-| | `tiro-triplo` | Tiro Triplo | 20 | um | 3 de 0,8 | 5 | três tiros seguidos |
-| | `ricochete` | Ricochete | 25 | até 3 | 1,4 | 7 | bala salta entre alvos |
-| | `chumbo-grosso` | Chumbo Grosso | 30 | área à frente | 2 | 8 | leque de chumbo |
-| | `barril-de-polvora` | Barril de Pólvora | 35 | área no alvo | 2,6 | 12 | barril arremessado explode |
-| | `boca-de-canhao` | Boca de Canhão | 40 | área no alvo | 4 | 18 | tiro enorme com recuo |
-| Ventaneiro | `flechada-dupla` | Flechada Dupla | 20 | um | 2 de 1,1 | 3 | flechas em sequência |
-| | `leque-de-flechas` | Leque de Flechas | 20 | até 4 à frente | 1,3 | 5 | três flechas abertas |
-| | `flecha-de-vento` | Flecha de Vento | 25 | um | 2,2 | 6 | flecha com redemoinho curto e folhas |
-| | `passo-de-brisa` | Passo de Brisa | 30 | si mesmo | mais 25% de velocidade por 15 s | 35 | folhas nos pés |
-| | `chuva-de-flechas` | Chuva de Flechas | 35 | área no alvo | 2,6 | 12 | flechas caindo |
-| | `flecha-furacao` | Flecha-Furacão | 40 | todos na linha | 3,8 | 18 | flecha dentro de um furacão de folhas |
-| Ferrabrás | `murro-em-serie` | Murro em Série | 20 | um | 4 de 0,6 | 3 | quatro socos |
-| | `gancho` | Gancho | 20 | um | 2 e atordoa 1 s | 6 | soco de baixo para cima |
-| | `punho-em-brasa` | Punho em Brasa | 25 | um | 2,4 | 6 | soco com fogo |
-| | `casca-grossa` | Casca Grossa | 30 | si mesmo | menos 30% de dano por 12 s | 30 | pele de pedra |
-| | `onda-de-choque` | Onda de Choque | 35 | área à frente | 2,4 | 10 | soco no chão, onda correndo |
-| | `mil-murros` | Mil Murros | 40 | um | 10 de 0,42 | 16 | rajada de punhos de luz |
-| Vulto | `corte-duplo` | Corte Duplo | 20 | um | 2 de 1,1 | 2 | dois cortes cruzados |
-| | `lamina-de-veneno` | Lâmina de Veneno | 20 | um | 1,4 e veneno de 6 s | 7 | corte verde |
-| | `passo-sombrio` | Passo Sombrio | 25 | um | 2 | 8 | some e aparece atrás do alvo |
-| | `leque-de-adagas` | Leque de Adagas | 30 | até 4 à frente | 1,7 | 8 | adagas arremessadas |
-| | `cortina-de-fumaca` | Cortina de Fumaça | 35 | si mesmo | invisível por 6 s | 30 | nuvem escura |
-| | `danca-do-vulto` | Dança do Vulto | 40 | área em volta | 6 de 0,65 | 16 | cópias de sombra cortando |
+| Classe | id | Nome | Nv | Alvo | Dano | Recarga | Mana | O que se vê |
+|---|---|---|---|---|---|---|---|---|
+| Montante | `corte-partido` | Corte Partido | 20 | um | 2,2 | 3 | 6 | corte pesado de cima para baixo |
+| | `meia-lua` | Meia-Lua | 20 | área à frente | 1,6 | 5 | 7 | arco largo de aço |
+| | `giro-de-lamina` | Giro de Lâmina | 25 | área em volta | 1,8 | 6 | 9 | anel de corte |
+| | `investida` | Investida | 30 | um | 2 | 8 | 8 | avança com a ponta da espada |
+| | `brado-de-guerra` | Brado de Guerra | 35 | si mesmo | mais 20% de ataque por 20 s | 40 | 15 | onda vermelha e dourada |
+| | `racha-chao` | Racha-Chão | 40 | área à frente | 3 | 14 | 18 | golpe abre fenda no chão |
+|  | `muralha` | Muralha | 28 | si mesmo | defesa em dobro por 12 s | 60 | 30 | silhueta de escudo em volta do corpo inteiro |
+|  | `quebra-guarda` | Quebra-Guarda | 33 | um | 1,2 e alvo com menos 30% de defesa por 8 s | 14 | 20 | pancada que racha um escudo sobre o alvo |
+| Tempestário | `brasa-viva` | Brasa Viva | 20 | um | 2 | 2 | 6 | bola de fogo |
+| | `folego-novo` | Fôlego Novo | 20 | si mesmo | cura 25% da vida | 12 | 15 | luz dourada subindo |
+| | `espinho-de-pedra` | Espinho de Pedra | 24 | área no alvo | 1,8 | 5 | 9 | pedra brota do chão |
+| | `coroa-de-gelo` | Coroa de Gelo | 28 | área em volta | 1,8 e lentidão de 50% por 3 s | 9 | 12 | cristais em círculo |
+| | `vendaval` | Vendaval | 32 | área no alvo | 2,4 | 10 | 15 | furacão |
+| | `redoma-dourada` | Redoma Dourada | 36 | si mesmo | segura 30% da vida por 5 s | 25 | 20 | bolha de proteção |
+| | `raio-partido` | Raio Partido | 40 | um | 3,2 | 8 | 14 | raio que cai do céu |
+| | `queda-do-ceu` | Queda do Céu | 45 | área no alvo | 4 | 20 | 28 | meteoro |
+| Bacamarteiro | `tiro-certeiro` | Tiro Certeiro | 20 | um | 2 | 3 | 6 | um tiro só, com clarão |
+| | `tiro-triplo` | Tiro Triplo | 20 | um | 3 de 0,8 | 5 | 8 | três tiros seguidos |
+| | `ricochete` | Ricochete | 25 | até 3 | 1,4 | 7 | 9 | bala salta entre alvos |
+| | `chumbo-grosso` | Chumbo Grosso | 30 | área à frente | 2 | 8 | 10 | leque de chumbo |
+| | `barril-de-polvora` | Barril de Pólvora | 35 | área no alvo | 2,6 | 12 | 15 | barril arremessado explode |
+| | `boca-de-canhao` | Boca de Canhão | 40 | área no alvo | 4 | 18 | 22 | tiro enorme com recuo |
+|  | `mira-firme` | Mira Firme | 28 | si mesmo | mais 30% de crítico por 15 s | 60 | 28 | mira girando e brilho no cano |
+|  | `bala-de-rede` | Bala de Rede | 33 | um | 0,8 e prende por 3 s | 14 | 20 | tiro que abre uma rede no alvo |
+| Ventaneiro | `flechada-dupla` | Flechada Dupla | 20 | um | 2 de 1,1 | 3 | 6 | flechas em sequência |
+| | `leque-de-flechas` | Leque de Flechas | 20 | até 4 à frente | 1,3 | 5 | 7 | três flechas abertas |
+| | `flecha-de-vento` | Flecha de Vento | 25 | um | 2,2 | 6 | 8 | flecha com redemoinho curto e folhas |
+| | `passo-de-brisa` | Passo de Brisa | 30 | si mesmo | mais 25% de velocidade, andando e atirando, por 15 s | 60 | 12 | folhas nos pés |
+| | `chuva-de-flechas` | Chuva de Flechas | 35 | área no alvo | 2,6 | 12 | 15 | flechas caindo |
+| | `flecha-furacao` | Flecha-Furacão | 40 | todos na linha | 3,8 | 18 | 22 | flecha dentro de um furacão de folhas |
+|  | `manto-de-folhas` | Manto de Folhas | 28 | si mesmo | mais 40% de esquiva por 12 s | 60 | 28 | folhas girando rente ao corpo |
+|  | `flecha-raiz` | Flecha-Raiz | 33 | um | 1 e prende por 3 s | 14 | 20 | raízes sobem e seguram o alvo |
+| Ferrabrás | `murro-em-serie` | Murro em Série | 20 | um | 4 de 0,6 | 3 | 6 | quatro socos |
+| | `gancho` | Gancho | 20 | um | 2 e atordoa 1 s | 6 | 8 | soco de baixo para cima |
+| | `punho-em-brasa` | Punho em Brasa | 25 | um | 2,4 | 6 | 8 | soco com fogo |
+| | `casca-grossa` | Casca Grossa | 30 | si mesmo | menos 30% de dano por 12 s | 30 | 14 | pele de pedra |
+| | `onda-de-choque` | Onda de Choque | 35 | área à frente | 2,4 | 10 | 14 | soco no chão, onda correndo |
+| | `mil-murros` | Mil Murros | 40 | um | 10 de 0,42 | 16 | 20 | rajada de punhos de luz |
+|  | `sangue-quente` | Sangue Quente | 28 | si mesmo | mais 50% de velocidade de ataque por 15 s | 60 | 28 | vapor e brilho vermelho saindo dos punhos |
+|  | `rasteira` | Rasteira | 33 | um | 1,2 e derruba por 2 s | 14 | 20 | varrida baixa com poeira; alvo tomba |
+| Vulto | `corte-duplo` | Corte Duplo | 20 | um | 2 de 1,1 | 2 | 5 | dois cortes cruzados |
+| | `lamina-de-veneno` | Lâmina de Veneno | 20 | um | 1,4 e veneno de 6 s (0,2 por segundo) | 7 | 8 | corte verde |
+| | `passo-sombrio` | Passo Sombrio | 25 | um | 2 | 8 | 8 | some e aparece atrás do alvo |
+| | `leque-de-adagas` | Leque de Adagas | 30 | até 4 à frente | 1,7 | 8 | 10 | adagas arremessadas |
+| | `cortina-de-fumaca` | Cortina de Fumaça | 35 | si mesmo | invisível por 6 s | 30 | 14 | nuvem escura |
+| | `danca-do-vulto` | Dança do Vulto | 40 | área em volta | 6 de 0,65 | 16 | 20 | cópias de sombra cortando |
+|  | `ligeireza` | Ligeireza | 28 | si mesmo | mais 60% de velocidade de ataque e 30% de andar por 15 s | 60 | 28 | rastros do próprio corpo e riscos de vento |
+|  | `marca-da-sombra` | Marca da Sombra | 33 | um | alvo recebe mais 25% de dano por 8 s | 18 | 20 | marca escura girando sobre o alvo |
 
 ## Armas
 30 armas, 5 por tipo, da mais simples à mais trabalhada. O `id` é o nome em minúsculas, sem acento, com hífen.
@@ -94,3 +105,4 @@ O brilho de +5 a +15 vale para todas: ver [evolução de arma](../evolucao-de-ar
 
 ## History
 - 2026-12-25: criado a partir do pedido do dono.
+- 2026-12-25: mais 10 skills de vantagem e enfraquecimento, a pedido do dono; são 48.

@@ -1,0 +1,42 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teste das armas</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f3ead6;color:#33405a;font:600 15px system-ui,sans-serif}h2{margin:0;padding:.3em .6em;background:#3a4a66;color:#fff;font-size:1.25em}
+.f{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.f div{text-align:center;padding:0 2px 8px;line-height:1.1}.f canvas,#jogo canvas{image-rendering:pixelated;display:block;margin:auto}
+#painel{display:flex;gap:8px;padding:8px;flex-wrap:wrap}select,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid #3a4a66;background:#fff;padding:0 10px}input{flex:1;min-width:120px;min-height:44px}#palco{display:block;width:100%;touch-action:none}#mini{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js"}}</script>
+<body><div id="mostra"></div><h2 id="t2">Tamanho de jogo</h2><div id="mini"></div><h2 id="t3">Na mão</h2><div id="painel"><select id="qual"></select><button id="modo">Guardar</button><button id="anda">Andar</button><button id="puxa">Golpe</button><label>+<span id="vn">0</span></label><input id="nv" type="range" min="0" max="15" value="0"></div><canvas id="palco"></canvas>
+<script type="module">
+// Arraste o palco para girar. Fotos: ?mostruario (só o quadro das 30) e ?foto (a cena da foto na mão), &nivel=n
+import * as THREE from 'three';
+import { ARMAS, criarArmas, icone } from './armas.js';
+import { carregarBonecos } from '../personagem/corpo/bonecos.js';
+const op = new URLSearchParams(location.search), $ = (i) => document.getElementById(i), nome = { espada: 'Espadas', cajado: 'Cajados', pistola: 'Pistolas', arco: 'Arcos', soqueira: 'Soqueiras', adaga: 'Adagas' };
+if (!op.has('foto')) for (const tipo in nome) { // mostruário: mesma escala dentro de cada fileira; os tipos pequenos vêm ampliados
+  const cel = innerWidth / 5, px = innerWidth > 700 ? 2 : 1, lado = Math.floor((cel - 4) / px), alt = { espada: 1, cajado: 1.03, pistola: 0.84, arco: 1.02, soqueira: 0.72, adaga: 0.94 }[tipo], esc = { espada: 1.42, cajado: 1.2, pistola: 1.85, arco: 1.12, soqueira: 3, adaga: 2.5 }[tipo] * lado / 106;
+  $('mostra').insertAdjacentHTML('beforeend', `<h2>${nome[tipo]}</h2><div class="f"></div>`); const f = $('mostra').lastElementChild;
+  for (const a of ARMAS.filter((x) => x.tipo === tipo)) { const d = document.createElement('div'), i = icone(a.id, lado, esc), c = document.createElement('canvas'); c.width = lado; c.height = Math.round(lado * alt); c.getContext('2d').drawImage(i, 0, Math.round((c.height - lado) / 2)); c.style.width = lado * px + 'px'; d.append(c, a.nome); f.append(d); } }
+if (op.has('mostruario')) { for (const i of ['t2', 'mini', 't3', 'painel', 'palco']) $(i).remove(); document.body.style.fontSize = '27px'; window.ok = 1; }
+else {
+  const t0 = performance.now(), armas = criarArmas(THREE); if (op.has('foto')) for (const i of ['mostra', 't2', 'mini', 't3', 'painel']) $(i).remove(); else for (const a of ARMAS) $('mini').append(icone(a.id, 72, 0.75));
+  const r = new THREE.WebGLRenderer({ canvas: $('palco'), antialias: true, preserveDrawingBuffer: true }), foto = op.has('foto'), L = innerWidth, H = foto ? innerHeight : 420; r.setPixelRatio(foto ? 1 : Math.min(2, devicePixelRatio)); r.setSize(L, H);
+  const cena = new THREE.Scene(); cena.background = new THREE.Color(op.get('fundo') || '#cfc3ab'); const cam = new THREE.PerspectiveCamera(30, L / H, 1, 200); let giro = 0;
+  const p = 50 * Math.PI / 180, foco = new THREE.Vector3(0, 0.8, 0), olhar = (d) => { cam.position.set(foco.x + Math.sin(giro) * Math.cos(p) * d, foco.y + Math.sin(p) * d, foco.z + Math.cos(giro) * Math.cos(p) * d); cam.lookAt(foco); };
+  const { criar } = await carregarBonecos(THREE); const lista = [];
+  const mao2 = (e) => ({ ...e, x: 128 - e.x, angulo: Math.PI - e.angulo }); // a mão esquerda ainda não tem encaixe: espelho só para o teste
+  const nova = (id, x, z, dir, est, costas, n = 0, k = 0) => { const b = criar('aventureiro'), a = armas.criar(id).nivel(n); a.puxar(k); b.objeto.position.set(x, 0, z); b.objeto.add(a.objeto); cena.add(b.objeto); const o = { b, a, dir, est, costas }; lista.push(o); return o; };
+  const ACAO = { espada: 'espada', cajado: 'magia', pistola: 'tiro', arco: 'flecha', soqueira: 'soco', adaga: 'adaga' };
+  const por = (o) => { if (o.a.tipo === 'arco' && o.b.agindo) { const d = o.b.encaixe('mao'), a = o.b.encaixe('mao2'); o.a.puxar((Math.hypot(d.x - a.x, d.y - a.y) - 10) / 17); } else o.a.puxar(0);
+     const s = o.a.tipo === 'soqueira', g = o.costas && !s, m = o.b.encaixe('mao'), m2 = o.b.encaixe('mao2') || mao2(m); o.a.por(g ? o.b.encaixe('costas') : o.a.tipo === 'arco' ? m2 : m, cam, { costas: g, mao2: s ? m2 : null }); }; // o arco vai na mão esquerda
+  const passo = (dt) => { for (const o of lista) { o.b.mostrar(o.est, o.dir, giro); o.b.atualizar(dt, cam); por(o); o.a.atualizar(dt); } r.render(cena, cam); };
+  if (foto) { // cada classe no quadro do golpe; com &costas, andando com a arma guardada
+    const nivel = +op.get('nivel') || 0, c1 = op.has('costas'), est = await (await fetch('../personagem/corpo/folhas/aventureiro.json')).json(); if (op.has('dorso')) giro = Math.PI;
+    ARMAS.forEach((a, i) => { const c = i % 5; nova(a.id, ((c - 2) * 1.6) * Math.cos(giro), (Math.floor(i / 5) - 2.5) * 3.75 * Math.cos(giro), [-1.57, -0.8, 0, 0.8, 1.57][c], 'andando', c1, nivel); });
+    cam.fov = 10; cam.updateProjectionMatrix(); foco.set(0, 0.9, -0.1); olhar(+(op.get('d') || 104)); for (let i = 0; i < 30; i++) passo(0.03);
+    if (!c1) for (const o of lista) { const n = ACAO[o.a.tipo], e = est.estados[n]; if (!e) continue; await o.b.preparar(n); o.b.agir(n); const q = +(op.get('q') || Math.max(0, e.acertos[0] - (o.a.tipo === 'arco' ? 1 : 0))); o.b.atualizar((q + 0.5) / e.fps, cam); por(o); }
+    r.render(cena, cam); window.ok = 1; }
+  else { let o = nova(ARMAS[0].id, 0, 0, 0.8, 'parado', false); for (const a of ARMAS) $('qual').add(new Option(`${a.nome} (${a.tipo})`, a.id)); olhar(7); console.log('primeira cena', Math.round(performance.now() - t0), 'ms');
+    $('qual').onchange = () => { o.a.soltar(); o.a = armas.criar($('qual').value).nivel(+$('nv').value); o.b.objeto.add(o.a.objeto); }; $('nv').oninput = () => { o.a.nivel(+$('nv').value); $('vn').textContent = $('nv').value; };
+    $('modo').onclick = () => { o.costas = !o.costas; $('modo').textContent = o.costas ? 'Sacar' : 'Guardar'; }; $('anda').onclick = () => { o.est = o.est === 'parado' ? 'andando' : 'parado'; }; $('puxa').onclick = () => { o.costas = false; o.b.agir?.(ACAO[o.a.tipo]); };
+    let px = null; $('palco').onpointerdown = (e) => { px = e.clientX; $('palco').setPointerCapture(e.pointerId); }; $('palco').onpointerup = () => { px = null; }; $('palco').onpointermove = (e) => { if (px !== null) { giro -= (e.clientX - px) * 0.012; px = e.clientX; olhar(7); } };
+    let ant = performance.now(); r.setAnimationLoop((t) => { const dt = Math.min(0.05, (t - ant) / 1000); ant = t; passo(dt); }); window.ok = 1; }
+}
+</script></body></html>

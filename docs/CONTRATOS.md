@@ -64,19 +64,20 @@ Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5
 
 ## Skills e atalhos
 
-**Skill**, igual para todas as classes. A lista de teste está em `jogo/poderes/provisorios.js` e será trocada pela das regras:
+**Skill**, igual para todas as classes. A lista é `SKILLS` em `jogo/regras/classes.js`, um objeto com o `id` como chave. A lista de teste de `jogo/poderes/provisorios.js` sai quando a interface passar a usar esta:
 
 | Campo | O que é |
 |---|---|
 | `id` | nome fixo, minúsculo, com hífen; é o que fica salvo |
 | `nome` | texto que o jogador lê |
-| `icone` | nome do desenho em `jogo/interface/icones.js` |
-| `recarga` | segundos até poder usar de novo |
-| `efeito` | só o visual: `nome` (chave em `jogo/poderes/poderes.js`), `onde` (`em-volta` ou `a-frente`), `segue` (acompanha o boneco), `dura` (segundos, só para efeito que se repete), `luz` (0 a 1), `opcoes` (do pixelfx) |
+| `classe`, `nivel` | quem usa e em que nível abre |
+| `recarga`, `mana` | segundos até poder usar de novo e custo |
+| `alvo`, `alcance`, `raio`, `limite` | quem ela pega; os valores estão comentados em `classes.js` |
+| `golpes`, `dano`, `cura`, `move`, `estados` | o que ela faz |
 
-Dano, custo e alcance entram em campos novos, entregues por regras-do-jogo; interface e poderes não os calculam.
+O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/interface/icones.js` e o efeito em `jogo/poderes/efeitos/<classe>.js`. Interface e poderes não calculam dano, custo nem alcance: usam `podeUsar`, `alvosDaSkill` e `usarSkill` de `jogo/regras/luta.js`. Enquanto dura, um estado fica em `lutador.estados[id]`, com `ate` (relógio do jogo em segundos).
 
-**Atalhos:** 9 lugares, os mesmos em todas as telas. O lugar 0 é o botão grande e o F1; 1 a 6 são os botões menores e F2 a F7; 7 e 8 (F8 e F9) só aparecem no computador. Ficam em `localStorage`, chave `rpg-web.atalhos`: `{ "versao": 1, "lugares": [id ou null, 9 vezes] }`. Uma skill ocupa um lugar só; `id` desconhecido é ignorado.
+**Atalhos:** 9 lugares, os mesmos em todas as telas. O lugar 0 é o botão grande e o F1; 1 a 6 são os botões menores e F2 a F7; 7 e 8 (F8 e F9) só aparecem no computador. Ficam no jogador, em `j.atalhos` (`[id ou null, 9 vezes]`), e são salvos com ele por `salvar(j)` de `jogo/regras/jogador.js`. O `id` `ataque` é o ataque simples e começa no lugar 0. A chave antiga `rpg-web.atalhos` deixa de valer. Uma skill ocupa um lugar só; `id` desconhecido é ignorado.
 
 **Uso:** `poderes.usar(id, quem)` devolve `false` durante a recarga. Quando vale, a interface avisa com `document` → `CustomEvent('skill-usada', { detail: { id, lugar } })`, que os sons podem ouvir.
 
