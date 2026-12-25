@@ -14,7 +14,7 @@ Pedido do dono em 25/12/2026. Plano em [classes](../features/classes/design.md).
 | 8 | Campo de treino com monstros, para subir de nível | mapas, monstros | 7 | do nível 1 ao 20 jogando | a fazer |
 | 9 | Criar personagem: nome, cabelo e cor | personagem, interface | 6 | aparência salva no aparelho | a fazer |
 | 10 | Conta e login | a definir | serviço escolhido pelo dono | entra de outro aparelho e acha tudo | a fazer |
-| 11 | Pedras Bless e Soul, NPC Aprimorador e tela das duas lacunas | regras-do-jogo, npcs-e-missoes, interface | 7 e a decisão do dono sobre a falha | arma vai do +0 ao +15 com as cores aprovadas | a fazer |
+| 11 | Pedras Bless, Soul e Esmeralda, NPC Aprimorador e tela das duas lacunas | regras-do-jogo, npcs-e-missoes, interface | regras e desenho já; ligar no jogo, 7 | arma vai do +0 ao +15 com as cores aprovadas | fazendo |
 
 ## Notas para a tarefa 7
 - **Ação:** `heroi.preparar(tipo)` ao equipar; `heroi.agir(estado, velocidade)` devolve os instantes do golpe. Folha própria por movimento, baixada só quando usada.

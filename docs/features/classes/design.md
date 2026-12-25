@@ -5,7 +5,7 @@
 Todo mundo começa igual: o mesmo boneco, só com a espada e a pancada simples. No nível 20 o jogador escolhe uma de seis classes, e a escolha traz arma, jeito de lutar e skills próprias. O boneco continua o mesmo.
 
 ## Regras
-1. Antes da escolha a classe é **Zé Ruela Desocupado**: ataque simples de espada, nenhuma skill.
+1. Antes da escolha a classe é **Desocupado**: ataque simples de espada, nenhuma skill.
 2. No nível 20 de base abre a escolha. Só dá para trocar depois com item [ASSUMPTION].
 3. Cada classe usa um tipo de arma. O ataque simples muda junto e fica no botão grande.
 4. As duas primeiras skills vêm na escolha; as outras abrem nos níveis da tabela.
@@ -18,9 +18,9 @@ Nomes escolhidos pelo dono em 25/12/2026. O `id` é interno, o jogador nunca vê
 
 | id | Nome | Arma (`tipo`) | Jeito de lutar | Vantagem própria |
 |---|---|---|---|---|
-| `peregrino` | Zé Ruela Desocupado (em decisão) | espada | corpo a corpo simples | nenhuma |
+| `peregrino` | Desocupado | espada | corpo a corpo simples | nenhuma |
 | `montante` | Espadeiro | espada | forte e resistente, de perto | Muralha: defesa em dobro |
-| `tempestario` | Macumbinha | cajado | elementos, de longe | Fôlego Novo: cura |
+| `tempestario` | Feiticeiro | cajado | elementos, de longe | Fôlego Novo: cura |
 | `bacamarteiro` | Pistoleiro | pistola | tiro rápido e tiro de canhão | Mira Firme: crítico |
 | `ventaneiro` | Arqueiro | arco | flechas com vento e folhas | Manto de Folhas: esquiva |
 | `ferrabras` | Socador | soqueira | socos em sequência | Sangue Quente: velocidade de ataque |
@@ -39,7 +39,7 @@ Nomes escolhidos pelo dono em 25/12/2026. O `id` é interno, o jogador nunca vê
 | | `racha-chao` | Racha-Chão | 40 | área à frente | 3 | 14 | 18 | golpe abre fenda no chão |
 |  | `muralha` | Muralha | 28 | si mesmo | defesa em dobro por 12 s | 60 | 30 | silhueta de escudo em volta do corpo inteiro |
 |  | `quebra-guarda` | Quebra-Guarda | 33 | um | 1,2 e alvo com menos 30% de defesa por 8 s | 14 | 20 | pancada que racha um escudo sobre o alvo |
-| Macumbinha | `brasa-viva` | Brasa Viva | 20 | um | 2 | 2 | 6 | bola de fogo |
+| Feiticeiro | `brasa-viva` | Brasa Viva | 20 | um | 2 | 2 | 6 | bola de fogo |
 | | `folego-novo` | Fôlego Novo | 20 | si mesmo | cura 25% da vida | 12 | 15 | luz dourada subindo |
 | | `espinho-de-pedra` | Espinho de Pedra | 24 | área no alvo | 1,8 | 5 | 9 | pedra brota do chão |
 | | `coroa-de-gelo` | Coroa de Gelo | 28 | área em volta | 1,8 e lentidão de 50% por 3 s | 9 | 12 | cristais em círculo |

@@ -6,9 +6,9 @@ export const NIVEL_DA_ESCOLHA = 20;
 
 // vida, defesa e mana multiplicam a base de cada nível (progresso.js).
 export const CLASSES = {
-  peregrino: { id: 'peregrino', nome: 'Zé Ruela Desocupado', tipo: 'espada', vida: 1, defesa: 1, mana: 1 },
+  peregrino: { id: 'peregrino', nome: 'Desocupado', tipo: 'espada', vida: 1, defesa: 1, mana: 1 },
   montante: { id: 'montante', nome: 'Espadeiro', tipo: 'espada', vida: 1.35, defesa: 1.3, mana: 1 },
-  tempestario: { id: 'tempestario', nome: 'Macumbinha', tipo: 'cajado', vida: 0.95, defesa: 1, mana: 1.3 },
+  tempestario: { id: 'tempestario', nome: 'Feiticeiro', tipo: 'cajado', vida: 0.95, defesa: 1, mana: 1.3 },
   bacamarteiro: { id: 'bacamarteiro', nome: 'Pistoleiro', tipo: 'pistola', vida: 1.09, defesa: 1, mana: 1 },
   ventaneiro: { id: 'ventaneiro', nome: 'Arqueiro', tipo: 'arco', vida: 1.05, defesa: 1, mana: 1 },
   ferrabras: { id: 'ferrabras', nome: 'Socador', tipo: 'soqueira', vida: 1.07, defesa: 1.15, mana: 1 },

@@ -1,5 +1,6 @@
 // O jogador que se salva: só dados simples. O que dá para calcular (pontos livres, vida, ataque) não é guardado.
 import { ARMAS, ATAQUE, CLASSES, NIVEL_DA_ESCOLHA, SKILLS, armaDe } from './classes.js';
+import { MAIS_MAXIMO, PEDRAS } from './aprimorar.js';
 import { ATRIBUTOS, ATRIBUTO_MAXIMO, NIVEL_MAXIMO, calcularFicha, custoDoPonto, pontosGastos, pontosTotais, xpParaSubir } from './progresso.js';
 
 export const VERSAO = 1, LUGARES = 9, NOME_MAXIMO = 16;
@@ -7,14 +8,16 @@ const CHAVE = 'rpg-web.jogador';
 const ok = { ok: true }, nao = (motivo, texto) => ({ ok: false, motivo, texto });
 const tem = (tabela, id) => typeof id === 'string' && Object.hasOwn(tabela, id);
 const zerados = () => Object.fromEntries(ATRIBUTOS.map((a) => [a, 1]));
+const contarPedras = (salvas) => Object.fromEntries(Object.keys(PEDRAS).map((id) => [id, inteiro(salvas?.[id], 0, Number.MAX_SAFE_INTEGER) ? salvas[id] : 0]));
 const limparNome = (nome) => (typeof nome === 'string' ? [...nome.replace(/\p{C}/gu, '').trim()].slice(0, NOME_MAXIMO).join('') : '');
 
-// itens: [{ n, id, mais }], com n único por jogador; `arma` guarda o n do item na mão.
+// itens: [{ n, id, mais }], com n único por jogador; `arma` guarda o n do item na mão. pedras: { id: quantidade }.
 export function criarJogador({ nome, cabelo, cor }) {
   return {
     versao: VERSAO, nome: limparNome(nome) || 'Aventureiro', aparencia: { cabelo, cor },
     nivel: 1, xp: 0, classe: 'peregrino', atributos: zerados(),
     itens: [{ n: 1, id: 'espada-de-treino', mais: 0 }], arma: 1,
+    pedras: contarPedras(),
     atalhos: [ATAQUE, ...Array(LUGARES - 1).fill(null)],
   };
 }
@@ -96,9 +99,10 @@ function lerJogador(texto) {
   j.aparencia = { cabelo: palavra(d.aparencia?.cabelo) ? d.aparencia.cabelo : null, cor: palavra(d.aparencia?.cor) ? d.aparencia.cor : null };
   j.atributos = Object.fromEntries(ATRIBUTOS.map((a) => [a, d.atributos?.[a]]));
   if (!ATRIBUTOS.every((a) => inteiro(j.atributos[a], 1, ATRIBUTO_MAXIMO)) || pontosLivres(j) < 0) j.atributos = zerados(); // devolve os pontos
+  j.pedras = contarPedras(d.pedras); // quem salvou antes das pedras começa com zero
   const vistos = new Set();
   j.itens = d.itens.filter((i) => inteiro(i?.n, 1, Number.MAX_SAFE_INTEGER - 1) && palavra(i.id) && !vistos.has(i.n) && vistos.add(i.n))
-    .map((i) => (tem(ARMAS, i.id) && !inteiro(i.mais, 0, 15) ? { ...i, mais: 0 } : i));
+    .map((i) => (tem(ARMAS, i.id) && !inteiro(i.mais, 0, MAIS_MAXIMO) ? { ...i, mais: 0 } : i));
   if (!equipar(j, d.arma).ok) {
     j.arma = null;
     if (!j.itens.some((i) => equipar(j, i.n).ok)) equipar(j, ganharArma(j, armaDe(CLASSES[j.classe].tipo, 1).id).n);

@@ -66,10 +66,10 @@ caçar → ganhar XP e itens → distribuir pontos → evoluir arma → mapa mai
 | D-009 | 2026-12-25 | Seis classes escolhidas no nível 20, com o mesmo boneco | uma classe só na primeira versão | pedido do dono | classes |
 | D-010 | 2026-12-25 | Arma na mão durante a ação e nas costas ou cintura no resto (ajusta a D-003) | na mão o tempo todo em área de risco | pedido do dono | classes, evolucao-de-arma |
 | D-011 | 2026-12-25 | Senha nunca no GitHub, no Drive ou em e-mail | guardar no Drive do dono | qualquer jogador conseguiria copiar a chave | conta-e-personagem |
-| D-012 | 2026-12-25 | Bless até o +7 sem falha; Soul do +7 ao +15, de 100% a 40% | material e moedas no ferreiro | pedido do dono | evolucao-de-arma |
+| D-012 | 2026-12-25 | Bless até o +7 sem falha; Soul do +7 ao +15, de 100% a 40%, e a falha volta ao +0; Esmeralda sempre 100% | material e moedas no ferreiro | pedido do dono | evolucao-de-arma |
 
 ## Open questions
-- **A confirmar com o dono:** falha na evolução da arma; quando entra o online; nome do jogo.
+- **A confirmar com o dono:** quando entra o online; nome do jogo.
 - **Riscos:**
   - Arte: cada peça precisa de 8 direções e várias poses. A M1 mede isso com um boneco só.
   - Online: precisa de servidor ligado 24h; o GitHub só hospeda a parte do navegador.

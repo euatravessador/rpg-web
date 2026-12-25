@@ -4,6 +4,7 @@ import { ARMAS, CLASSES, SKILLS, armaDe } from './classes.js';
 import * as P from './progresso.js';
 import * as L from './luta.js';
 import * as J from './jogador.js';
+import * as A from './aprimorar.js';
 
 const semente = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; };
 const meio = () => 0.5;
@@ -236,6 +237,34 @@ J.MIGRACOES[0] = ({ level, ...d }) => ({ ...d, nivel: level });
 r = await J.abrir(caixa({ [CH]: JSON.stringify({ ...j, versao: 0, nivel: undefined, level: 20 }) })); delete J.MIGRACOES[0];
 assert.deepEqual(r, { jogador: j, motivo: null });
 assert.equal((await J.abrir()).motivo, 'sem-acesso'); assert.equal((await J.salvar(j)).motivo, 'sem-acesso'); // Node sem localStorage
+
+// ---- Aprimorar ----
+const TABELA = { bless: [100, 100, 100, 100, 100, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0], soul: [0, 0, 0, 0, 0, 0, 0, 100, 100, 90, 80, 70, 60, 50, 40, 0], esmeralda: [...Array(15).fill(100), 0] };
+for (const [pedra, chances] of Object.entries(TABELA)) chances.forEach((chance, mais) => {
+  const p = novo(), item = p.itens[0], v = A.avaliar({ ...item, mais }, pedra), caso = `${pedra} no +${mais}`;
+  assert.deepEqual([v.pode, v.chance, v.volta], [chance > 0, chance, chance > 0 && chance < 100], caso);
+  assert.equal(v.texto.includes('volta ao +0'), v.volta, caso);
+  for (const [n, sobe] of [[(chance - 0.01) / 100, true], [chance / 100, false]]) {
+    if (n >= 1) continue; // com 100% não existe sorte ruim
+    item.mais = mais; p.pedras[pedra] = 2;
+    const r = A.aprimorar(p, 1, pedra, () => n);
+    assert.deepEqual([r.ok, item.mais, p.pedras[pedra], p.itens.length], chance ? [true, sobe ? mais + 1 : 0, 1, 1] : [false, mais, 2, 1], caso);
+    if (chance) assert.deepEqual([r.subiu, r.de, r.mais], [sobe, mais, item.mais], caso);
+  }
+});
+const p7 = novo(); p7.itens[0].mais = 7; p7.pedras.bless = 1;
+assert.equal(A.aprimorar(p7, 1, 'bless', meio).texto, 'Esta arma já está no +7: use Soul ou Esmeralda');
+assert.equal(A.aprimorar(p7, 1, 'soul', meio).motivo, 'sem-pedra');
+p7.itens.push({ n: 2, id: 'pocao', mais: 0 });
+for (const [n, pedra] of [[2, 'bless'], [9, 'bless'], [1, null], [1, 'toString']]) assert.equal(A.aprimorar(p7, n, pedra, meio).motivo, 'nao-serve');
+assert.deepEqual([p7.pedras, p7.itens.map((i) => i.mais)], [{ bless: 1, soul: 0, esmeralda: 0 }, [7, 0]]);
+assert.equal((await J.salvar(p7, c = caixa())).ok, true); assert.deepEqual((await J.abrir(c)).jogador, p7);
+for (const [pedras, bless] of [[undefined, 0], [null, 0], [{ bless: -3 }, 0], [{ bless: 1.5 }, 0], [{ bless: 4 }, 4]]) assert.deepEqual((await J.abrir(caixa({ [CH]: JSON.stringify({ ...p7, pedras }) }))).jogador.pedras, { bless, soul: 0, esmeralda: 0 });
+
+const zero = () => 0;
+assert.deepEqual([A.sorteioDePedras(1, false, zero), A.sorteioDePedras(29, true, zero), A.sorteioDePedras(30, false, zero), A.sorteioDePedras(99, true, () => 0.999)], [['bless'], ['bless'], ['bless', 'soul', 'esmeralda'], []]);
+for (const [chefe, vezes] of [[false, 1], [true, 10]]) for (const [id, cai] of [['bless', 1 / 100], ['soul', vezes / 800], ['esmeralda', vezes / 4400]])
+  for (const [n, cabe] of [[cai * 0.999, true], [cai * 1.001, false]]) assert.equal(A.sorteioDePedras(30, chefe, () => n).includes(id), cabe, `${id} ${chefe}`);
 
 // ---- Equilíbrio: monstro comum e monstro forte (3 vezes a vida) ----
 let fora = 0;

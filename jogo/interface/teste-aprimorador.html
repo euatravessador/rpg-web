@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Teste do Aprimorador</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="../nucleo/estilo.css"><link rel="stylesheet" href="./interface.css"><link rel="stylesheet" href="./aprimorador.css">
+<style>body{background:linear-gradient(#a9d4ee,#c9d8b4 55%,#cbb990)}#abrir:has(~ #aprimorador:not([hidden])){visibility:hidden}#abrir{white-space:nowrap;position:absolute;left:50%;bottom:calc(var(--rb) + 30px);translate:-50% 0;height:52px;padding:0 22px;border:0;border-radius:15px;font:700 17px system-ui;color:#fffaf0;background:#4b6079}</style></head><body>
+<button id="abrir">Abrir Aprimorador</button>
+<script type="module">
+// Página de teste, fora do jogo: mochila de mentira, nada é salvo. ?sorte=0 sempre acerta, ?sorte=0.99 sempre falha.
+import { criarTela } from './tela.js';
+import { criarAprimorador } from './aprimorador.js';
+import { avaliar, aprimorar } from '../regras/aprimorar.js';
+const p = new URLSearchParams(location.search), sorte = p.has('sorte') ? () => +p.get('sorte') : Math.random;
+const itens = [['espada-de-treino', 0], ['corta-nevoa', 9], ['olho-da-tormenta', 11], ['aurora-partida', 14], ['adaga-de-ferro', 6], ['voz-do-vento', 7], ['estrondo-real', 12], ['mao-de-trovoada', 4], ['beijo-de-cobra', 13], ['cajado-da-mare', 15]].map(([id, mais], i) => ({ n: i + 1, id, mais }));
+const jogador = { itens, pedras: { bless: 24, soul: 7, esmeralda: 2 } };
+const tela = criarTela(() => {}); tela.conferir(); if (p.has('girado')) tela.girar(true);
+const painel = criarAprimorador({ jogador: () => jogador, avaliar, aprimorar: (n, pedra) => aprimorar(jogador, n, pedra, sorte), ponto: tela.ponto });
+document.getElementById('abrir').onclick = painel.abrir; painel.abrir(); window.__teste = { jogador, painel };
+</script></body></html>
