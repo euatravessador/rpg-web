@@ -261,6 +261,7 @@ assert.deepEqual([p7.pedras, p7.itens.map((i) => i.mais)], [{ bless: 1, soul: 0,
 assert.equal((await J.salvar(p7, c = caixa())).ok, true); assert.deepEqual((await J.abrir(c)).jogador, p7);
 for (const [pedras, bless] of [[undefined, 0], [null, 0], [{ bless: -3 }, 0], [{ bless: 1.5 }, 0], [{ bless: 4 }, 4]]) assert.deepEqual((await J.abrir(caixa({ [CH]: JSON.stringify({ ...p7, pedras }) }))).jogador.pedras, { bless, soul: 0, esmeralda: 0 });
 
+for (const lixo of ['{{', '{"versao":99}']) { const k = caixa({ [CH]: lixo, [`${CH}.copia`]: 'x' }), z = novo(); assert.equal((await J.recomecar(z, k)).ok, true); assert.deepEqual([await J.abrir(k), k.d[`${CH}.antigo`]], [{ jogador: z, motivo: null }, lixo]); }
 const zero = () => 0;
 assert.deepEqual([A.sorteioDePedras(1, false, zero), A.sorteioDePedras(29, true, zero), A.sorteioDePedras(30, false, zero), A.sorteioDePedras(99, true, () => 0.999)], [['bless'], ['bless'], ['bless', 'soul', 'esmeralda'], []]);
 for (const [chefe, vezes] of [[false, 1], [true, 10]]) for (const [id, cai] of [['bless', 1 / 100], ['soul', vezes / 800], ['esmeralda', vezes / 4400]])

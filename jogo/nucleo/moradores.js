@@ -5,17 +5,18 @@ const S = 0, SE = Math.PI / 4, O = -Math.PI / 2, SO = -Math.PI / 4;
 const PASSEIO = 2.5;   // unidades por segundo
 const ESPACO = 0.95;   // distância que um guarda do outro
 
-// Parados: quadradinho (x, z) e para onde olham.
+// Parados: quadradinho (x, z) e para onde olham. abre: a tela que a conversa abre. sozinha: frases que diz em balão sem ninguém tocar.
 export const PARADOS = [
-  { id: 'guarda', nome: 'Bento', x: 28, z: 76, olha: SE, falas: ['Daqui para fora é área de risco. Vá com cuidado.', 'Voltou inteiro? Então o dia foi bom.'] },
-  { id: 'guarda', nome: 'Ramiro', x: 33, z: 76, olha: SO, falas: ['O portão sul nunca fecha. Eu é que fecho os olhos às vezes.', 'Siga a estrada de pedra e você não se perde.'] },
-  { id: 'guarda', nome: 'Elói', x: 36, z: 9, olha: S, falas: ['Ao norte só tem mata e vento frio.', 'Bem-vindo à capital, viajante.'] },
-  { id: 'guarda', nome: 'Caio', x: 70, z: 35, olha: S, falas: ['Quartel à esquerda, portão à direita. Circulando.', 'Meu turno acaba quando o sol encostar no moinho.'] },
-  { id: 'guarda', nome: 'Otávio', x: 9, z: 44, olha: SE, falas: ['As carroças da feira chegam por aqui.', 'Por este lado a noite cai mais cedo.'] },
+  { id: 'guarda', nome: 'Bento', x: 28, z: 76, olha: SE, falas: ['Placa vermelha! Para baixo os monstros são difíceis: nível 12 a 22.', 'Voltou inteiro? Então o dia foi bom.'] },
+  { id: 'guarda', nome: 'Ramiro', x: 33, z: 76, olha: SO, falas: ['Aqui é a saída vermelha. Vá só depois do nível 12.', 'Dizem que o Boitatá dorme numa ruína lá embaixo. Não acorde.'] },
+  { id: 'guarda', nome: 'Elói', x: 36, z: 9, olha: S, falas: ['Placa verde: bom para começar! Monstros do nível 1 ao 7.', 'É novo por aqui? Comece por este portão.'] },
+  { id: 'guarda', nome: 'Caio', x: 70, z: 35, olha: S, falas: ['Placa laranja: monstros médios, do nível 7 ao 15.', 'Passe primeiro pelo portão de cima, o verde. Depois volte aqui.'] },
+  { id: 'guarda', nome: 'Otávio', x: 9, z: 44, olha: SE, falas: ['Está vendo o X na placa? Não vá! Lá é do nível 22 ao 30.', 'Já vi gente forte sair por aqui e voltar correndo.'] },
   { id: 'cavaleiro', nome: 'Dom Valério', x: 61, z: 21, olha: SE, falas: ['O castelo está em reunião. Volte outro dia.', 'Uma boa lâmina brilha porque foi bem cuidada.'] },
   { id: 'comerciante', nome: 'Zeca Trigueiro', x: 54, z: 53, olha: SE, falas: ['Fruta fresca! Colhida hoje, vendida hoje.', 'Pode olhar à vontade. Apertar o pêssego, não.'] },
   { id: 'moradora', nome: 'Lila', x: 44, z: 58, olha: S, falas: ['Tecido bom é aquele que aguenta chuva.', 'Hoje a feira está cheia. Adoro assim.'] },
   { id: 'sabio', nome: 'Mestre Anselmo', x: 30, z: 26, olha: S, falas: ['Toda arma guarda uma luz. Poucos sabem acordá-la.', 'Ouça o sino antes de sair da cidade.'] },
+  { id: 'cacadora', nome: 'Capitã Iara', x: 43, z: 46, olha: S, abre: 'guia', falas: [], sozinha: ['Cuidado com os monstros lá fora!', 'Placa verde: monstros fáceis.', 'Placa laranja: médios.', 'Placa vermelha: difíceis.', 'Placa com X: não vá, eles são fortes demais!', 'Toque em mim para saber mais.'] },
   { id: 'sabio', nome: 'Aprimorador', x: 45, z: 47, olha: SO, abre: 'aprimorador', falas: ['Mostre a arma. A luz dela quer sair.', 'Traga pedras e eu acordo a sua arma.'] },
   { id: 'aprendiz', nome: 'Nina', x: 39, z: 47, olha: SE, falas: ['Joguei uma moeda na fonte. Não conto o pedido!', 'Se você toca no chão, seus pés obedecem. Legal, né?'] },
   { id: 'barbaro', nome: 'Torvaldo', x: 64, z: 40, olha: SO, falas: ['A forja está quente. Meu humor também.', 'Traga ferro bom que a gente conversa.'] },
@@ -26,7 +27,6 @@ export const PARADOS = [
 // Sem rota, a figura é única e passeia pela cidade toda a partir de "sai".
 export const PASSEANTES = [
   { id: 'maga', nome: 'Serena', sai: 'Largo da Igreja', falas: ['Estou contando as pedras da rua. Já perdi a conta.', 'O canal reflete as estrelas. De dia, os patos.'] },
-  { id: 'cacadora', nome: 'Jaciara', sai: 'Portão Oeste', falas: ['Vi pegadas estranhas lá fora, perto do rio.', 'Ando rápido porque a mata não espera.'] },
   { id: 'moradora', nome: 'Rosália', rota: ['Rua dos Artesãos', 'Ferreiro', 'Escadaria do Castelo', 'Quartel'], falas: ['Bom dia! Esqueci o pão de novo.', 'Você já subiu a escadaria do castelo? Que vista!'] },
   { id: 'aprendiz', nome: 'Dorinha', rota: ['Moinho de Vento', 'Ferreiro', 'Portão Leste'], falas: ['Quando eu crescer, vou ter uma espada azul!', 'Aposto que chego na fonte antes de você.'] },
   { id: 'cavaleiro', nome: 'Leandro', rota: ['Portão Sul', 'Fim da Feira', 'Ponte dos Barqueiros'], falas: ['Ronda de rotina. Tudo em paz.', 'Esta armadura é linda e nada confortável.'] },
@@ -39,7 +39,7 @@ export function criarMoradores({ cidade, bonecos, caminho, assentar, acaso = Mat
   const todos = [];
   const novo = (q, x, z, anda) => {
     const b = bonecos.criar(q.id);
-    const m = { id: q.id, nome: q.nome, falas: q.falas, abre: q.abre, pontos: q.rota ? pontos.filter((p) => q.rota.includes(p.nome)) : pontos, fala: 0, boneco: b, objeto: b.objeto, x, z, anda, rumo: q.olha || 0, casa: q.olha || 0, rota: [], estado: 'parado', pausa: acaso() * 5, preso: 0, vigia: 0, vx: x, vz: z, atento: 0, destino: null };
+    const m = { id: q.id, nome: q.nome, falas: q.falas, abre: q.abre, sozinha: q.sozinha, pontos: q.rota ? pontos.filter((p) => q.rota.includes(p.nome)) : pontos, fala: 0, boneco: b, objeto: b.objeto, x, z, anda, rumo: q.olha || 0, casa: q.olha || 0, rota: [], estado: 'parado', pausa: acaso() * 5, preso: 0, vigia: 0, vx: x, vz: z, atento: 0, destino: null };
     assentar(b.objeto, x, z);
     todos.push(m);
   };

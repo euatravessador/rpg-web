@@ -21,8 +21,8 @@ Pedido do dono em 25/12/2026. Plano em [classes](../features/classes/design.md).
 | 15 | 7 monstros novos da região 1, com chefe Mapinguari | monstros | nada | silhuetas próprias | pronta |
 | 16 | Mulher do teleporte, vendedor de armas e moedas | npcs-e-missoes, regras-do-jogo | cidade 2 | compra e viaja | a fazer |
 | 17 | Placas nos portões, trechos altos, vegetação variada, mistura de monstros | mapas | nada | tudo alcançável, trilhas diferentes | fazendo |
-| 18 | Guia da praça e tamanho dos monstros por força | integrador, monstros | nada | fala sozinho e abre a explicação | fazendo |
-| 19 | Vídeo por classe: 8 skills com as 5 armas | diretor | nada | o dono vê todas | fazendo |
+| 18 | Guia da praça e tamanho dos monstros por força | integrador, monstros | nada | fala sozinho e abre a explicação | pronta |
+| 19 | Vídeo por classe: 8 skills com as 5 armas | diretor | nada | o dono vê todas | pronta |
 
 ## Notas para a tarefa 7
 - **Ação:** `heroi.preparar(tipo)` ao equipar; `heroi.agir(estado, velocidade)` devolve os instantes do golpe. Folha própria por movimento, baixada só quando usada.

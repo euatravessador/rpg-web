@@ -61,7 +61,7 @@ export function criarInterface({ jogador, usar, pode, resta, guardar, menu, fala
   q('#deitar').addEventListener('click', () => { mostrarPainel(false); mostrarMenu(false); tela.girar(true); });
   q('#voltar').addEventListener('click', () => { mostrarPainel(false); mostrarMenu(false); tela.girar(false); });
   botaoFalar.addEventListener('click', () => { if (perto) falar(perto); });
-  for (const n of ['touchstart', 'touchmove']) caixa.addEventListener(n, (e) => { if (e.cancelable && !e.target.closest('.chapa, #falar, #menu, header, footer') && !(e.target.closest('.lista') && !e.target.closest('.skill:not(.fechada) .arte'))) e.preventDefault(); }, { passive: false });
+  for (const n of ['touchstart', 'touchmove']) caixa.addEventListener(n, (e) => { if (e.cancelable && !e.target.closest('.chapa, #falar, #menu, #virar-pagina, header, footer') && !(e.target.closest('.lista') && !e.target.closest('.skill:not(.fechada) .arte'))) e.preventDefault(); }, { passive: false });
 
   // F1 a F9, ou 1 a 9.
   const lugarDaTecla = (e) => { const m = /^(?:F|Digit|Numpad)([1-9])$/.exec(e.code || ''); return m && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey ? +m[1] - 1 : -1; };

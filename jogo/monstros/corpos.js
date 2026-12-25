@@ -55,11 +55,11 @@ export async function carregarMonstros(THREE) {
 
   function criar(especie) {
     const id = typeof especie === 'string' ? especie : especie.id, tipo = tipos.get(id); if (!tipo) throw new Error(`Monstro desconhecido: ${id}`);
-    const { dados } = tipo, k = PONTO / dados.densidade, objeto = new THREE.Group(); objeto.name = `monstro-${id}`;
+    const { dados } = tipo, tamanho = ESPECIES[id].altura / (dados.alturaPx * PONTO), ponto = PONTO * tamanho, k = ponto / dados.densidade, objeto = new THREE.Group(); objeto.name = `monstro-${id}`;
     const geo = new THREE.PlaneGeometry(1, 1), adiante = { value: ADIANTE }, mat = material(null, adiante); // material próprio: pisca e some sozinho
-    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, dados.alturaPx * PONTO / 2, 0), dados.alturaPx * PONTO * 1.3);
+    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, dados.alturaPx * ponto / 2, 0), dados.alturaPx * ponto * 1.3);
     const figura = new THREE.Mesh(geo, mat); figura.renderOrder = 2; figura.name = 'figura'; figura.visible = false;
-    const sombra = new THREE.Mesh(geoSombra, matSombra); sombra.renderOrder = 1; sombra.position.y = 0.03; sombra.scale.setScalar(dados.sombra); sombra.name = 'sombra';
+    const sombra = new THREE.Mesh(geoSombra, matSombra); sombra.renderOrder = 1; sombra.position.y = 0.03; sombra.scale.setScalar(dados.sombra * tamanho); sombra.name = 'sombra';
     objeto.add(sombra, figura);
 
     let mapas = null, estado = 'parado', direcao = 0, fase = Math.random(), quadro = 0, acao = null, tempo = 0, pressa = 1, luz = 0, caiu = null, ritmo = 1, visto = null, virado = false;
@@ -83,7 +83,7 @@ export async function carregarMonstros(THREE) {
 
     return {
       objeto, pronto,
-      alturaNaTela: dados.alturaPx * PONTO, // altura do desenho em unidades do mundo, para a barra e o nome
+      alturaNaTela: dados.alturaPx * ponto, // altura do desenho em unidades do mundo, para a barra e o nome
       mostrar(novo, direcaoMundo, anguloCamera) {
         if (caiu) return;
         if (!dados.estados[novo] || dados.estados[novo].uma) novo = 'parado';
@@ -95,7 +95,7 @@ export async function carregarMonstros(THREE) {
       atualizar(dt, camera) {
         const e = dados.estados[estado]; objeto.getWorldPosition(onde);
         if (e.passo) {
-          const [min, max] = e.ritmo, v = dt > 0 ? Math.hypot(onde.x - antes.x, onde.z - antes.z) / dt : 0, alvo = v > 0.05 && v < 20 ? Math.min(max, Math.max(min, v / e.passo)) : min;
+          const [min, max] = e.ritmo, v = dt > 0 ? Math.hypot(onde.x - antes.x, onde.z - antes.z) / dt : 0, alvo = v > 0.05 && v < 20 ? Math.min(max, Math.max(min, v / e.passo / tamanho)) : min;
           ritmo += (alvo - ritmo) * Math.min(1, dt * 12); fase += dt * ritmo;
         } else fase += dt * e.fps / e.quadros;
         antes.copy(onde); fase %= 1;

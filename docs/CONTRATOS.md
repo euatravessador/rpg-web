@@ -65,7 +65,8 @@ Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5
 
 - **Mapa novo:** `jogo/mapas/<id>/<id>.js` exporta `criar<Id>(THREE)` e o `id` entra em `MAPAS`, de `lugar.js`. Portal para mapa sem arquivo avisa "Caminho em obras". Espécie de cova desconhecida é ignorada. Fora da cidade, a altura do chão é guardada a cada meio quadradinho.
 - **Dano:** a conta sai no pedido; número, barra e queda esperam o `acerto` do efeito. `pendente` é o dano já feito que ainda não apareceu.
-- **Morador que abre tela:** campo `abre` em `moradores.js` (hoje só `aprimorador`).
+- **Morador que abre tela:** campo `abre` em `moradores.js` (`aprimorador` ou `guia`). `sozinha`: frases que ele troca em balão a cada 6 s, sem ninguém tocar; um por mapa.
+- **Tamanho do monstro:** `altura` em `especies.js` manda no desenho, na sombra e na barra; `corpo` é o espaço que ele ocupa.
 - **Tela aberta** (mochila, atributos, escolha, Aprimorador, Modo teste): o mundo espera.
 - **Ordem de desenho** (`renderOrder`): cenário 0, sombra e marca do destino 1, bonecos 2, prédio transparente 3. Efeitos e armas novos ficam entre 2 e 3.
 - **Boneco no chão:** o núcleo inclina `objeto` como o piso e o põe 0,08 acima de `altura`, porque ponte, cais e portões são desenhados até 0,1 acima dela.
@@ -90,7 +91,7 @@ Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5
 
 O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/interface/icones.js` e o efeito em `jogo/poderes/efeitos/<classe>.js`. Interface e poderes não calculam dano, custo nem alcance: usam `podeUsar`, `alvosDaSkill` e `usarSkill` de `jogo/regras/luta.js`. Enquanto dura, um estado fica em `lutador.estados[id]`, com `ate` (relógio do jogo em segundos).
 
-**Atalhos:** 9 lugares, os mesmos em todas as telas. O lugar 0 é o botão grande e o F1; 1 a 6 são os botões menores e F2 a F7; 7 e 8 (F8 e F9) só aparecem no computador. Ficam no jogador, em `j.atalhos` (`[id ou null, 9 vezes]`), e são salvos com ele por `salvar(j)` de `jogo/regras/jogador.js`. O `id` `ataque` é o ataque simples e começa no lugar 0. A chave antiga `rpg-web.atalhos` deixa de valer. Uma skill ocupa um lugar só; `id` desconhecido é ignorado.
+**Atalhos:** 9 lugares, os mesmos em todas as telas. O lugar 0 é o botão grande e o F1; 1 a 6 são os botões menores e F2 a F7; 7 e 8 (F8 e F9) ficam, no celular, na segunda página de botões. Ficam no jogador, em `j.atalhos` (`[id ou null, 9 vezes]`), e são salvos com ele por `salvar(j)` de `jogo/regras/jogador.js`. O `id` `ataque` é o ataque simples e começa no lugar 0. A chave antiga `rpg-web.atalhos` deixa de valer. Uma skill ocupa um lugar só; `id` desconhecido é ignorado.
 
 **Uso:** o botão chama `combate.pedir(id)`, que devolve `false` se não dá. Quando vale, a interface avisa com `document` → `CustomEvent('skill-usada', { detail: { id, lugar } })`, que os sons podem ouvir.
 

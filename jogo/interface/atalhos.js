@@ -26,6 +26,10 @@ export function criarAtalhos({ jogador, barra, painel, fantasma, dica, tirar, po
     barra.append(b);
     botoes.push({ el: b, arte: b.firstChild, falta: b.querySelector('.falta'), grau: -1, seg: '' });
   }
+  // No celular, os lugares 7 e 8 ficam numa segunda página; o botão grande continua nas duas.
+  const virar = document.createElement('button'); virar.type = 'button'; virar.id = 'virar-pagina'; barra.append(virar);
+  function pagina(dois) { barra.classList.toggle('pagina-2', dois); virar.textContent = dois ? '2/2' : '1/2'; virar.setAttribute('aria-label', dois ? 'Voltar à primeira página de botões' : 'Ver a segunda página de botões'); }
+  virar.addEventListener('click', () => pagina(!barra.classList.contains('pagina-2'))); pagina(false);
   function linha(s) {
     const aberta = abertas.has(s.id), b = document.createElement('button');
     b.type = 'button'; b.className = aberta ? 'skill' : 'skill fechada'; b.disabled = !aberta;
@@ -47,6 +51,7 @@ export function criarAtalhos({ jogador, barra, painel, fantasma, dica, tirar, po
       b.el.setAttribute('aria-label', `${i === 0 ? 'Botão principal' : `Botão ${i + 1}`}: ${id ? nome(id) : 'vazio'}`);
     });
     for (const t of itens) t.el.classList.toggle('usada', j.atalhos.includes(t.id));
+    virar.hidden = abertas.size < 2; if (virar.hidden) pagina(false);
     destacar();
   }
   // Classe, nível, arma ou atalhos mudaram por fora: refaz.
@@ -147,7 +152,7 @@ export function criarAtalhos({ jogador, barra, painel, fantasma, dica, tirar, po
     disparar, soltar,
     get lugares() { return botoes.map((_, i) => noLugar(i)); },
     // Põe skills recém-abertas nos botões livres, sem mexer nos que o jogador já arrumou.
-    encaixar(ids) { const l = jogador().atalhos; for (const id of ids) if (!l.includes(id)) { const i = l.findIndex((v, n) => n > 0 && n < 7 && (!v || SKILLS[v]?.classe !== jogador().classe)); if (i > 0) l[i] = id; } guardar(); conferir(); },
+    encaixar(ids) { const l = jogador().atalhos; for (const id of ids) if (!l.includes(id)) { const i = l.findIndex((v, n) => n > 0 && (!v || SKILLS[v]?.classe !== jogador().classe)); if (i > 0) l[i] = id; } guardar(); conferir(); },
     apertar(lugar, sim) { botoes[lugar].el.classList.toggle('aperta', sim); },
     // A cada quadro: recarga e botão apagado. Só mexe na tela quando muda.
     atualizar() {

@@ -4,6 +4,8 @@ import { ESPECIES } from '../monstros/especies.js';
 import { passar } from '../regras/luta.js';
 import { criarBarraMonstro, numero } from '../interface/luta.js';
 
+const CONHECE = 5; // até aqui o nome aparece sem ser alvo nem estar lutando
+
 const PASSO = 0.15; // segundos que continua andando no desenho depois do último passo, para não tremer
 export const longe = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -30,7 +32,7 @@ export function criarBichos({ corpos, lugar }) {
       const outros = todos.filter((b) => b.perto);
       for (const b of outros) {
         const topo = b.corpo.alturaNaTela;
-        for (const dano of passar(b.lutador, agora)) { const p = naTela(b, topo); numero(p.x, p.y, dano, 'dano'); }
+        for (const dano of passar(b.lutador, agora)) { const p = naTela(b, topo + 0.12); numero(p.x, p.y - b.barra.folga, dano, 'dano'); }
         if (!b.fora && b.lutador.vida <= 0 && b.pendente <= 0) { b.fora = true; b.barra.esconder(); b.corpo.cair(); cair(b); }
         const q = pensar(b, { jogador, dt, agora, anda: mapa.anda, outros });
         if (q.renasceu) { b.fora = false; b.pendente = 0; b.corpo.renascer(); assentar(b.objeto, b.x, b.z); }
@@ -39,7 +41,7 @@ export function criarBichos({ corpos, lugar }) {
         b.corpo.mostrar(b.passo > 0 ? 'andando' : 'parado', q.rumo, Math.atan2(camera.position.x - b.x, camera.position.z - b.z));
         b.corpo.atualizar(dt, camera);
         if (b.fora) continue;
-        const p = naTela(b, topo + 0.12); b.barra.mostrar(b.lutador.vida + b.pendente, b.lutador.ficha.vidaMax, p.x, p.y, b === alvo);
+        const p = naTela(b, topo + 0.12); b.barra.mostrar(b.lutador.vida + b.pendente, b.lutador.ficha.vidaMax, p.x, p.y, b === alvo, b === alvo || b.estado === 'persegue' || longe(b, jogador) <= CONHECE);
       }
     },
   };

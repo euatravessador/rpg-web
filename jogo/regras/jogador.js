@@ -132,6 +132,16 @@ export async function salvar(j, deposito = noAparelho) {
   } catch { return nao('sem-acesso', 'Não deu para salvar neste aparelho'); }
 }
 
+// O jogador pediu para começar do zero: troca o progresso por `j` mesmo se for de versão nova ou estragado. O que havia fica em `.antigo`.
+export async function recomecar(j, deposito = noAparelho) {
+  try {
+    const antigo = await deposito.ler(CHAVE);
+    if (antigo) await deposito.gravar(`${CHAVE}.antigo`, antigo);
+    for (const chave of [CHAVE, `${CHAVE}.copia`]) await deposito.gravar(chave, JSON.stringify(j));
+    return ok;
+  } catch { return nao('sem-acesso', 'Não deu para salvar neste aparelho'); }
+}
+
 // { jogador, motivo }: motivo null (tudo certo), 'copia' (o principal estragou e a cópia anterior abriu),
 // e, com jogador null: 'vazio' (primeira vez), 'estragado', 'versao-nova' ou 'sem-acesso'.
 export async function abrir(deposito = noAparelho) {

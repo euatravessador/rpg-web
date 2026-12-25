@@ -6,13 +6,15 @@ import { criarPoderes } from '../poderes/poderes.js';
 import { ARMAS, ATAQUE, CLASSES, NIVEL_DA_ESCOLHA, armaDe } from '../regras/classes.js';
 import { PEDRAS, aprimorar, avaliar } from '../regras/aprimorar.js';
 import { ATRIBUTOS, xpParaSubir } from '../regras/progresso.js';
-import { abrir, criarJogador, equipar, escolherClasse, ganharArma, ganharXp, gastarPonto, pontosLivres, salvar, skillsAbertas } from '../regras/jogador.js';
+import { abrir, criarJogador, equipar, escolherClasse, ganharArma, ganharXp, gastarPonto, pontosLivres, recomecar, salvar, skillsAbertas } from '../regras/jogador.js';
 import { criarInterface } from '../interface/interface.js';
 import { criarPlacar } from '../interface/placar.js';
 import { criarMochila } from '../interface/mochila.js';
 import { criarAtributos } from '../interface/atributos.js';
 import { criarEscolha } from '../interface/escolha.js';
 import { criarAprimorador } from '../interface/aprimorador.js';
+import { criarGuia } from '../interface/guia.js';
+import { criarRecomecar } from '../interface/recomecar.js';
 import { criarModoTeste } from '../interface/modo-teste.js';
 import { criarAvisosDeLuta } from '../interface/luta.js';
 import { seguirRota } from './caminho.js';
@@ -30,7 +32,7 @@ const PERTO = 2.3;             // distância para falar sem dar mais um passo
 const CONVERSA = 6;            // segundos de balão
 const SALVA = 5;               // segundos entre uma gravação e outra enquanto só o XP muda
 const SEM_PROGRESSO = {        // o progresso existe e não abriu: joga sem gravar por cima
-  estragado: 'Seu progresso guardado não abriu. Nada foi apagado, mas hoje o jogo não vai salvar.',
+  estragado: 'Seu progresso guardado não abriu e o jogo não está salvando. No Menu, toque em Começar de novo.',
   'versao-nova': 'Seu progresso é de uma versão mais nova. Atualize a página; até lá o jogo não salva.',
   'sem-acesso': 'Este navegador não deixa guardar o progresso. Dá para jogar, mas nada fica salvo.',
 };
@@ -83,9 +85,9 @@ async function comecar() {
 
   // ---- Jogador ----
   const j = salvo.jogador ?? criarJogador({ nome: 'Aventureiro' }), naoSalva = SEM_PROGRESSO[salvo.motivo];
-  let sujo = 0, reclamou = false;
+  let sujo = 0, reclamou = false, apagando = false;
   function guardar() {
-    sujo = 0; if (naoSalva) return;
+    sujo = 0; if (naoSalva || apagando) return;
     salvar(j).then((r) => { if (!r.ok && !reclamou) { reclamou = true; avisos.avisar(r.texto, 'risco', 6); } });
   }
   const heroi = bonecos.criar('aventureiro'), figura = heroi.objeto.getObjectByName('figura'); cena.add(heroi.objeto);
@@ -117,6 +119,12 @@ async function comecar() {
   const atributos = criarAtributos({ jogador: () => j, gastar: mudar((a) => gastarPonto(j, a)) });
   const escolha = criarEscolha({ escolher: mudar((id) => { const r = escolherClasse(j, id); if (r.ok) encaixarSkills(); return r; }) });
   const aprimorador = criarAprimorador({ jogador: () => j, avaliar, aprimorar: mudar((n, pedra) => aprimorar(j, n, pedra, Math.random)), ponto: (x, y) => controles.ponto(x, y) });
+  const guia = criarGuia(), abrirDe = { aprimorador: () => aprimorador.abrir(), guia: guia.abrir };
+  const recomeco = criarRecomecar({ jogador: () => j, naoAbriu: !!naoSalva, async apagar() {
+    apagando = true; const r = await recomecar(criarJogador({ nome: 'Aventureiro' }));
+    if (r.ok) location.reload(); else apagando = false;
+    return r;
+  } });
   // PROVISÓRIO: Modo teste
   function irAoNivel(n) { Object.assign(j, { nivel: 1, xp: 0, atributos: Object.fromEntries(ATRIBUTOS.map((a) => [a, 1])) }); while (j.nivel < n) ganharXp(j, xpParaSubir(j.nivel)); }
   const modoTeste = criarModoTeste({
@@ -130,13 +138,13 @@ async function comecar() {
     armas: mudar(() => { for (let d = 1; d <= 5; d++) { const { id } = armaDe(CLASSES[j.classe].tipo, d); if (!j.itens.some((i) => i.id === id)) ganharArma(j, id); } }),
   });
   const avisosDeLuta = criarAvisosDeLuta({ voltar: () => { combate.levantar(); trocarMapa('capital'); } });
-  const telas = [mochila, atributos, escolha, aprimorador, modoTeste], telaAberta = () => telas.some((t) => t.aberto);
+  const telas = [mochila, atributos, escolha, aprimorador, guia, recomeco, modoTeste], telaAberta = () => telas.some((t) => t.aberto);
 
   // ---- Mapas ----
   function entrar(novo, onde) { // põe o lugar na cena e o jogador nele
     if (novo !== lugar) { lugar.soltar(renderer); achados.limpar(); combate.limpar(); }
     lugar = novo; cena.add(lugar.grupo);
-    avisos.esquecer(); for (const m of lugar.moradores?.todos ?? []) if (!m.anda) avisos.nomear(m);
+    avisos.esquecer(); for (const m of lugar.moradores?.todos ?? []) if (!m.anda) { avisos.nomear(m); if (m.sozinha) avisos.guiar(m); }
     Object.assign(eu, { x: onde.x + 0.5, z: onde.z + 0.5, rota: [], conversa: null }); marca.visible = false; area = ''; dedo = null;
     lugar.assentar(heroi.objeto, eu.x, eu.z); vista.ir(heroi.objeto.position);
   }
@@ -182,8 +190,9 @@ async function comecar() {
   function falar(m) {
     const { moradores } = lugar;
     eu.rumo = Math.atan2(m.x - eu.x, m.z - eu.z); eu.conversa = null;
+    if (m.sozinha) { moradores.olharPara(m, eu, CONVERSA); return abrirDe[m.abre](); } // já está falando: vai direto para a explicação
     moradores.olharPara(m, eu, CONVERSA); avisos.falar(m, moradores.frase(m), CONVERSA);
-    if (m.abre) combate.em(1.1, () => { if (avisos.falante === m) aprimorador.abrir(); }); // dá tempo de ler a fala
+    if (m.abre) combate.em(1.1, () => { if (avisos.falante === m) abrirDe[m.abre](); }); // dá tempo de ler a fala
   }
   function largarConversa() { if (eu.conversa) { eu.conversa.atento = 0.01; eu.conversa = null; } }
   function largarTudo() { largarConversa(); combate.parar(); eu.rota = []; }
@@ -235,9 +244,10 @@ async function comecar() {
     menu: [
       { nome: 'Escolher classe', icone: 'classe', abrir: escolha.abrir, visivel: () => j.classe === 'peregrino' && j.nivel >= NIVEL_DA_ESCOLHA, marca: () => true },
       { nome: 'Mochila', icone: 'mochila', abrir: mochila.abrir }, { nome: 'Atributos', icone: 'atributos', abrir: atributos.abrir, marca: () => pontosLivres(j) > 0 },
-      { nome: 'Modo teste', icone: 'teste', abrir: modoTeste.abrir, provisorio: true },
+      { nome: 'Modo teste', icone: 'teste', abrir: modoTeste.abrir, provisorio: true }, { nome: 'Começar de novo', icone: 'recomecar', abrir: recomeco.abrir },
     ],
   });
+  document.getElementById('balao-guia').addEventListener('click', () => { const m = lugar.moradores?.todos.find((q) => q.sozinha); if (m && !eu.caido) conversar(m); });
   const placar = criarPlacar();
   // Direção da tela virada para o mundo conforme a câmera. Devolve se o direcional está em uso.
   function seguirDirecional(anda) {
@@ -304,6 +314,7 @@ async function comecar() {
     const agora = mapa.area(eu.x, eu.z);
     if (agora !== area) { area = agora; avisos.area(area); }
     avisos.atualizar(dt, escondido, heroi);
+    avisos.falarSozinho(dt, eu, [...(moradores?.todos ?? []), { x: eu.x, z: eu.z, objeto: heroi.objeto }], controles.modo === 'em-pe' ? 108 : 6);
   }
 
   // ---- Tela ----

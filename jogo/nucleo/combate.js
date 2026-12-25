@@ -59,13 +59,14 @@ export function criarCombate({ eu, jogador, heroi, armas, poderes, camera, lugar
     if (atraso) em(atraso, () => poderes.tocar(id, quem, alvos, aoAcertar, semEstado)); else poderes.tocar(id, quem, alvos, aoAcertar, semEstado);
     ocupado = agora + Math.max(fim, (tempos.at(-1) ?? 0) + atraso); plantado = agora + bate / v; naMao = agora + fim + GUARDA;
   }
-  function escrever(m, altura, golpe, tipo) {
+  function escrever(m, altura, golpe, tipo, sobe = 0) {
     const p = naTela(m, altura); if (p.z > 1) return;
+    p.y -= sobe;
     if (golpe.errou) numero(p.x, p.y, 'errou', 'errou'); else if (!golpe.dano && golpe.segurou) numero(p.x, p.y, 'segurou', 'errou'); else numero(p.x, p.y, golpe.dano, golpe.critico ? 'critico' : tipo);
   }
   function mostrar({ b, golpes }) {
     const g = golpes.shift(); if (!g) return;
-    b.pendente -= g.dano; escrever(b, b.corpo.alturaNaTela * 0.8, g, 'dano'); if (!g.errou) b.corpo.piscar();
+    b.pendente -= g.dano; escrever(b, b.corpo.alturaNaTela + 0.12, g, 'dano', b.barra.folga); if (!g.errou) b.corpo.piscar();
   }
   // Guarda os golpes já calculados e devolve o aoAcertar que os revela, um por alvo a cada anúncio do efeito.
   function revelar(alvos, golpes, todosJuntos) {

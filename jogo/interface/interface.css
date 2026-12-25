@@ -76,7 +76,11 @@
 .poder[data-lugar="0"].vazio .arte::after { font-size: 36px; }
 .poder[data-lugar="1"] { --x: -84px; --y: 18px; } .poder[data-lugar="2"] { --x: -70px; --y: -50px; } .poder[data-lugar="3"] { --x: -12px; --y: -85px; }
 .poder[data-lugar="4"] { --x: -145px; --y: -18px; } .poder[data-lugar="5"] { --x: -117px; --y: -92px; } .poder[data-lugar="6"] { --x: -57px; --y: -140px; }
-:root:not(.computador) .poder:nth-child(n+8) { display: none; }
+:root:not(.computador) .poder:nth-child(n+8), :root:not(.computador) .pagina-2 .poder:nth-child(n+2):nth-child(-n+7) { display: none; }
+:root:not(.computador) .pagina-2 .poder:nth-child(n+8) { display: block; } .poder[data-lugar="7"] { --x: -84px; --y: 18px; } .poder[data-lugar="8"] { --x: -70px; --y: -50px; }
+#interface #virar-pagina { position: absolute; width: 40px; height: 34px; border-radius: 12px; pointer-events: auto; touch-action: manipulation; font-size: 13px; font-weight: 700; color: var(--ardosia-2); background: linear-gradient(#f9f2e0f0, #e6d9bce6); box-shadow: 0 0 0 1.5px #b99b62, 0 0 0 4px #4b607999, 0 3px 8px 3px #26304f33; }
+#virar-pagina::before { content: ""; position: absolute; inset: -7px; } #interface #virar-pagina:active { transform: scale(.93); }
+.computador #virar-pagina { display: none; } .deitado #interface #virar-pagina { left: 14px; top: -84px; } .em-pe #interface #virar-pagina { right: 8px; top: -46px; }
 
 /* Computador e celular em pé: barra embaixo, no centro. No computador são 9, com F1 a F9 escrito; em pé são os mesmos 7 do leque. */
 :root:not(.deitado) #atalhos {
@@ -92,6 +96,7 @@
 .computador .poder kbd { display: block; position: absolute; left: 0; right: 0; top: calc(100% + 5px); text-align: center; color: var(--ardosia-2); }
 .computador .poder[data-lugar="0"] kbd { color: #8a6426; }
 .em-pe #atalhos { gap: 5px !important; padding: 8px !important; bottom: calc(max(var(--rb), 8px) + 6px) !important; }
+.em-pe #atalhos.pagina-2 { box-sizing: border-box; width: 354px; } /* o botão grande não sai do lugar */
 :root.em-pe:not(.deitado) #interface .poder { --lado: 44px; box-shadow: inset 0 0 0 1.5px #b99b62, 0 0 0 2px #4b6079b0; }
 
 /* ---- Painel de Skills ---- */
