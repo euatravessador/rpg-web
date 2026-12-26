@@ -260,12 +260,12 @@ export function montarMapa(THREE, P, E = {}) {
     for (let j = Math.floor(cz - r * k); j <= cz + r * k; j++) for (let i = Math.floor(cx - r * k); i <= cx + r * k; i++) if (i >= 0 && j >= 0 && i < RES && j < RES) sombra[j * RES + i] = Math.max(sombra[j * RES + i], 1 - Math.hypot(i + 0.5 - cx, j + 0.5 - cz) / (r * k));
   }
   const mapa = noMapa((x, z, n, d) => { // R beira da trilha, G pé de árvore, B margem, A mancha larga
-    d[n] = byte(0.5 - P.beiraDaTrilha(x, z) / 4); d[n + 1] = byte(Math.max(sombra[n / 4], ...P.ALTOS.map((q) => { const s = q.d(x, z); return s > 0 ? 1.1 - s / 2.2 : s > -0.8 ? 0.35 : 0; }))); d[n + 2] = byte((1.6 - P.naAgua(x, z)) / 3); d[n + 3] = byte(0.6 * P.ruido(x / 7, z / 7) + 0.4 * P.ruido(x / 2.6, z / 2.6));
+    d[n] = byte(0.5 - P.beiraDaTrilha(x, z) / 4); d[n + 1] = byte(Math.max(sombra[n / 4], ...P.ALTOS.map((q) => { const s = q.d(x, z); return s > 0 ? 1.1 - s / 2.2 : s > -0.8 ? 0.35 : 0; }), P.D.sombra?.(x, z) || 0)); d[n + 2] = byte((1.6 - P.naAgua(x, z)) / 3); d[n + 3] = byte(0.6 * P.ruido(x / 7, z / 7) + 0.4 * P.ruido(x / 2.6, z / 2.6));
   });
   const tons = noMapa((x, z, n, d) => { const s = P.solo(x, z); for (let k = 0; k < 3; k++) d[n + k] = byte(s.tom[k] / 2); d[n + 3] = byte(s.terra); });
   {
     const n = LADO, pos = [], ind = [];
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) pos.push(i - P.MARGEM, P.relevo(i - P.MARGEM, j - P.MARGEM), j - P.MARGEM);
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) pos.push(i - P.MARGEM, P.malha(i - P.MARGEM, j - P.MARGEM), j - P.MARGEM);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1; ind.push(a, c, b, b, c, c + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ind); g.computeVertexNormals();
     const chaoCor = { barro: [0.60, 0.44, 0.32], margem: [0.62, 0.55, 0.42], trilha: [0.60, 0.47, 0.33], ...E.chao };
@@ -307,6 +307,7 @@ export function montarMapa(THREE, P, E = {}) {
       const m2 = mat.clone(); m2.side = THREE.DoubleSide; m2.onBeforeCompile = mat.onBeforeCompile; m2.customProgramCacheKey = mat.customProgramCacheKey;
       const m = new THREE.Mesh(p, m2); m.name = `alto-topo-${k}`; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; grupo.add(m); obstrui.push(m);
     });
+    const capa = E.cobertura?.(A); if (capa) { const m = new THREE.Mesh(capa, mat); m.name = 'beiras'; m.matrixAutoUpdate = false; m.receiveShadow = true; grupo.add(m); } // chão a mais, com a mesma pintura
     if (montes.length) {
       const pos = [], ind = [], N1 = 20, M = 5;
       for (const [x, y, z, r, h, r2] of montes) { const b = pos.length / 3; pos.push(x, y + h + 0.05, z); for (let k = 1; k <= M; k++) for (let i = 0; i < N1; i++) { const t = k / M, a = i / N1 * 6.2832, e = t * (0.9 + 0.2 * P.ruido(x + Math.sin(a) * 2, z + Math.cos(a) * 2)), u = b + 1 + (k - 1) * N1 + i, v = b + 1 + (k - 1) * N1 + (i + 1) % N1; const X = x + Math.sin(a) * r * e, Z = z + Math.cos(a) * r2 * e, c = P.altura(Math.min(79.9, Math.max(0, X)), Math.min(79.9, Math.max(0, Z))); pos.push(X, (Math.abs(c - y) < 1.2 ? c : y) + h * (1 - t * t) ** 2 + 0.05 - 0.09 * t, Z); if (k === 1) ind.push(b, u, v); else ind.push(u - N1, u, v, u - N1, v, v - N1); } }
@@ -356,7 +357,7 @@ export function montarMapa(THREE, P, E = {}) {
         diffuseColor.rgb *= mix(${v3(aguaCor.escura || [0.20, 0.34, 0.40])}, ${v3(aguaCor.clara || [0.40, 0.54, 0.58])}, luz * 0.62);
         ${aguaCor.glsl || ''}`);
     };
-    const m = new THREE.Mesh(g, mat); m.name = 'agua'; m.receiveShadow = true; m.renderOrder = 1; grupo.add(m);
+    const m = new THREE.Mesh(g, mat); m.name = 'agua'; m.receiveShadow = !aguaCor.fundo2; m.renderOrder = 1; grupo.add(m);
     }
     }
   }

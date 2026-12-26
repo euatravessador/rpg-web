@@ -6,7 +6,7 @@ export const REGIOES = [
   { cidade: 'capital', nome: 'Fronteira', nivel: 1, traje: '', diz: 'Mato, rio e pedra clara', mapas: [['serra', 'Serra dos Pinhões', 1, 7], ['costa', 'Costa dos Coqueiros', 7, 15], ['campo', 'Campo dos Ipês', 12, 22], ['mata', 'Mata Fechada', 22, 30]] },
   { cidade: 'miragem', nome: 'Miragem', nivel: 30, traje: '-deserto', diz: 'Areia, tumbas e pirâmides', mapas: [['dunas', 'Dunas Douradas', 31, 36], ['rochedos', 'Rochedos do Vento', 36, 42], ['tumbas', 'Vale das Tumbas', 41, 47], ['piramides', 'Pirâmides Soterradas', 47, 52]] },
   { cidade: 'cinzal', nome: 'Cinzal', nivel: 52, traje: '-lava', diz: 'Pedra escura e lava', mapas: [['fuligem', 'Campo de Fuligem', 54, 59], ['fumarolas', 'Morro das Fumarolas', 59, 65], ['brasa', 'Rios de Brasa', 64, 70], ['cratera', 'Boca do Vulcão', 70, 76]] },
-  { cidade: 'alvorada', nome: 'Alvorada Branca', nivel: 76, traje: '-gelo', diz: 'Gelo e vento' },
+  { cidade: 'alvorada', nome: 'Alvorada Branca', nivel: 76, traje: '-gelo', diz: 'Gelo e vento', mapas: [['nevasca', 'Campo da Nevasca', 78, 83], ['geleira', 'Geleira Partida', 83, 89], ['trincheira', 'Trincheiras Geladas', 88, 94], ['abismo', 'Abismo Branco', 94, 99]] },
 ];
 
 const prontas = REGIOES.filter((r) => r.mapas);

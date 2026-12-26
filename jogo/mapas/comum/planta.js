@@ -123,6 +123,9 @@ export function criarPlanta(D) {
     return u + v <= 1 ? a + (b - a) * u + (c - a) * v : e + (c - e) * (1 - u) + (b - e) * (1 - v);
   }
 
+  // D.fenda: naAgua vira a beira de um precipício (AGUA é o fundo). Quem anda usa relevo; a malha do chão cai antes da beira e a borda é desenhada à parte.
+  const malha = D.fenda ? (x, z) => (naAgua(x, z) < 1.2 ? AGUA - 1 : relevo(x, z)) : relevo;
+
   // ---- Covas: cobrem o mapa inteiro. Cada nova é a mais longe das outras e as espécies entram por distância, a mais fraca perto da entrada ----
   // D.CLAREIRAS, se houver, são os lugares permitidos (e ficam limpos de árvore); sem ela, vale qualquer chão livre.
   const covas = D.CHEFE ? [{ ...D.CHEFE, quantos: 1 }] : [], limpas = [...covas, ...(D.CLAREIRAS || []).map(([x, z]) => ({ x, z }))];
@@ -223,7 +226,7 @@ export function criarPlanta(D) {
   { const d = busca(inicio.x, inicio.z); for (let k = 0; k < d.length; k++) if (d[k] < 0) passa[k] = 0; if (D.GRANDES) for (let k = covas.length - 1; k >= 0; k--) if (!livre(covas[k].x, covas[k].z)) covas.splice(k, 1); } // ilha vira bloqueado; cova presa atrás de rocha ou duna sai
   const anda = (x, z) => livre(Math.floor(x), Math.floor(z));
   return {
-    D, TAM, MARGEM, AGUA, PORTAL, inicio, ZONAS, covas, solo, TRILHAS, beiraDaTrilha, naAgua, PONTES, arco, naPonte, fora, daRoda, RODA, relevo, altura, coisas, mata, ALTOS, PLACAS, busca, anda, ruido, sorteio, gira: lado.gira, muro, muroL,
+    D, TAM, MARGEM, AGUA, PORTAL, inicio, ZONAS, covas, solo, TRILHAS, beiraDaTrilha, naAgua, PONTES, arco, naPonte, fora, daRoda, RODA, relevo, malha, altura, coisas, mata, ALTOS, PLACAS, busca, anda, ruido, sorteio, gira: lado.gira, muro, muroL,
     portais: [{ ...PORTAL, para: D.cidade || 'capital', chega: D.VOLTA }],
     pontos: [{ nome: `Entrada: ${D.nome}`, ...inicio }, ...PONTES.map((p) => ({ nome: p.nome, x: Math.floor(p.x), z: Math.floor(p.z) })), ...ALTOS.filter((q) => q.covas.length).map((q) => ({ nome: q.nome, x: q.covas[0][0], z: q.covas[0][1] })), ...D.pontos({ covas })],
   };

@@ -2,6 +2,7 @@
 // Leste = +x, sul = +z, 1 unidade = 1 quadradinho. Três blocos de rocha separados por dois canais de lava e ligados por seis pontes de metal.
 import { sorteio, ruido, suave, distSeg } from '../capital/planta.js';
 import { PARADOS } from './moradores.js';
+import { maisPerto } from './perto.js';
 export { sorteio, ruido };
 
 export const TAM = 80;
@@ -14,11 +15,7 @@ export const CANAIS = [ // nascem nas cascatas do paredão e saem por baixo da m
   [[50, 12], [49, 17], [45, 25], [37, 32], [27, 37], [21, 45], [19, 54], [15.5, 64], [14, 74], [10, 88], [5, 106]],
   [[63, 12], [62.4, 18], [59, 28], [57, 37], [53.5, 46], [54, 56], [52.4, 66], [50, 74], [51, 90], [55, 106]],
 ].map((p) => suave(p));
-export function distCanal(x, z) {
-  let m = 99;
-  for (const s of CANAIS) for (let i = 0; i < s.length - 1; i++) m = Math.min(m, distSeg(x, z, s[i], s[i + 1]));
-  return m;
-}
+export const distCanal = maisPerto(CANAIS.flatMap((s) => s.slice(1).map((b, i) => [s[i], b, 0])));
 export const PAREDAO = { x0: 45, x1: 71, z: 12.6 }; // rocha do fundo, de onde a lava cai
 const ponte = (nome, canal, z) => { // atravessa o canal bem de frente
   const s = CANAIS[canal]; let k = 1; while (s[k][1] < z) k++;
@@ -55,15 +52,11 @@ function poligono(x, z, p) { // distância até a borda, negativa por dentro
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; m = Math.min(m, distSeg(x, z, a, b)); if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c; }
   return c ? -m : m;
 }
+const ateRua = maisPerto(RUAS.flatMap((r) => r.s.slice(1).map((b, i) => [r.s[i], b, r.l / 2])));
 export function beiraDaRua(x, z) { // negativo = em cima da calçada
-  let m = poligono(x, z, LARGO);
+  let m = ateRua(x, z);
   for (const r of PATIOS) m = Math.min(m, Math.max(r.x0 - x, x - r.x1, r.z0 - z, z - r.z1));
-  for (const r of RUAS) for (let i = 0; i < r.s.length - 1; i++) {
-    const a = r.s[i], b = r.s[i + 1], w = r.l / 2 + m;
-    if (x < Math.min(a[0], b[0]) - w || x > Math.max(a[0], b[0]) + w || z < Math.min(a[1], b[1]) - w || z > Math.max(a[1], b[1]) + w) continue;
-    m = Math.min(m, distSeg(x, z, a, b) - r.l / 2);
-  }
-  return m;
+  return Math.max(35.5 - x, x - 49.5, 37.5 - z, z - 52.5) < m ? Math.min(m, poligono(x, z, LARGO)) : m; // fora da caixa do largo nem conta
 }
 export const fora = (x, z) => Math.max(Math.abs(x - 40), Math.abs(z - 40)) - 33; // distância do meio da muralha: negativo = dentro
 export const dentro = (x, z) => fora(x, z) < 0;

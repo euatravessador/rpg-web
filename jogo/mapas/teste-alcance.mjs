@@ -3,8 +3,8 @@
 import * as C from './capital/planta.js';
 let ruins = 0;
 const falha = (t) => { ruins++; console.log('  FALHA', t); };
-const CIDADES = { capital: C, miragem: await import('./miragem/planta.js').then((m) => m.default || m, () => null), cinzal: await import('./cinzal/planta.js').then((m) => m.default || m, () => null) }; // cidade que ainda não existe: confere só os mapas dela
-const FORA = { cinzal: ['fuligem', 'fumarolas', 'brasa', 'cratera'], miragem: ['dunas', 'rochedos', 'tumbas', 'piramides'] };
+const CIDADES = { capital: C, miragem: await import('./miragem/planta.js').then((m) => m.default || m, () => null), cinzal: await import('./cinzal/planta.js').then((m) => m.default || m, () => null), alvorada: await import('./alvorada/planta.js').then((m) => m.default || m, () => null) }; // cidade que ainda não existe: confere só os mapas dela
+const FORA = { alvorada: ['nevasca', 'geleira', 'trincheira', 'abismo'], cinzal: ['fuligem', 'fumarolas', 'brasa', 'cratera'], miragem: ['dunas', 'rochedos', 'tumbas', 'piramides'] };
 for (const [cidade, C] of Object.entries(CIDADES)) for (const ida of C?.portais || FORA[cidade].map((para) => ({ para }))) {
   const P = (await import(`./${ida.para}/planta.js`).catch(() => ({}))).default; if (!P) { console.log(`\n${ida.para}: ainda não existe`); continue; }
   const dc = C?.busca(C.inicio.x, C.inicio.z), d = P.busca(P.inicio.x, P.inicio.z), passos = (p) => d[p.z * P.TAM + p.x], volta = P.portais[0];
