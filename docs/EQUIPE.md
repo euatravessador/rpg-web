@@ -54,7 +54,7 @@ Antes de instalar outra: ler o conteúdo, conferir licença e origem, e anotar a
 | `ponytail`, `ponytail-review`, `ponytail-audit`, `ponytail-debt` | escrever só o código necessário e achar sobra no que já existe | DietrichGebert/ponytail `c018488` (MIT); só as skills, sem o painel de custos, que não aparece na nuvem |
 | `systematic-debugging`, `verification-before-completion` | achar a causa do defeito antes de corrigir; só dizer que está pronto com prova | obra/superpowers `522986d` (MIT). O exame apontou risco alto num exemplo de assinatura de aplicativo da Apple: li, é só texto de exemplo, e tirei junto com os dois programas de apoio |
 | `balance-check` | conferir dano, XP, dinheiro e quedas | Donchitos/Claude-Code-Game-Studios `abc0de7` (MIT), reescrita para os nossos arquivos |
-| `effekseer` | programa e 74 efeitos de partículas para navegador, em `bibliotecas/effekseer/` | effekseer/Effekseer 1.80.8 (MIT; efeitos CC0) |
+| `effekseer` | programa e 74 efeitos de partículas para navegador, em `bibliotecas/effekseer/`. **Não usar:** em 26/12 o dono viu e preferiu os poderes antigos, em pixel e opacos | effekseer/Effekseer 1.80.8 (MIT; efeitos CC0) |
 | `skill-inspector` | examina uma skill antes de instalar; comando em `ferramentas/conferir-skill.sh` | NVIDIA/SkillSpector `c41a67a` (Apache 2.0) |
 
 Exame de 25/12 nas skills ativas: nenhum código malicioso encontrado. Os alertas altos vieram de arquivos grandes lidos em parte, de texto de exemplo e de um instalador citado em `pixelfx` (`curl ... | sh`), que não usamos: não rode.

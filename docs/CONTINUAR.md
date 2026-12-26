@@ -19,11 +19,14 @@ Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo a
 - Itens e bichinhos aprovados em 25/12. Monstros da floresta aprovados, com a sombra embaixo quase sumindo (`jogo/monstros/corpos.js`).
 - Dano dado em branco, crítico maior e laranja, dano recebido sempre vermelho. Agilidade acelera ataque, magia e andar.
 
+- Poderes: ficam os antigos, em pixel e opacos. Effekseer não entra.
+- Rosto novo, homem e mulher, 64 cabelos e 10 cores: [conta e personagem](features/conta-e-personagem/design.md). A cabeça em forma de gota sai de todos, moradores também.
+
 ## Falta o dono responder
 1. Aprova o equilíbrio final das classes e dos chefes? ([níveis](features/niveis-e-atributos/design.md))
-2. Aprova os 12 monstros do deserto e quais efeitos do Effekseer usar? (vídeos)
+2. Aprova os 12 monstros do deserto? (vídeo enviado em 26/12)
 3. O jogo vai se chamar Shamangnarok? O dinheiro vai se chamar pataca?
-4. Conta e login por Firebase ou Supabase, no nome dele?
+4. Conta e login pelo Firebase, no nome dele? Falta ele criar o projeto, com passo a passo nosso.
 
 ## Próximo passo
 - **Tarefa 22 parada no meio.** As regras (`jogo/regras/`) estão prontas e testadas em `teste.mjs`. As telas (`jogo/interface/`) foram interrompidas pelo dono: mochila em abas, loja, bancada e uso automático estão escritos, mas ninguém conferiu. Só retomar se ele pedir. Falta depois ligar tudo em `jogo/nucleo/` (`sortearQuedas`, nível do monstro em `ganharXp`, `usarAutomatico`).

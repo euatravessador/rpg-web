@@ -14,14 +14,14 @@ O jogador cria a conta, escolhe ou cria um personagem e encontra tudo salvo quan
 5. Depois de entrar vem a tela de **escolher personagem**, no espírito do Ragnarok. Cabem tantos personagens quantas classes existirem: hoje 6.
 6. **Criar:** nome, homem ou mulher, modelo de cabelo e cor do cabelo. Só isso varia. Cada personagem salva nível, classe, itens e atalhos próprios.
 7. Homem e mulher têm **o mesmo rosto, orelha, olho e pescoço**. A mulher tem cintura mais fina, busto e quadril um pouco maiores, e a mesma roupa mais justa. Cada um tem os seus cabelos; as cores são as mesmas.
-8. Todos os moradores usam a **mesma base de cabeça** do jogador, com cabelos dessa coleção.
+8. Todos os moradores usam a **mesma base de cabeça** do jogador, com cabelos dessa coleção, fixos e em cores discretas: castanho, loiro, preto e, às vezes, branco.
 9. As armaduras futuras são feitas sempre para os dois corpos.
 
 ## Aparência
 Arte do dono, feita por ele, em `docs/referencias/personagem/`. O rosto que vale é o de `rosto-de-lado.png` e `corpo-homem.png`; dos catálogos só se copia o cabelo.
 
 - **Cabelos:** 32 masculinos e 32 femininos, com os nomes dos catálogos. Eles trazem frente, lado e costas; as diagonais são recriadas.
-- **Cores:** castanho (o da arte), loiro claro, ruivo, rosa arroxeado, roxo pálido escuro, cinza, verde-claro acinzentado quase sumindo, quase preto com o claro acinzentado. Todas com luz em cima e pontas mais escuras, nunca chapadas.
+- **Cores (10, iguais para os dois):** Castanho Natural, Loiro Dourado, Preto Azulado, Cinza Claro, Rosa Lavanda, Roxo Acinzentado, Verde Esmeralda, Ruivo Intenso, Branco (na arte, "Platinado") e Cinza Escuro. Os tons são os de `cores-homem.png` e `cores-mulher.png`, que também mostram o rosto certo.
 
 ## Open questions
 - Serviço de contas: Firebase, do Google, é a sugestão. Falta o dono criar no nome dele.

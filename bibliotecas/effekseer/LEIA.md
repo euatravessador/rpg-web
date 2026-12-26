@@ -1,5 +1,7 @@
 # Effekseer para navegador
 
+**Fora de uso:** o dono viu em 26/12/2026 e preferiu os poderes antigos, em pixel e opacos. Não colocar no jogo sem ele pedir.
+
 Efeitos de partículas em 3D. Versão 1.80.8, conferida pelo SHA256 (`cf52e634…`, WebGL) em 26/12/2026.
 
 - **Programa:** `effekseer.min.js` e `effekseer.wasm` (1,6 MB), licença MIT.
