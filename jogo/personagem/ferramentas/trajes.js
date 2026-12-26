@@ -3,7 +3,9 @@
 // Região nova: criar roupas/<regiao>.js com `export default { guarda: { cores, vestir, chapeu, coberto }, ... }` e pôr em TRAJES.
 import { PERSONAGENS } from './personagens.js';
 import deserto from './roupas/deserto.js';
-const TRAJES = { deserto };
+import lava from './roupas/lava.js';
+import gelo from './roupas/gelo.js';
+const TRAJES = { deserto, lava, gelo };
 
 const vestida = (regiao, id, t) => {
   const base = PERSONAGENS.find((p) => p.id === id); if (!base) throw new Error(`Traje sem figura: ${id}-${regiao}`);

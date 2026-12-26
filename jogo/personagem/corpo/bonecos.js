@@ -10,7 +10,7 @@ export const LISTA = [
 // os dados (.json) da figura de base e troca apenas a folha.
 export const SOB_DEMANDA = [
   'teleporte',
-  ...['guarda', 'cavaleiro', 'comerciante', 'moradora', 'sabio', 'cacadora', 'aprendiz', 'barbaro', 'andarilho', 'maga', 'teleporte'].map((f) => `${f}-deserto`),
+  ...['deserto', 'lava', 'gelo'].flatMap((regiao) => ['guarda', 'cavaleiro', 'comerciante', 'moradora', 'sabio', 'cacadora', 'aprendiz', 'barbaro', 'andarilho', 'maga', 'teleporte'].map((f) => `${f}-${regiao}`)),
 ];
 
 const ALTURA = 1.8;        // unidades do mundo, do pé à cabeça

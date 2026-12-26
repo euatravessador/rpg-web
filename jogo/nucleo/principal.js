@@ -15,13 +15,15 @@ import { criarEscolha } from '../interface/escolha.js';
 import { criarAprimorador } from '../interface/aprimorador.js';
 import { criarGuia } from '../interface/guia.js';
 import { criarRecomecar } from '../interface/recomecar.js';
+import { criarViagem } from '../interface/viagem.js';
 import { criarModoTeste } from '../interface/modo-teste.js';
 import { criarAvisosDeLuta } from '../interface/luta.js';
 import { seguirRota } from './caminho.js';
 import { criarCamera } from './camera.js';
 import { ligarToque } from './toque.js';
 import { criarAvisos } from './avisos.js';
-import { EM_OBRAS, MAPAS, criarLugar } from './lugar.js';
+import { EM_OBRAS, criarLugar } from './lugar.js';
+import { REGIOES, cidadePronta, nomeDoMapa, regiaoDe } from './regioes.js';
 import { criarCombate } from './combate.js';
 import { criarAchados } from './achados.js';
 
@@ -76,7 +78,9 @@ async function comecar() {
   aviso.progresso(0.05, 'Carregando a cidade');
   const parar = contarArquivos(), lugares = new Map();
   const [bonecos, salvo] = await Promise.all([carregarBonecos(THREE), abrir()]);
-  let lugar = await criarLugar(THREE, 'capital', bonecos); lugares.set('capital', lugar);
+  const abrirCidade = (id) => criarLugar(THREE, id, bonecos), salva = cidadePronta(salvo.jogador?.cidade)?.cidade ?? 'capital';
+  let lugar = await abrirCidade(salva).catch((e) => { if (salva === 'capital') throw e; console.error(e); return abrirCidade('capital'); }); // cidade com problema não prende o jogador fora do jogo
+  lugares.set(lugar.mapa.id, lugar);
   parar(); aviso.progresso(0.85, 'Chamando os moradores');
 
   const cena = new THREE.Scene(); cena.background = new THREE.Color('#c6d3d9');
@@ -93,7 +97,7 @@ async function comecar() {
   const heroi = bonecos.criar('aventureiro'), figura = heroi.objeto.getObjectByName('figura'); cena.add(heroi.objeto);
   const eu = { x: 0, z: 0, estado: 'parado', rumo: 0, rota: [], conversa: null, corrida: null, caido: false };
   const marca = criarMarca(), mira = criarMarca('#ff6a4a'); cena.add(marca, mira);
-  let area = '', tempo = 0, dedo = null, esperaDedo = 0, trocando = false, naPorta = null, tombo = 0;
+  let area = '', tempo = 0, dedo = null, esperaDedo = 0, trocando = false, naPorta = null, tombo = 0, testando = false;
 
   // ---- Luta ----
   const poderes = criarPoderes(THREE, cena);
@@ -119,7 +123,9 @@ async function comecar() {
   const atributos = criarAtributos({ jogador: () => j, gastar: mudar((a) => gastarPonto(j, a)) });
   const escolha = criarEscolha({ escolher: mudar((id) => { const r = escolherClasse(j, id); if (r.ok) encaixarSkills(); return r; }) });
   const aprimorador = criarAprimorador({ jogador: () => j, avaliar, aprimorar: mudar((n, pedra) => aprimorar(j, n, pedra, Math.random)), ponto: (x, y) => controles.ponto(x, y) });
-  const guia = criarGuia(), abrirDe = { aprimorador: () => aprimorador.abrir(), guia: guia.abrir };
+  const regiao = () => regiaoDe(lugar.mapa.id), guia = criarGuia({ regiao });
+  const viagem = criarViagem({ regioes: REGIOES, aqui: () => regiao().cidade, nivel: () => j.nivel, livre: () => testando, viajar: (cidade) => trocarMapa(cidade) });
+  const abrirDe = { aprimorador: () => aprimorador.abrir(), guia: guia.abrir, teleporte: viagem.abrir };
   const recomeco = criarRecomecar({ jogador: () => j, naoAbriu: !!naoSalva, async apagar() {
     apagando = true; const r = await recomecar(criarJogador({ nome: 'Aventureiro' }));
     if (r.ok) location.reload(); else apagando = false;
@@ -137,13 +143,14 @@ async function comecar() {
     pedras: mudar(() => { for (const id in j.pedras) j.pedras[id] += 20; }),
     armas: mudar(() => { for (let d = 1; d <= 5; d++) { const { id } = armaDe(CLASSES[j.classe].tipo, d); if (!j.itens.some((i) => i.id === id)) ganharArma(j, id); } }),
   });
-  const avisosDeLuta = criarAvisosDeLuta({ voltar: () => { combate.levantar(); trocarMapa('capital'); } });
-  const telas = [mochila, atributos, escolha, aprimorador, guia, recomeco, modoTeste], telaAberta = () => telas.some((t) => t.aberto);
+  const avisosDeLuta = criarAvisosDeLuta({ voltar: () => { combate.levantar(); trocarMapa(regiao().cidade); } });
+  const telas = [mochila, atributos, escolha, aprimorador, guia, viagem, recomeco, modoTeste], telaAberta = () => telas.some((t) => t.aberto);
 
   // ---- Mapas ----
   function entrar(novo, onde) { // põe o lugar na cena e o jogador nele
     if (novo !== lugar) { lugar.soltar(renderer); achados.limpar(); combate.limpar(); }
     lugar = novo; cena.add(lugar.grupo);
+    if (j.cidade !== regiao().cidade) { j.cidade = regiao().cidade; guardar(); } // é aqui que o jogo reabre
     avisos.esquecer(); for (const m of lugar.moradores?.todos ?? []) if (!m.anda) { avisos.nomear(m); if (m.sozinha) avisos.guiar(m); }
     Object.assign(eu, { x: onde.x + 0.5, z: onde.z + 0.5, rota: [], conversa: null }); marca.visible = false; area = ''; dedo = null;
     lugar.assentar(heroi.objeto, eu.x, eu.z); vista.ir(heroi.objeto.position);
@@ -151,12 +158,12 @@ async function comecar() {
   async function trocarMapa(id, chega) {
     if (trocando) return;
     trocando = true; toque.largar();
-    const cortina = document.getElementById('troca'); cortina.firstElementChild.textContent = MAPAS[id] ?? ''; cortina.hidden = false; void cortina.offsetWidth; cortina.classList.add('cheia');
+    const cortina = document.getElementById('troca'); cortina.firstElementChild.textContent = nomeDoMapa(id) ?? ''; cortina.hidden = false; void cortina.offsetWidth; cortina.classList.add('cheia');
     await new Promise((r) => setTimeout(r, 230)); // a cortina fecha antes do trabalho pesado
     try {
       if (!lugares.has(id)) lugares.set(id, await criarLugar(THREE, id, bonecos));
-      for (const [k, l] of lugares) if (!['capital', id, lugar.mapa.id].includes(k)) { l.soltar(renderer, true); lugares.delete(k); } // guarda só a cidade e os dois últimos
-      const novo = lugares.get(id); cortina.firstElementChild.textContent = novo.mapa.nome; entrar(novo, chega ?? novo.mapa.inicio);
+      for (const [k, l] of lugares) if (![regiaoDe(id).cidade, id, lugar.mapa.id].includes(k)) { l.soltar(renderer, true); lugares.delete(k); } // guarda só a cidade da região e os dois últimos
+      const novo = lugares.get(id); entrar(novo, chega ?? novo.mapa.inicio);
       await renderer.compileAsync(cena, camera);
     } catch (e) {
       if (e.message !== EM_OBRAS) console.error(e);
@@ -244,7 +251,7 @@ async function comecar() {
     menu: [
       { nome: 'Escolher classe', icone: 'classe', abrir: escolha.abrir, visivel: () => j.classe === 'peregrino' && j.nivel >= NIVEL_DA_ESCOLHA, marca: () => true },
       { nome: 'Mochila', icone: 'mochila', abrir: mochila.abrir }, { nome: 'Atributos', icone: 'atributos', abrir: atributos.abrir, marca: () => pontosLivres(j) > 0 },
-      { nome: 'Modo teste', icone: 'teste', abrir: modoTeste.abrir, provisorio: true }, { nome: 'Começar de novo', icone: 'recomecar', abrir: recomeco.abrir },
+      { nome: 'Modo teste', icone: 'teste', abrir: () => { testando = true; modoTeste.abrir(); }, provisorio: true }, { nome: 'Começar de novo', icone: 'recomecar', abrir: recomeco.abrir },
     ],
   });
   document.getElementById('balao-guia').addEventListener('click', () => { const m = lugar.moradores?.todos.find((q) => q.sozinha); if (m && !eu.caido) conversar(m); });

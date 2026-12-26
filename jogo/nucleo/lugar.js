@@ -2,13 +2,14 @@
 // o que ocupa a placa de vídeo sai em `soltar` e o three.js manda de novo quando o lugar volta à cena.
 import { criarCaminho } from './caminho.js';
 import { criarTransparencia } from './camera.js';
-import { criarMoradores, PARADOS } from './moradores.js';
+import * as daFronteira from './moradores.js';
+import { cidadePronta, regiaoDe } from './regioes.js';
 import { criarBichos } from './bichos.js';
 import { carregarMonstros } from '../monstros/corpos.js';
+import { ESPECIES } from '../monstros/especies.js';
 
-// id do portal -> nome na cortina até o mapa dizer o dele. Cada um é jogo/mapas/<id>/<id>.js e exporta criar<Id>(THREE).
-export const MAPAS = { capital: 'Capital', campo: 'Campo dos Ipês', costa: 'Campo do Leste', mata: 'Campo do Oeste', serra: 'Campo do Norte' };
 export const EM_OBRAS = 'Caminho em obras';
+const VESTIR = 8000; // ms esperando as roupas dos moradores; depois a cidade abre e quem faltar aparece quando chegar
 const PISO = 0.08; // o piso desenhado da ponte, do cais e dos portões fica até 0,1 acima de mapa.altura
 
 // A altura do campo custa caro (ruído e trilhas) e cada bicho pergunta várias vezes por passo:
@@ -24,14 +25,18 @@ function guardarAltura({ tamanho, altura }) {
   };
 }
 
+// id: um mapa de regioes.js, em jogo/mapas/<id>/<id>.js, que exporta criar<Id>(THREE).
 export async function criarLugar(THREE, id, bonecos) {
-  const modulo = Object.hasOwn(MAPAS, id) && await import(`../mapas/${id}/${id}.js`).catch((e) => { console.info('Mapa sem arquivo:', id, e.message); });
+  const cidade = cidadePronta(id), modulo = regiaoDe(id) && await import(`../mapas/${id}/${id}.js`).catch((e) => { console.info('Mapa sem arquivo:', id, e.message); });
   if (!modulo) throw new Error(EM_OBRAS);
-  const mapa = await modulo[`criar${id[0].toUpperCase()}${id.slice(1)}`](THREE), grupo = new THREE.Group(), normal = new THREE.Vector3(), daCidade = id === 'capital', altura = daCidade ? mapa.altura : guardarAltura(mapa);
+  const gente = cidade && (id === 'capital' ? daFronteira : await import(`../mapas/${id}/moradores.js`)), vestida = (l) => l.map((q) => ({ ...q, figura: q.id + cidade.traje }));
+  const parados = cidade ? vestida(gente.PARADOS) : [], passeantes = cidade ? vestida(gente.PASSEANTES) : [];
+  const roupas = Promise.race([bonecos.preparar([...new Set([...parados, ...passeantes].map((q) => q.figura))]), new Promise((r) => setTimeout(r, VESTIR))]);
+  const mapa = await modulo[`criar${id[0].toUpperCase()}${id.slice(1)}`](THREE), grupo = new THREE.Group(), normal = new THREE.Vector3(), altura = cidade ? mapa.altura : guardarAltura(mapa);
   grupo.add(mapa.grupo);
   const lugar = {
     mapa, grupo,
-    caminho: criarCaminho(mapa.tamanho, mapa.anda, daCidade ? PARADOS : []), // morador parado ocupa o quadradinho
+    caminho: criarCaminho(mapa.tamanho, mapa.anda, parados), // morador parado ocupa o quadradinho
     vidro: criarTransparencia(THREE, mapa.obstrui),
     chao: (x, z) => altura(x, z) + PISO,
     // Põe um objeto no chão, inclinado como o chão: na ponte e na escada a sombra não entra no piso. Devolve a inclinação.
@@ -58,8 +63,9 @@ export async function criarLugar(THREE, id, bonecos) {
       lugar.bichos?.esconder(); if (acabar) lugar.bichos?.tirar();
     },
   };
-  lugar.moradores = daCidade ? criarMoradores({ cidade: mapa, bonecos, caminho: lugar.caminho, assentar: lugar.assentar }) : null;
+  lugar.moradores = cidade ? daFronteira.criarMoradores({ parados, passeantes, cidade: mapa, bonecos, caminho: lugar.caminho, assentar: lugar.assentar }) : null;
   for (const m of lugar.moradores?.todos ?? []) grupo.add(m.objeto);
-  if (mapa.covas) { lugar.bichos = criarBichos({ corpos: await carregarMonstros(THREE), lugar }); await lugar.bichos.pronto; }
+  if (mapa.covas?.some((c) => Object.hasOwn(ESPECIES, c.especie))) { lugar.bichos = criarBichos({ corpos: await carregarMonstros(THREE), lugar }); await lugar.bichos.pronto; }
+  await roupas;
   return lugar;
 }

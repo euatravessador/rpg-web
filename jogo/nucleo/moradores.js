@@ -1,4 +1,4 @@
-// Moradores da cidade: quem são, onde ficam, o que dizem e como passeiam.
+// Moradores: quem são os da Fronteira, onde ficam e o que dizem; e como os de qualquer cidade param e passeiam.
 import { seguirRota } from './caminho.js';
 
 const S = 0, SE = Math.PI / 4, O = -Math.PI / 2, SO = -Math.PI / 4;
@@ -17,6 +17,7 @@ export const PARADOS = [
   { id: 'moradora', nome: 'Lila', x: 44, z: 58, olha: S, falas: ['Tecido bom é aquele que aguenta chuva.', 'Hoje a feira está cheia. Adoro assim.'] },
   { id: 'sabio', nome: 'Mestre Anselmo', x: 30, z: 26, olha: S, falas: ['Toda arma guarda uma luz. Poucos sabem acordá-la.', 'Ouça o sino antes de sair da cidade.'] },
   { id: 'cacadora', nome: 'Capitã Iara', x: 43, z: 46, olha: S, abre: 'guia', falas: [], sozinha: ['Cuidado com os monstros lá fora!', 'Placa verde: monstros fáceis.', 'Placa laranja: médios.', 'Placa vermelha: difíceis.', 'Placa com X: não vá, eles são fortes demais!', 'Toque em mim para saber mais.'] },
+  { id: 'teleporte', nome: 'Aurora', x: 41, z: 46, olha: S, abre: 'teleporte', falas: ['O mundo é maior que esta muralha. Quer ver?', 'Um passo de luz e você está em outra cidade.'] },
   { id: 'sabio', nome: 'Aprimorador', x: 45, z: 47, olha: SO, abre: 'aprimorador', falas: ['Mostre a arma. A luz dela quer sair.', 'Traga pedras e eu acordo a sua arma.'] },
   { id: 'aprendiz', nome: 'Nina', x: 39, z: 47, olha: SE, falas: ['Joguei uma moeda na fonte. Não conto o pedido!', 'Se você toca no chão, seus pés obedecem. Legal, né?'] },
   { id: 'barbaro', nome: 'Torvaldo', x: 64, z: 40, olha: SO, falas: ['A forja está quente. Meu humor também.', 'Traga ferro bom que a gente conversa.'] },
@@ -34,17 +35,18 @@ export const PASSEANTES = [
   { id: 'comerciante', nome: 'Abílio', rota: ['Ponte Grande', 'Portão Oeste', 'Beira do Canal', 'Ponte dos Barqueiros'], falas: ['Três pontes, uma só feira. Bom negócio!', 'Deixei a barraca com meu primo. Que perigo.'] },
 ];
 
-export function criarMoradores({ cidade, bonecos, caminho, assentar, acaso = Math.random }) {
+// parados e passeantes: listas como as de cima, com `figura` = a folha que cada um veste.
+export function criarMoradores({ parados, passeantes, cidade, bonecos, caminho, assentar, acaso = Math.random }) {
   const pontos = cidade.pontos.filter((p) => cidade.area(p.x + 0.5, p.z + 0.5) === 'segura');
   const todos = [];
   const novo = (q, x, z, anda) => {
-    const b = bonecos.criar(q.id);
+    const b = bonecos.criar(q.figura);
     const m = { id: q.id, nome: q.nome, falas: q.falas, abre: q.abre, sozinha: q.sozinha, pontos: q.rota ? pontos.filter((p) => q.rota.includes(p.nome)) : pontos, fala: 0, boneco: b, objeto: b.objeto, x, z, anda, rumo: q.olha || 0, casa: q.olha || 0, rota: [], estado: 'parado', pausa: acaso() * 5, preso: 0, vigia: 0, vx: x, vz: z, atento: 0, destino: null };
     assentar(b.objeto, x, z);
     todos.push(m);
   };
-  for (const q of PARADOS) novo(q, q.x + 0.5, q.z + 0.5, false);
-  for (const q of PASSEANTES) {
+  for (const q of parados) novo(q, q.x + 0.5, q.z + 0.5, false);
+  for (const q of passeantes) {
     const p = pontos.find((r) => r.nome === (q.sai || q.rota[0])), l = vaga(p.x + 0.5, p.z + 0.5, null) || { x: p.x + 0.5, z: p.z + 0.5 };
     novo(q, l.x, l.z, true);
   }

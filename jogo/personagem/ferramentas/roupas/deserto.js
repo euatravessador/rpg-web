@@ -1,7 +1,7 @@
 // Roupas do deserto (Miragem): areia, branco, turquesa, terracota e latão. Formato em ../trajes.js.
-import { V, TAU, lerp, suave } from '../malha.js';
-import { M } from '../figura.js';
+import { suave, TAU } from '../malha.js';
 import { frente } from '../personagens.js';
+import { veu, sandalia, larga, faixa, joia, pulseira, zigue } from './pecas.js';
 
 const AREIA = '#d8bd8c', LINHO = '#efe5cf', TURQUESA = '#4f9c9c', PETROLEO = '#3b7076', TERRACOTA = '#b8664a', TIJOLO = '#8c4a3c', LATAO = '#d0a452', COURO = '#8a5c3e', SOLA = '#5a3d2e';
 
@@ -10,33 +10,6 @@ function turbante(f, { mat, volta = mat, raio = 15, alto = 16, base = 3.4, cruza
   f.chapeu([[0, 12.4, base], [0.16, raio, base + 2.4], [0.5, raio + 0.4, base + alto * 0.42], [0.8, raio * 0.66, base + alto * 0.86], [1, 0.1, base + alto]], { mat, tipo: 'manga', inclina });
   for (const s of [1, -1]) f.chapeu([[0, 12.6, base - 0.4], [0.3, raio + 0.9 * grosso, base + 0.8], [0.7, raio + 1.3 * grosso, base + 4.6 * grosso], [1, raio - 1.6, base + 6.4 * grosso]], { mat: volta, tipo: 'manga', inclina, tomba: s * cruza, tom: s > 0 ? 0.08 : -0.06 });
 }
-// Pano preso na cabeça que cai por trás e pelos lados. abre = quanto dá a volta (1 = até a orelha); y em pontos a partir do meio do crânio.
-function veu(f, { mat, de = 9, ate = -30, abre = 1, folga = 1.2, barra = 0, ...op }) {
-  const an = f.pose.andar ? 1 : 0, fa = (f.pose.fase - 0.125) * TAU, C = V(0, M.cranio, 0);
-  return f.m.grade(44, 26, (u, v, r) => {
-    const a = Math.PI + (u - 0.5) * Math.PI * 1.12 * abre, y = lerp(de, ate, v), eq = Math.sqrt(Math.max(0.05, 1 - (Math.max(0, y) / 13.4) ** 2)), solto = suave(-6, ate, y);
-    const R = 12.6 * eq * 1.08 + folga + barra * solto + 0.7 * solto * Math.sin(u * TAU * 5);
-    r.set(Math.sin(a) * R, y, Math.cos(a) * R * 0.98 - an * solto * (2.6 + 1.2 * Math.sin(fa * 2 - v * 3))).add(C); r.x += an * solto * Math.sin(fa);
-    const q = r.clone().applyMatrix4(f.Mp); r.applyMatrix4(f.Mc).lerp(q, suave(-8, -20, y)); // em cima segue a cabeça, embaixo as costas
-  }, { mat, tipo: 'dobra', ...op });
-}
-function sandalia(f, i, tira = 'couro') { f.perna(i, 0, { mat: 'pele', tipo: 'pele', v0: 0.7 }); f.bota(i, { mat: 'pele', sola: 'sola', listra: tira, punho: tira, alto: 0.12, folga: -0.3, tipo: 'pele' }); }
-// calça larga que junta no tornozelo
-// de: onde a perna começa; 0.35 quando há saia por cima. sob e ate: cor da saia e até onde ela cobre a perna, para o
-// joelho erguido virar uma dobra do pano e não uma mancha
-function larga(f, mat, barra, fim = 0.86, de = 0, sob = mat, ate = 0) {
-  for (const i of [0, 1]) f.perna(i, de ? 1.5 : 2.3, { mat: (u, v) => (v > 0.92 ? barra : lerp(de, fim, v) < ate ? sob : mat), v0: de, v1: fim, solta: 1, e0: de && 0.2, e1: 0.08 });
-  f.saia(de ? 45.5 : 48, de ? 27 : 33, 9.6, { mat: (u) => (frente(u) > 0.16 && frente(u) < 0.28 ? mat : sob), tipo: 'dobra', aperta: 0.4 });
-}
-// faixa de pano na cintura com a ponta caída
-function faixa(f, mat, { y = 48.4, alt = 4, u = 0.09, comp = 0.055, ate = 27, barra = mat } = {}) {
-  f.cinto(y, alt, { mat, folga: 2.2, tipo: 'dobra', cai: 0.8 });
-  f.saia(y, ate, 12, { mat: (x, v) => (Math.abs(((x - u + 0.5) % 1 + 1) % 1 - 0.5) > comp ? null : v > 0.9 ? barra : mat), tipo: 'dobra', aperta: 3.4 });
-  f.enfeite(u, y, 2, 2.3, 1.2, 2.8, { mat });
-}
-const joia = (f, u, y, r, folga, mat = 'latao') => f.enfeite(u, y, r, r, 0.8, folga, { mat, tipo: 'metal' });
-const pulseira = (f, i, v0, v1, mat = 'latao') => f.braco(i, 0.7, { mat, tipo: 'metal', v0, v1, nv: 5 });
-const zigue = (u, v, n, v0, v1) => v > v0 && v < v1 && Math.abs(((u * n) % 1) - 0.5) * 2 > (v - v0) / (v1 - v0); // triângulos bordados
 
 export default {
   // Couraça de escamas, capa clara e turbante em volta de um elmo de ponta

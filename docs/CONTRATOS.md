@@ -37,7 +37,7 @@ Tudo em JavaScript de navegador (ES modules, sem compilar), three.js r187 em `jo
 | `obstrui` | lista de malhas que podem tapar o jogador, cada uma com material próprio; `userData.vazado` marca as que não escondem morador (varal) |
 | `atualizar(dt)` | anima água, bandeiras; pode ser vazio |
 
-**`jogo/personagem/corpo/bonecos.js`** exporta `LISTA` (ids) e `async carregarBonecos(THREE)`, que devolve `{criar(id)}`. Cada boneco criado tem:
+**`jogo/personagem/corpo/bonecos.js`** exporta `LISTA` (ids que baixam na abertura), `SOB_DEMANDA` (ids que só baixam quando usados) e `async carregarBonecos(THREE)`, que devolve `{criar(id), preparar(ids)}`. `criar` responde na hora; quem é sob demanda mostra só a sombra até a folha chegar. `await preparar(ids)` espera as folhas, para a cidade abrir com todos vestidos; sem rede ele tenta a cada 3 s e não termina. Id de roupa de região: `<figura>-<regiao>` (`deserto`, `lava`, `gelo`), como `guarda-lava`; tem só a folha `.webp` e usa o `.json` da figura, por isso os encaixes são os mesmos. Cada boneco criado tem:
 
 | Campo | O que é |
 |---|---|
@@ -63,9 +63,11 @@ Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5
 | `achados.js` | pedra e arma no chão |
 | `caminho.js`, `toque.js`, `camera.js`, `moradores.js`, `avisos.js` | por onde andar; dedos e mouse; câmera; quem mora na cidade; nomes, balão e recados |
 
-- **Mapa novo:** `jogo/mapas/<id>/<id>.js` exporta `criar<Id>(THREE)` e o `id` entra em `MAPAS`, de `lugar.js`. Portal para mapa sem arquivo avisa "Caminho em obras". Espécie de cova desconhecida é ignorada. Fora da cidade, a altura do chão é guardada a cada meio quadradinho.
+- **Região nova:** completar a linha dela em `jogo/nucleo/regioes.js` com `mapas` (`[id, nome, do nível, ao nível]`, na ordem cima, direita, baixo, esquerda). A partir daí a cidade abre na viagem, a guia explica as saídas, os moradores vestem `<figura><traje>` e quem cai volta para ela. Precisa existir: `jogo/mapas/<cidade>/moradores.js` com `PARADOS` e `PASSEANTES`, e as folhas do traje em `SOB_DEMANDA`, de `bonecos.js`.
+- **Mapa:** `jogo/mapas/<id>/<id>.js` exporta `criar<Id>(THREE)`. Portal para mapa sem arquivo avisa "Caminho em obras". Espécie de cova desconhecida ou `null` é ignorada; mapa sem nenhum bicho funciona como a cidade: skill é só visual. Fora da cidade, a altura do chão é guardada a cada meio quadradinho.
 - **Dano:** a conta sai no pedido; número, barra e queda esperam o `acerto` do efeito. `pendente` é o dano já feito que ainda não apareceu.
-- **Morador que abre tela:** campo `abre` em `moradores.js` (`aprimorador` ou `guia`). `sozinha`: frases que ele troca em balão a cada 6 s, sem ninguém tocar; um por mapa.
+- **Morador que abre tela:** campo `abre` em `moradores.js` (`aprimorador`, `guia` ou `teleporte`). `sozinha`: frases que ele troca em balão a cada 6 s, sem ninguém tocar; um por mapa.
+- **Progresso:** `j.cidade` é a cidade da região em que o jogador está; o jogo reabre nela. Sem o campo, ou com cidade que não existe, abre na Fronteira.
 - **Tamanho do monstro:** `altura` em `especies.js` manda no desenho, na sombra e na barra; `corpo` é o espaço que ele ocupa.
 - **Tela aberta** (mochila, atributos, escolha, Aprimorador, Modo teste): o mundo espera.
 - **Ordem de desenho** (`renderOrder`): cenário 0, sombra e marca do destino 1, bonecos 2, prédio transparente 3. Efeitos e armas novos ficam entre 2 e 3.

@@ -6,6 +6,14 @@ export const AVISOS = {
   dunas: { id: 'dunas', cor: '#5f9a52', titulo: 'ALERTA', linhas: ['Região verde', 'Nível 31 a 36'] },
   rochedos: { id: 'rochedos', cor: '#dd8a35', titulo: 'ALERTA', linhas: ['Região laranja', 'Nível 36 a 42'] },
   tumbas: { id: 'tumbas', cor: '#bf4038', titulo: 'ALERTA', linhas: ['Região vermelha', 'Nível 41 a 47'] },
+  fuligem: { id: 'fuligem', cor: '#5f9a52', titulo: 'ALERTA', linhas: ['Região verde', 'Nível 54 a 59'] },
+  fumarolas: { id: 'fumarolas', cor: '#dd8a35', titulo: 'ALERTA', linhas: ['Região laranja', 'Nível 59 a 65'] },
+  brasa: { id: 'brasa', cor: '#bf4038', titulo: 'ALERTA', linhas: ['Região vermelha', 'Nível 64 a 70'] },
+  cratera: { id: 'cratera', cor: '#8e2a2a', titulo: 'PERIGO', linhas: ['Não vá!', 'Nível 70 a 76'], xis: true },
+  nevasca: { id: 'nevasca', cor: '#5f9a52', titulo: 'ALERTA', linhas: ['Região verde', 'Nível 78 a 83'] },
+  geleira: { id: 'geleira', cor: '#dd8a35', titulo: 'ALERTA', linhas: ['Região laranja', 'Nível 83 a 89'] },
+  trincheira: { id: 'trincheira', cor: '#bf4038', titulo: 'ALERTA', linhas: ['Região vermelha', 'Nível 88 a 94'] },
+  abismo: { id: 'abismo', cor: '#8e2a2a', titulo: 'PERIGO', linhas: ['Não vá!', 'Nível 94 a 99'], xis: true },
   piramides: { id: 'piramides', cor: '#8e2a2a', titulo: 'PERIGO', linhas: ['Não vá!', 'Nível 47 a 52'], xis: true },
 };
 const prontas = new WeakMap(); // por THREE: placas iguais usam um desenho só

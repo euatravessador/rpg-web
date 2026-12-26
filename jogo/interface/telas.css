@@ -176,3 +176,9 @@ html.em-pe #area { top: calc(var(--rc) + 152px); } /* o aviso de área sai de ba
 #guia .verde { background: #3f8f3f; } #guia .laranja { background: #c9741c; } #guia .vermelha { background: #b8332b; } #guia .xis { background: #2b2430; color: #ff6a58; }
 #guia .dica { padding: 0 4px; font-size: 14px; line-height: 1.35; font-weight: 500; }
 #recomecar .diz { font-size: 16px; line-height: 1.35; font-weight: 500; } #recomecar .um, #recomecar .dois { display: flex; flex-direction: column; gap: 10px; } #recomecar .botao { width: 100%; } #recomecar .dois { margin-top: 34px; } #recomecar .sim:not(:disabled) { background: linear-gradient(#b8473d, #8c2f2a); }
+
+/* ---- Viagem ---- */
+#viagem .linha { --tom: #4c8a45; min-height: 76px; padding-left: 16px; box-shadow: inset 0 0 0 1px #b99b6280, inset 7px 0 0 var(--tom); } #viagem .miragem { --tom: #d9a441; } #viagem .cinzal { --tom: #a8402c; } #viagem .alvorada { --tom: #6fb2d8; }
+#viagem .nome { font-size: 18px; line-height: 1.2; font-weight: 700; } #viagem small { display: block; font-size: 13px; line-height: 1.3; font-weight: 500; color: #465067; } #viagem .pede { color: #7d5148; }
+#viagem .fechada { background: #d9d3c4a0; } #viagem .selo { flex: none; max-width: 92px; text-align: center; font-size: 14px; line-height: 1.15; font-weight: 700; color: #465067; } #viagem .recado { color: #20704a; }
+.deitado #viagem > .folha { max-width: 700px; } .deitado #viagem .rola { display: grid; grid-template-columns: 1fr 1fr; }

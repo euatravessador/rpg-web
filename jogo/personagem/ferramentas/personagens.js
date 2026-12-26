@@ -77,8 +77,8 @@ export const PERSONAGENS = [
       f.touca((x) => (Math.abs(x) < 0.2 ? 5.5 : Math.abs(x) < 0.28 ? -3 : -8.5), 1.07);
       const c = [];
       for (let i = 0; i < 12; i++) { const x = 0.23 + i * 0.049; c.push({ fi: x, ate: -7.2, larg: 3.3, volume: 1.11, abre: -1.4, torce: (0.5 - x) * 0.45, tom: i % 2 ? 0.08 : 0 }); }
-      for (const s of [1, -1]) c.push({ fi: 0.24 * s, ate: -14.5, larg: 2.5, volume: 1.12, abre: 0.6, torce: -0.02 * s, tom: 0.08 }, { fi: 0.17 * s, ate: 0.4, larg: 3, volume: 1.13, abre: 1.4, torce: 0.03 * s }, { fi: 0.10 * s, ate: 2, larg: 3.1, volume: 1.14, abre: 1, torce: 0.045 * s, tom: 0.05 }, { fi: 0.035 * s, ate: 3.2, larg: 2.9, volume: 1.14, abre: 1, torce: 0.045 * s });
-      for (const m of c) f.mecha(m);
+      for (const s of [1, -1]) c.push({ fi: 0.24 * s, ate: -14.5, larg: 2.5, volume: 1.12, abre: 0.6, torce: -0.02 * s, tom: 0.08, fina: 1 }, { fi: 0.17 * s, ate: 0.4, larg: 3, volume: 1.13, abre: 1.4, torce: 0.03 * s }, { fi: 0.10 * s, ate: 2, larg: 3.1, volume: 1.14, abre: 1, torce: 0.045 * s, tom: 0.05 }, { fi: 0.035 * s, ate: 3.2, larg: 2.9, volume: 1.14, abre: 1, torce: 0.045 * s });
+      for (const m of c) if (!m.fina || !f.p.semMechas) f.mecha(m); // debaixo de lenço curto, da mecha fina só sobraria a ponta solta
       if (f.p.coberto) return; // o nó fica por baixo do véu
       f.bola(f.Mc, 0, 76.5, -14, 5.4, 5, 4.6, { mat: 'cabelo', tipo: 'cabelo' });
       f.bola(f.Mc, 1.8, 77.5, -15.6, 3.6, 3.8, 3.6, { mat: 'cabelo', tipo: 'cabelo', semente: 2, tom: 0.1 });
