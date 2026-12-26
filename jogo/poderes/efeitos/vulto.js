@@ -20,4 +20,10 @@ export default {
   'marca-da-sombra': [{ nome: 'vu-marca', onde: 'no-alvo', segue: 'alvo', dura: 8, luz: 0.4 }, acerta(0.3, 10, { treme: 0.15 })],
   'cortina-de-fumaca': [{ nome: 'vu-cortina', segue: true, acerto: true, treme: 0.15, luz: 0.4 }],
   'danca-do-vulto': [{ nome: 'vu-danca', luz: 0.4 }, ...[0.24, 0.38, 0.52, 0.66, 0.8, 1].map((h, i) => acerta(h, i === 5 ? 18 : 10, { ...CONTATO, treme: i === 5 ? 0.45 : 0 }))],
+  // Espectro: Noite Sem Lua. Seis golpes, de 0,7 a 1,2 s; o último é a cruz e estala em todos os pegos.
+  'noite-sem-lua': [
+    { nome: 'av-noite', luz: 0.4 }, { silhueta: '#a08fbe', atraso: 0.15, dura: 1.6, grossura: 1 },
+    ...[0.7, 0.8, 0.9, 1, 1.1].map((atraso, alvo) => acerta(atraso, 10, { alvo })),
+    acerta(1.2, 18, { alvo: 0, treme: 0.6 }), ...[1, 2, 3, 4, 5].map((alvo) => acerta(1.2, 15, { alvo, acerto: false })),
+  ],
 };

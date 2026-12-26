@@ -3,7 +3,7 @@ import { efeito, grupo, aro, estrela, sombra, cores, hex, seg, ease, smooth, cla
 const AMBAR = cores('#8a4a34', '#d29a4e', '#f4dd9a'), FUNDO = hex('#2c1f2a'), ESC = PEDRA[0], MEI = PEDRA[1], CLA = PEDRA[2], LUZ = PEDRA[3];
 export const ROMPE = 0.42, BATE = 1.08;
 const CAI = 1.62, BRACO = 82, ANTE = 76;
-export const { meta, create } = efeito({ name: 'Punho da Montanha', duration: 2.35, size: [264, 330], origin: [132, 246], camada: 'fixa', parada: [[BATE, 0.12]] }, (k) => {
+export const { meta, create } = efeito({ name: 'Punho da Montanha', duration: 2.35, size: [344, 340], origin: [172, 256], camada: 'fixa', parada: [[BATE, 0.12]] }, (k) => {
   const R = k.R, s = k.lado, B = [s * 60, -30]; // o braço nasce do lado de lá do alvo, longe do jogador
   const fendas = estrelaDeFendas(R, 10, 82, 7), onda = rodaDePedras(R, [[44, 11, BATE + 0.01, 15], [64, 15, BATE + 0.08, 21], [84, 19, BATE + 0.16, 25]]), monte = rodaDePedras(R, [[13, 6, ROMPE - 0.02, 17], [27, 10, ROMPE + 0.02, 13]]);
   for (let i = 0; i < 12; i++) k.quando(0.02 + i * 0.034, () => { const [x, y] = P(R.range(0, TAU), R.range(10, 78)); k.solta(3, x, y, 1, () => ({ tipo: 'pedra', cor: PEDRA, x: x + R.range(-9, 9), vz: R.range(70, 150), vida: 0.42, s: R.range(1.2, 3) })); k.solta(1, x, y, 1, () => ({ tipo: 'po', g: -14, freio: 3, vx: R.range(-18, 18), vida: R.range(0.4, 0.6), s: R.range(4, 7) })); });
@@ -58,8 +58,8 @@ export const { meta, create } = efeito({ name: 'Punho da Montanha', duration: 2.
       } else if (t >= CAI) grupo(p, TINTA, 1, (q) => { for (const c of cacos) { const u = Math.max(0, t - c.h), y = Math.min(c.chao, c.y + 420 * u * u), v = seg(t, c.h + 0.24, c.h + 0.52); if (v < 1) pedrao(q, c.x + (c.x - s * 26) * u * 0.5, y, c.r * (1 - ease.inQuad(v)), c.n, PEDRA, c.n + u * 3); } });
       p.tx += Math.round(B[0]); p.ty += Math.round(B[1]); monte.pinta(p, t, false, 1.75, PEDRA, 0.3); p.tx -= Math.round(B[0]); p.ty -= Math.round(B[1]);
       if (t > BATE) onda.pinta(p, t, false, 1.75, PEDRA, 0.3);
-      const u = seg(t, BATE, BATE + 0.17); if (t >= BATE && u < 1) grupo(p, TINTA, 1, (q) => estrela(q, 0, 4, 78 * (1 - u * u), 13, 0.4, [PO[0], AMBAR[1], AMBAR[2], hex('#fffaf0')], 0.6));
-      const v = seg(t, BATE + 0.02, BATE + 0.4); if (v > 0 && v < 1) grupo(p, TINTA, 1 - v * v, (q) => aro(q, 3, 36 + 56 * ease.outCubic(v), 9 * (1 - v) + 1, [PO[0], PO[1], PO[2], hex('#fff8e8')]));
+      const u = seg(t, BATE, BATE + 0.17); if (t >= BATE && u < 1) grupo(p, TINTA, 1, (q) => estrela(q, 0, 4, 78 * (1 - u * u), 13, 0.4, [PO[0], AMBAR[1], AMBAR[2], hex('#fbe9bc')], 0.6));
+      const v = seg(t, BATE + 0.02, BATE + 0.4); if (v > 0 && v < 1) grupo(p, TINTA, 1 - v * v, (q) => aro(q, 3, 36 + 56 * ease.outCubic(v), 9 * (1 - v) + 1, [PO[0], PO[1], PO[2], hex('#eee2c8')]));
       grupo(p, TINTA, 1, (q) => k.cacos(q, 'pedra'));
     },
   };

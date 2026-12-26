@@ -1,6 +1,6 @@
 // Quatro Elementos: fogo, gelo, pedra e raio giram cada vez mais depressa sobre o alvo e caem um por um; o último junta tudo.
 import { efeito, FOGO, rolos, grupo, aro, risco, estrela, nuvem, sombra, cores, hex, seg, ease, smooth, clamp, TAU, SY, P, TINTA, PEDRA, PO, pedrao, rodaDePedras, saltam, rand } from './av-base.js';
-const GELO = cores('#4d6790', '#7ba0c0', '#a9cddc', '#d9edee', '#f8fcf8'), RAIO = cores('#4a437c', '#7d74b8', '#b7b0e4', '#ece6f8', '#fffdf2');
+const GELO = cores('#4d6790', '#7ba0c0', '#a9cddc', '#d9edee', '#f8fcf8'), RAIO = cores('#4a437c', '#7d74b8', '#a9a1da', '#cbc3ec', '#e6dff6');
 export const HORAS = [0.85, 1.2, 1.55, 1.95];
 const ALTO = 128, CAI = 0.15, FIM = 2.03;
 // Lugar em que cada um cai, em volta do alvo; o raio cai no meio.
@@ -9,7 +9,7 @@ const cristal = (q, x, y, h, w, tomba, C) => { const T = [x + tomba, y - h];
   q.poly([[x - w * 0.5, y], [x - w * 0.62 + tomba * 0.55, y - h * 0.6], T, [x + w * 0.62 + tomba * 0.55, y - h * 0.66], [x + w * 0.5, y], [x, y + w * 0.28]], C[1]);
   q.poly([[x - w * 0.5, y], [x - w * 0.62 + tomba * 0.55, y - h * 0.6], T, [x - w * 0.05 + tomba * 0.5, y - h * 0.5], [x, y + w * 0.28]], C[3]);
   q.poly([[x - w * 0.05 + tomba * 0.5, y - h * 0.5], T, [x + w * 0.2 + tomba * 0.5, y - h * 0.55], [x + w * 0.12, y + w * 0.2], [x, y + w * 0.28]], C[2]); };
-export const { meta, create } = efeito({ name: 'Quatro Elementos', duration: 2.7, size: [260, 290], origin: [130, 214], camada: 'fixa', parada: [[HORAS[3], 0.08]] }, (k) => {
+export const { meta, create } = efeito({ name: 'Quatro Elementos', duration: 2.7, size: [260, 330], origin: [130, 254], camada: 'fixa', parada: [[HORAS[3], 0.08]] }, (k) => {
   const R = k.R, roda = rodaDePedras(R, [[11, 4, 0, 44], [27, 8, 0.04, 22]]), gelo = Array.from({ length: 11 }, (_, i) => { const a = i / 11 * TAU + R.range(-0.2, 0.2), r = i % 3 ? R.range(16, 27) : R.range(0, 9); return { x: Math.cos(a) * r, y: Math.sin(a) * r * SY, h: i % 3 ? R.range(20, 36) : R.range(48, 66), w: i % 3 ? R.range(9, 12) : R.range(15, 18), l: Math.cos(a) * r * 0.55, t: r * 0.002 }; }).sort((a, b) => a.y - b.y);
   const lugar = ONDE.map(([a, r]) => P(a, r));
   // onde está cada esfera: roda acelerando e se fechando até a hora de cair
@@ -64,7 +64,7 @@ export const { meta, create } = efeito({ name: 'Quatro Elementos', duration: 2.7
     frente(p, t) {
       cena(p, t, false); cai(p, t); for (let i = 0; i < 4; i++) if (t > 0.05 && (!bola(i, t).atras || bola(i, t).c > 0)) orbe(p, i, t);
       const cor = [[FOGO[2], FOGO[3], FOGO[4]], [GELO[2], GELO[3], GELO[4]], [PO[0], PO[1], PO[2]], [RAIO[2], RAIO[3], RAIO[4]]];
-      HORAS.forEach((h, i) => { const u = seg(t, h, h + 0.17); if (u > 0 && u < 1) grupo(p, [FOGO[0], GELO[0], TINTA, RAIO[0]][i], 1, (q) => estrela(q, lugar[i][0], lugar[i][1] - 3, (i === 3 ? 74 : 38) * (1 - u * u), 11, i, cor[i], 0.68)); });
+      HORAS.forEach((h, i) => { const u = seg(t, h, h + 0.17); if (u > 0 && u < 1) grupo(p, [FOGO[0], GELO[0], TINTA, RAIO[0]][i], 1, (q) => estrela(q, lugar[i][0], lugar[i][1] - 3, (i === 3 ? 62 : 38) * (1 - u * u), 11, i, cor[i], 0.68)); });
       const v = seg(t, HORAS[3] + 0.03, HORAS[3] + 0.42); if (v > 0 && v < 1) grupo(p, RAIO[0], 1 - v * v, (q) => aro(q, 4, 30 + 62 * ease.outCubic(v), 8 * (1 - v) + 1, [RAIO[2], RAIO[3], RAIO[4]]));
       k.lascas(p, hex('#4d5a7a')); grupo(p, TINTA, 1, (q) => k.cacos(q, 'pedra')); grupo(p, FOGO[0], 1, (q) => k.cacos(q, 'brasa'));
     },

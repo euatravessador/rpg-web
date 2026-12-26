@@ -6,7 +6,9 @@ Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo a
 - **Links:** normal (público) https://claude.ai/artifact/28u71E6qyp6bJRzQP8fF8z e administrador (só o dono) https://claude.ai/artifact/32hKwbhdxwB6wBr4qftxyE. Atualizar os dois a cada entrega.
 - Repositório agora é público (o dono mudou). Ramo `gh-pages` tem o jogo pronto, com `/admin`; falta o dono ligar o Pages. Para montar: `ferramentas/publicar.mjs` (com `--admin` para o segundo link).
 - Entraram: balões na borda, Mestre Tibério, classe no 10 e avançada no 70, pontos de skill, armas D a S, flechas, bichinhos, monstros do deserto, volta onde parou.
-- Fazendo: tela de inventário com os lugares no boneco (tarefa 50), efeito `noite-sem-lua` e ícones das 6 skills novas.
+- Prontos: tela de inventário com os lugares no boneco, efeito `noite-sem-lua` e ícones das 6 skills novas. Vídeo em /tmp não vai para o repositório.
+- GitHub Pages ligado pelo dono: https://euatravessador.github.io/rpg-web/ e /rpg-web/admin/ (ramo `gh-pages`).
+- A ajustar depois: os `momentos` das skills avançadas em `classes.js` não batem com o tempo dos efeitos (só visual).
 - O que as listas abaixo dizem sobre links, página e classes é anterior a esta rodada.
 
 ## Onde estamos

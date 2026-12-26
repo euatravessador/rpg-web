@@ -19,6 +19,6 @@ export default {
   // Marechal: Sentença do Rei. Acertos em 0,68 (a espada crava) e 1,18 s (a onda de ouro).
   'sentenca-do-rei': [
     { nome: 'av-sentenca', onde: 'no-alvo', luz: 0.4 },
-    { onde: 'no-alvo', atraso: 0.68, acerto: true, treme: 1 }, { onde: 'no-alvo', atraso: 1.18, acerto: true, treme: 0.35 },
+    { onde: 'no-alvo', atraso: 0.68, treme: 1 }, { onde: 'no-alvo', atraso: 1.18, acerto: true, treme: 0.35 },
   ],
 };

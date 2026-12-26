@@ -54,6 +54,6 @@ export default {
   // Xerife: Navio Fantasma. Acertos em 1 / 1,13 / 1,26 / 1,39 / 1,52 (um por canhão) e 1,98 s (a salva).
   'navio-fantasma': [
     { nome: 'av-navio', onde: 'no-alvo', luz: 0.4 },
-    ...[1, 1.13, 1.26, 1.39, 1.52, 1.98].map((atraso, i) => ({ onde: 'no-alvo', atraso, acerto: true, treme: i === 5 ? 1 : 0.4 })),
+    ...[1, 1.13, 1.26, 1.39, 1.52, 1.98].map((atraso, i) => ({ onde: 'no-alvo', atraso, acerto: i !== 4, treme: i === 5 ? 1 : 0.4 })),
   ],
 };

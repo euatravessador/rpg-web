@@ -22,6 +22,6 @@ export default {
   // Titã: Punho da Montanha. O chão treme desde o começo; acertos em 1,08 (o murro) e 1,4 s (a onda de pedras).
   'punho-da-montanha': [
     { nome: 'av-punho', onde: 'no-alvo', luz: 0.4 }, ...[0.05, 0.17, 0.29, 0.42].map((atraso, i) => ({ onde: 'no-alvo', atraso, treme: 0.18 + i * 0.1 })),
-    { onde: 'no-alvo', atraso: 1.08, acerto: true, treme: 1 }, { onde: 'no-alvo', atraso: 1.4, acerto: true, treme: 0.5 },
+    { onde: 'no-alvo', atraso: 1.08, acerto: true, treme: 1 }, { onde: 'no-alvo', atraso: 1.4, treme: 0.5 },
   ],
 };

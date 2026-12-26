@@ -49,7 +49,7 @@ export default {
   'ipe-gigante': [
     corda(8, 1.3), sopro(64, 0.4, { atraso: 0.4, treme: 0.3 }),
     flecha({ atraso: 0.4, velocidade: 17, opcoes: { palette: ['#8f5f2c', '#c98d30', '#eab943', '#f8dc78', '#fdf2bd', '#ffffff'], raio: 9, comprimento: 40, folhas: 5 }, aoChegar: [
-      { nome: 'av-ipe', ...noAlvo, luz: 0.4, treme: 0.7 }, ...[0.5, 0.85, 1.2].map((atraso) => ({ ...noAlvo, atraso, acerto: true, treme: 0.45 })),
+      { nome: 'av-ipe', ...noAlvo, luz: 0.4, treme: 0.7 }, ...[0.5, 0.85, 1.2].map((atraso, i) => ({ ...noAlvo, atraso, acerto: i > 0, treme: 0.45 })),
     ] }),
   ],
 };
