@@ -2,6 +2,9 @@
 
 Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo ao fim de cada rodada e apaga o que já passou. **Atualizado:** 26/12/2026, 15h25.
 
+## Como trabalhar (pedido do dono, 26/12)
+Economizar o limite: sem agentes, sem vídeo, respostas curtas, uma coisa por vez. Ao terminar qualquer tarefa, atualizar este arquivo e fazer commit e push.
+
 ## Rodada da tarde de 26/12
 - **Links:** normal (público) https://claude.ai/artifact/28u71E6qyp6bJRzQP8fF8z e administrador (só o dono) https://claude.ai/artifact/32hKwbhdxwB6wBr4qftxyE. Atualizar os dois a cada entrega.
 - Repositório agora é público (o dono mudou). Ramo `gh-pages` tem o jogo pronto, com `/admin`; falta o dono ligar o Pages. Para montar: `ferramentas/publicar.mjs` (com `--admin` para o segundo link).
