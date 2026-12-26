@@ -60,3 +60,10 @@ Pedido do dono em 25/12/2026. Plano em [classes](../features/classes/design.md).
 | 45 | Botões na borda direita, tela de skills, tela do Mestre e configurações | interface | 42 | toque no iPhone, em pé e deitado | fazendo |
 | 46 | Ligar tudo: Mestre nas cidades, pontos, skills novas, som e gráficos | integrador | 38 a 45 | do nível 1 ao 99 sem erro | a fazer |
 | 47 | Sons do jogo: bichos, ambiente, golpes, magias e música | sons | 46 | cada categoria no seu volume | a fazer |
+| 48 | Salvar o mapa e o ponto onde parou; versão para o GitHub Pages (ramo gh-pages) | diretor | nada | recarregar volta no mesmo lugar | pronta |
+| 49 | Ligar as telas novas, Mestre nas cidades, loja e bancada em NPCs que já existem | integrador | 45 | balõezinhos na borda, classe no Mestre | fazendo |
+| 50 | Inventário com os lugares do boneco (cabeça, armadura, calça, bota, duas mãos, asa, bichinho) e casas empilháveis | regras-do-jogo, interface | 49 | arco e cajado usam as duas mãos | fazendo |
+| 51 | Armas D, C, B, A, S com nível para usar; arma errada ou fraca tira bastante dano; flechas | regras-do-jogo | 49 | equilíbrio refeito | fazendo |
+| 52 | Seis bichinhos no jogo | monstros | 50 | aparecem ao lado e ajudam | fazendo |
+| 53 | Link do administrador, só do dono, com save à parte: nível 99, sem classe, tudo no máximo, troca de classe à vontade | integrador | 49 a 52 | link privado separado | a fazer |
+
