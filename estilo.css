@@ -276,7 +276,25 @@ html.em-pe #area { top: calc(var(--rc) + 152px); max-width: calc(100% - 140px); 
 .computador .janela > .folha { max-width: 460px; }
 
 /* ---- Mochila ---- */
-#mochila .pedra .nome { font-size: 17px; font-weight: 700; } #mochila .pedra .diz { font-size: 14px; line-height: 1.25; font-weight: 500; color: #4d566c; } #mochila .pedra .tem { flex: none; padding: 2px 9px; border-radius: 9px; font-size: 17px; color: #fffaf0; background: #4b6079; } #mochila .pedra.falta .quadro { opacity: .45; } #mochila .dica { padding: 4px 6px; text-align: center; font-size: 14px; font-weight: 500; }
+#mochila .inv { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+#mochila .corpo { flex: none; position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr) 58px; grid-template-rows: repeat(4, 52px); gap: 5px 6px; }
+#mochila .corpo::before { content: ""; grid-column: 2; grid-row: 1 / 5; border-radius: 14px; background: radial-gradient(#fffdf6, #e4d6b6); box-shadow: inset 0 0 0 1px #b99b6280; }
+#mochila canvas.boneco { grid-column: 2; grid-row: 1 / 5; place-self: center; z-index: 1; width: 216px; height: 216px; max-width: none; image-rendering: pixelated; }
+#mochila .lugar { position: relative; grid-column: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; background: #4b60791f; box-shadow: inset 0 0 0 1.5px #b99b62; }
+#mochila .lugar.dir { grid-column: 3; } #mochila .lugar svg { width: 30px; height: 30px; color: #4b607966; } #mochila .lugar small { font-size: 10px; line-height: 1.1; font-weight: 600; color: #4d566c; }
+#mochila .lugar.com { background: #fffaf0; } #mochila .lugar canvas { width: 46px; height: 46px; } #mochila .lugar.segunda canvas { opacity: .4; }
+#mochila .rola.bau { flex: 1 1 0; min-height: 62px; display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); grid-auto-rows: 58px; gap: 5px; align-content: start; padding: 3px; margin: -3px; }
+#mochila .vaga { position: relative; min-width: 0; display: grid; place-items: center; border-radius: 11px; background: #fffaf0d0; box-shadow: inset 0 0 0 1px #b99b6280; }
+#mochila .vaga.livre { background: #4b607914; } #mochila .vaga canvas { width: 46px; height: 46px; } #mochila .vaga.nao-serve { background: #e9d5c4; }
+#mochila :is(.vaga, .lugar) :is(i, .canto) { position: absolute; font-style: normal; font-size: 11px; font-weight: 700; line-height: 14px; padding: 0 3px; border-radius: 5px; pointer-events: none; }
+#mochila :is(.vaga, .lugar) .grau { right: 2px; bottom: 2px; color: #fffaf0; background: #4b6079; } #mochila .vaga .rank { left: 2px; top: 2px; color: #5b3d0c; background: #f0d28a; } #mochila .vaga .canto { right: 2px; top: 2px; color: #fffaf0; background: #7a5210; }
+#mochila .ficha-item { flex: none; max-height: 45%; overflow: hidden auto; touch-action: pan-x pan-y; gap: 7px; padding: 9px 10px 10px; } #mochila .ficha-item > * { flex: none; } #mochila .ficha-item .botao { height: 44px; }
+#mochila .ficha-item .linha { padding: 0; min-height: 0; background: none; box-shadow: none; } #mochila .ficha-item .linha canvas { width: 54px; height: 54px; } #mochila .ficha-item .usando { text-align: center; font-weight: 700; }
+:root:not(.deitado) #mochila .ficha-item.vazia { display: none; } #mochila .ficha-item .dica { margin: auto; text-align: center; }
+.deitado #mochila > .folha { height: 100%; max-width: 860px; gap: 6px; } .deitado #mochila header { height: 40px; } .deitado #mochila .inv { flex-direction: row; gap: 10px; }
+.deitado #mochila .corpo { width: 236px; grid-template-columns: 56px minmax(0, 1fr) 56px; align-self: center; } .deitado #mochila canvas.boneco { width: 192px; height: 192px; }
+.deitado #mochila .rola.bau { flex: 1; min-width: 0; margin: -3px -3px -3px 0; } .deitado #mochila .ficha-item { width: 232px; box-sizing: border-box; max-height: none; }
+.deitado #mochila .ficha-item .linha { flex-wrap: wrap; gap: 6px; } .deitado #mochila .ficha-item .linha .texto { flex-basis: 100%; }
 :is(#mochila, #loja) .melhor { color: #1b6a40; } :is(#mochila, #loja) .pior { color: #a5281c; } :is(#mochila, #loja) .igual { color: #4d566c; }
 .janela .casas .grupo { grid-column: 1 / -1; margin-top: 3px; font-size: 14px; color: #7a5210; }
 :is(#mochila, #loja) .quadro { flex: none; width: 54px; height: 54px; border-radius: 11px; background: radial-gradient(#fffdf6, #e4d6b6); box-shadow: inset 0 0 0 1px #b99b6266; } :is(#mochila, #loja) .linha .nome { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; font-size: 15px; line-height: 1.15; }
@@ -308,9 +326,9 @@ html.em-pe #area { top: calc(var(--rc) + 152px); max-width: calc(100% - 140px); 
 .janela .trilho { position: relative; height: 48px; touch-action: none; cursor: pointer; border-radius: 14px; outline: none; } .janela .trilho:focus-visible { box-shadow: 0 0 0 3px #a8772f; } .janela .trilho::before, .janela .cheio { content: ""; position: absolute; left: 0; right: 0; top: 17px; height: 14px; border-radius: 9px; background: #2731492e; } .janela .cheio { right: auto; width: calc(22px + (100% - 44px) * var(--k)); background: var(--tom); }
 .janela .bola { position: absolute; top: 4px; left: calc((100% - 44px) * var(--k) + 2px); width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #fffaf0, #efe4ca 50%, #cdbf9f); box-shadow: inset 0 0 0 2.5px #b99b62, 0 0 0 2.5px #4b6079, 0 3px 6px #0004; }
 #automatico .casas { touch-action: pan-x pan-y; } #automatico .fraco .rotulo { font-size: 13px; line-height: 1.15; } #automatico .resta { font-size: 14px; color: #20593b; } #automatico .resta.pouco { color: #a04a12; } #automatico .resta.acabou { color: #a5281c; }
-.deitado #mochila .meio, .deitado #loja .meio { flex-direction: row; flex: 1 1 auto; } .deitado #mochila .meio .rola, .deitado #loja .meio .rola { flex: 1; } .deitado .ficha-item { width: 292px; box-sizing: border-box; overflow: hidden auto; touch-action: pan-x pan-y; gap: 6px; padding: 8px 11px; } .deitado .ficha-item .botao { height: 44px; flex: none; }
-.deitado #mochila > .folha, .deitado #loja > .folha { height: 100%; max-width: 760px; gap: 8px; } .deitado #loja header, .deitado #mochila header { height: 40px; } .deitado #mochila .casas { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .deitado #loja .ficha-item .topo canvas, .deitado #mochila .ficha-item .topo canvas { width: 44px; height: 44px; }
-.deitado #loja .diz { display: none; } :root:not(.deitado) :is(#mochila, #loja) > .folha { height: min(100%, 740px); } :root:not(.deitado) :is(#mochila, #loja) .meio { flex: 1; } /* as abas não fogem do dedo */
+.deitado #loja .meio { flex-direction: row; flex: 1 1 auto; } .deitado #loja .meio .rola { flex: 1; } .deitado .ficha-item { width: 292px; box-sizing: border-box; overflow: hidden auto; touch-action: pan-x pan-y; gap: 6px; padding: 8px 11px; } .deitado .ficha-item .botao { height: 44px; flex: none; }
+.deitado #loja > .folha { height: 100%; max-width: 760px; gap: 8px; } .deitado #loja header { height: 40px; } .deitado #loja .ficha-item .topo canvas { width: 44px; height: 44px; }
+.deitado #loja .diz { display: none; } :root:not(.deitado) :is(#mochila, #loja) > .folha { height: min(100%, 740px); } :root:not(.deitado) #loja .meio { flex: 1; } /* as abas não fogem do dedo */
 .deitado #bancada > .folha { max-width: 760px; } .deitado #bancada .rola { display: grid; grid-template-columns: 1fr 1fr; align-items: start; } .deitado #automatico > .folha { max-width: 760px; } .deitado #automatico .rola { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
 
 /* Botões rápidos de Vida e SP, e itens nos atalhos */
@@ -338,7 +356,6 @@ html.em-pe #area { top: calc(var(--rc) + 152px); max-width: calc(100% - 140px); 
 #atributos .fim { flex: none; } .janela .fim { grid-template-columns: 1fr 1.6fr; } .janela .sair { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 20px; background: #11162acc; } .janela .sair .folha { box-sizing: border-box; width: 100%; max-width: 330px; padding: 18px; border-radius: 20px; text-align: center; background: linear-gradient(#faf4e4, #ece1c8); box-shadow: 0 0 0 1.5px #b99b62, 0 0 0 5px #4b6079; } .janela .sair h3 { font-size: 20px; } .janela .sair p { margin: 8px 0 16px; font-size: 15px; font-weight: 500; }
 .deitado #atributos > .folha { max-width: 780px; height: 100%; display: grid; grid-template: 40px 36px minmax(0, 1fr) 46px / minmax(0, 1fr) 200px; gap: 7px 14px; padding-bottom: 12px; } .deitado #atributos header { height: 40px; grid-column: 1 / -1; }
 .deitado #atributos .livres { grid-column: 2; font-size: 14px; } .deitado #atributos .lista { grid-column: 1; grid-row: 2 / 5; } .deitado #atributos .ficha { grid-column: 2; grid-template-columns: 1fr; align-content: start; overflow: hidden; gap: 4px; } .deitado #atributos .dado { display: flex; justify-content: space-between; align-items: center; padding: 4px 9px; font-size: 13px; } .deitado #atributos .dado b { font-size: 14px; } .deitado #atributos .fim { grid-column: 2; gap: 8px; } .deitado #atributos .fim .botao { padding: 0 4px; font-size: 13px; line-height: 1.1; height: 44px; }
-.deitado #mochila .armas { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
 
 /* ---- Skills ---- */
 .cadeado { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 26px; height: 26px; translate: -50% -50%; border-radius: 50%; color: #fff6df; background: #26304fe6; box-shadow: 0 0 0 1.5px #b99b62; } .cadeado svg { width: 16px !important; height: 16px !important; box-shadow: none !important; }
@@ -397,7 +414,7 @@ html.em-pe #area { top: calc(var(--rc) + 152px); max-width: calc(100% - 140px); 
 .deitado .certeza .folha { max-width: 460px; display: grid; grid-template-columns: 120px 1fr; gap: 4px 16px; } .deitado .certeza .arma { grid-row: 1 / 3; } .deitado .certeza .dupla, .deitado .certeza .erro { grid-column: 1 / -1; margin-top: 8px; }
 @media (max-height: 700px) { .em-pe:not(.girado) #escolha .sobre { gap: 6px; padding: 8px 10px; } .em-pe #escolha .oito { grid-template-columns: repeat(5, 44px); } .em-pe #escolha .oito .arte { min-height: 58px; } .em-pe:not(.girado) #escolha .aba { height: 58px; } .em-pe:not(.girado) #escolha .aba canvas { width: 34px; height: 34px; } }
 @media (prefers-reduced-motion: reduce) { #mestre .faixa::before, #escolha .raios, #luta .alvo .seta, .festa { animation: none; } }
-.girado .rola, .girado .rola button, .girado .ficha-item, .girado #automatico .casas, .girado #interface #skills .lista, .girado #interface .skill { touch-action: none; } /* com a página girada quem rola é tela.js */
+.girado .rola, .girado .rola button, .girado .ficha-item, .girado #mochila .ficha-item, .girado #automatico .casas, .girado #interface #skills .lista, .girado #interface .skill { touch-action: none; } /* com a página girada quem rola é tela.js */
 
 /* ---- Guia da praça e Começar de novo ---- */
 #guia h3 { font-size: 15px; margin-top: 2px; } #guia .linha { min-height: 56px; } #guia .nome { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 700; } #guia .nome b { flex: none; font-size: 13px; color: #465067; } #guia small { font-size: 13px; line-height: 1.25; font-weight: 500; color: #465067; }
@@ -412,7 +429,6 @@ html.em-pe #area { top: calc(var(--rc) + 152px); max-width: calc(100% - 140px); 
 #viagem .fechada { background: #d9d3c4a0; } #viagem .selo { flex: none; max-width: 92px; text-align: center; font-size: 14px; line-height: 1.15; font-weight: 700; color: #465067; } #viagem .recado { color: #20704a; }
 .deitado #viagem > .folha { max-width: 700px; } .deitado #viagem .rola { display: grid; grid-template-columns: 1fr 1fr; }
 #mochila .abas { gap: 4px; } #mochila .abas .aba { flex: 1 0 auto; padding: 0 3px; font-size: 13px; } /* cinco abas cabem em 390 */
-#mochila .linha.arma .quadro:not(:has(canvas)) { display: grid; place-items: center; font-size: 26px; font-weight: 800; color: #8a7a54; } /* bichinho: a inicial */
 
 /* Tela do Aprimorador. Cores em interface.css; recortes (--rc, --rd, --rb, --re) em nucleo/estilo.css. */
 #aprimorador {
