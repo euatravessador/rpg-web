@@ -79,3 +79,16 @@ O chefe larga sempre o material dele e uma arma, que em 25% das vezes é a do de
 
 ## History
 - 2026-12-25: criado a partir do pedido do dono.
+
+## Flechas (pedido do dono em 26/12)
+O Arqueiro gasta 1 por golpe ou skill de dano; o jogo usa sozinho a melhor que o nível deixa. Rank do nível: dano inteiro. Um abaixo 90%, dois 82%, três 76%, quatro 70%. Sem flecha: 60%, mas continua jogando.
+
+| Flecha | Rank | Nível | 100 na loja |
+|---|---|---|---|
+| Bambu | D | 10 | 10 patacas |
+| Ferro | C | 20 | 20 |
+| Pena Rubra | B | 30 | 40 |
+| Cipó | A | 42 | 80 |
+| Trovoada | S | 55 | 150 |
+
+Ao virar Arqueiro ganha 500 de Bambu. Monstro solta, só para Arqueiro, 15 flechas do nível dele em 20% das vezes (chefe sempre). Flecha não se vende.

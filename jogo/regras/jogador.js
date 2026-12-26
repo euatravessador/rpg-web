@@ -1,9 +1,11 @@
 // O jogador que se salva: só dados simples. O que dá para calcular (pontos livres, vida, ataque) não é guardado.
-import { ARMAS, ATAQUE, CLASSES, NIVEL_DA_AVANCADA, NIVEL_DA_ESCOLHA, SKILLS, SKILL_MAXIMA, armaDe, skillNoNivel } from './classes.js';
+import { EFEITOS } from './itens.js';
+import { ARMAS, ATAQUE, BICHINHOS, CLASSES, FLECHAS, NIVEL_DA_AVANCADA, NIVEL_DA_ESCOLHA, SKILLS, SKILL_MAXIMA, armaDe, skillNoNivel, valorDoBichinho } from './classes.js';
 import { MAIS_MAXIMO, PEDRAS } from './aprimorar.js';
 import { ATRIBUTOS, ATRIBUTO_MAXIMO, NIVEL_MAXIMO, calcularFicha, custoDoPonto, parteDoXp, pontosDeSkill, pontosGastos, pontosTotais, xpParaSubir } from './progresso.js';
 
-export const VERSAO = 3, LUGARES = 9, NOME_MAXIMO = 16;
+export const FLECHAS_DE_PRESENTE = 500;
+export const VERSAO = 4, LUGARES = 9, NOME_MAXIMO = 16;
 const CHAVE = 'rpg-web.jogador';
 const ok = { ok: true }, nao = (motivo, texto) => ({ ok: false, motivo, texto });
 const tem = (tabela, id) => typeof id === 'string' && Object.hasOwn(tabela, id);
@@ -14,6 +16,7 @@ const limparNome = (nome) => (typeof nome === 'string' ? [...nome.replace(/\p{C}
 
 // itens: [{ n, id, mais }], com n único por jogador; `arma` guarda o n do item na mão. pedras: { id: quantidade }.
 // mochila: { id: quantidade }, sem zeros. auto: uso sozinho de itens; item null = o mais fraco que sirva.
+// bichinhos: { id: mais }; bichinho: o que está ao lado, ou null. admin: personagem de teste do dono (admin.js).
 // skills: { id: nível }, só das que passaram do 1. avancada: já evoluiu no Mestre das Classes.
 // sexo: 'm' ou 'f'; qualquer outra coisa vira 'm', como quem salvou antes de existir a escolha.
 const sexoDe = (v) => (v === 'f' ? 'f' : 'm');
@@ -24,13 +27,17 @@ export function criarJogador({ nome, sexo, cabelo, cor }) {
     itens: [{ n: 1, id: 'espada-de-treino', mais: 0 }], arma: 1,
     pedras: contarPedras(), mochila: {}, patacas: 0, auto: autoLimpo(),
     atalhos: [ATAQUE, ...Array(LUGARES - 1).fill(null)],
+    bichinhos: {}, bichinho: null, admin: false,
   };
 }
 
 export const armaNaMao = (j) => j.itens.find((i) => i.n === j.arma) ?? null;
 export function fichaDoJogador(j) {
-  const item = armaNaMao(j);
-  return { ...calcularFicha({ ...j, arma: item && ARMAS[item.id], mais: item?.mais }), avancada: ehAvancado(j), skills: j.skills };
+  const item = armaNaMao(j), b = j.bichinho;
+  const f = { ...calcularFicha({ ...j, arma: item && ARMAS[item.id], mais: item?.mais }), avancada: ehAvancado(j), skills: j.skills,
+    bichinho: b ? { id: b, mais: j.bichinhos[b], valor: valorDoBichinho(b, j.bichinhos[b]) } : null };
+  if (f.tipo === 'arco') f.aljava = j.mochila; // a própria mochila: cada tiro gasta dela
+  return f;
 }
 export const pontosLivres = (j) => pontosTotais(j.nivel) - pontosGastos(j.atributos);
 // ---- Classe avançada e nível das skills ----
@@ -119,6 +126,7 @@ export function escolherClasse(j, classe) {
   j.classe = classe; j.avancada = false; j.skills = {};
   const inicial = armaDe(CLASSES[classe].tipo, 1).id, item = j.itens.find((i) => i.id === inicial) ?? ganharArma(j, inicial);
   if (ARMAS[armaNaMao(j)?.id]?.tipo !== CLASSES[classe].tipo) j.arma = item.n; // Montante continua com a espada que já usa
+  if (CLASSES[classe].tipo === 'arco') { const id = Object.keys(FLECHAS)[0]; j.mochila[id] = (j.mochila[id] ?? 0) + FLECHAS_DE_PRESENTE; }
   return ok;
 }
 
@@ -140,6 +148,8 @@ export const MIGRACOES = {
   1: (d) => d, // mochila, patacas e uso automático nasceram na 2; lerJogador preenche o que falta
   // Pontos de skill saem do nível: quem já joga recebe todos. Do 70 em diante a skill guardada já estava aberta, então já entra evoluído.
   2: (d) => ({ ...d, skills: {}, avancada: d.classe !== 'peregrino' && d.nivel >= NIVEL_DA_AVANCADA }),
+  // Bichinhos e flechas nasceram na 4: quem já era Arqueiro ganha o primeiro maço.
+  3: (d) => ({ ...d, bichinhos: {}, bichinho: null, admin: false, ...(CLASSES[d.classe]?.tipo === 'arco' && { mochila: { ...d.mochila, [Object.keys(FLECHAS)[0]]: FLECHAS_DE_PRESENTE } }) }),
 };
 
 const inteiro = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
@@ -167,6 +177,9 @@ function lerJogador(texto) {
   j.mochila = Object.fromEntries(Object.entries(d.mochila ?? {}).filter(([id, n]) => palavra(id) && inteiro(n, 1, Number.MAX_SAFE_INTEGER)));
   j.patacas = inteiro(d.patacas, 0, Number.MAX_SAFE_INTEGER) ? d.patacas : 0;
   j.auto = autoLimpo(d.auto);
+  j.admin = d.admin === true;
+  j.bichinhos = Object.fromEntries(Object.entries(d.bichinhos ?? {}).filter(([id, n]) => tem(BICHINHOS, id) && inteiro(n, 0, MAIS_MAXIMO)));
+  j.bichinho = tem(j.bichinhos, d.bichinho) && (j.admin || BICHINHOS[d.bichinho].classe === j.classe) ? d.bichinho : null;
   const vistos = new Set();
   j.itens = d.itens.filter((i) => inteiro(i?.n, 1, Number.MAX_SAFE_INTEGER - 1) && palavra(i.id) && !vistos.has(i.n) && vistos.add(i.n))
     .map((i) => (tem(ARMAS, i.id) && !inteiro(i.mais, 0, MAIS_MAXIMO) ? { ...i, mais: 0 } : i));
@@ -177,7 +190,7 @@ function lerJogador(texto) {
   const usados = new Set();
   j.atalhos = Array.from({ length: LUGARES }, (_, i) => {
     const id = d.atalhos?.[i];
-    return (id === ATAQUE || tem(SKILLS, id)) && !usados.has(id) && usados.add(id) ? id : null;
+    return (id === ATAQUE || tem(SKILLS, id) || tem(EFEITOS, id)) && !usados.has(id) && usados.add(id) ? id : null;
   });
   return j;
 }

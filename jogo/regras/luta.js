@@ -1,7 +1,7 @@
 // Contas de combate. `agora` é o relógio do jogo em segundos e `sorte` é uma função que devolve de 0 a 1:
 // os dois vêm de fora, para o servidor e os testes repetirem a mesma luta.
-import { CLASSES, NIVEL_DA_AVANCADA, NIVEL_DA_ESCOLHA, SKILLS, skillNoNivel } from './classes.js';
-import { velocidadeDeAndar } from './progresso.js';
+import { CLASSES, NIVEL_DA_AVANCADA, NIVEL_DA_ESCOLHA, SKILLS, flechaEmUso, skillNoNivel } from './classes.js';
+import { entre, velocidadeDeAndar } from './progresso.js';
 
 const DEFESA_QUE_CORTA_METADE = 100, CRITICO = 1.6, VARIA = 0.1;
 const CALMA = 5, DESCANSO = 0.05; // depois de 5 s sem luta, recupera mais 5% da vida e da mana por segundo
@@ -29,7 +29,7 @@ export function porEstado(l, { id, dura, valor }, agora, ataque) {
 
 // Multiplicam a velocidade de atacar e a de andar.
 export const caido = (l, agora) => !!(valorDoEstado(l, 'atordoa', agora) || valorDoEstado(l, 'derruba', agora));
-export const ritmoDeAtaque = (l, agora) => (caido(l, agora) ? 0 : Math.min(TETO_DE_RAPIDEZ / (l.ficha.rapidez ?? 1), 1 + valorDoEstado(l, 'pressa', agora) + valorDoEstado(l, 'pimenta', agora)) * (1 - valorDoEstado(l, 'lentidao', agora)));
+export const ritmoDeAtaque = (l, agora) => (caido(l, agora) ? 0 : Math.min(TETO_DE_RAPIDEZ / (l.ficha.rapidez ?? 1), 1 + valorDoEstado(l, 'pressa', agora) + valorDoEstado(l, 'pimenta', agora) + valorDoEstado(l, 'tambor', agora)) * (1 - valorDoEstado(l, 'lentidao', agora)));
 // Quantas vezes mais rápido que alguém com agilidade 1: de 1 a 2,5, igual para golpe, tiro, soco e magia (menos que 1 com lentidão, 0 atordoado).
 // O movimento do boneco e o efeito tocam nesta velocidade.
 export const velocidadeDaAcao = (l, agora) => (l.ficha.rapidez ?? 1) * ritmoDeAtaque(l, agora);
@@ -58,9 +58,8 @@ export function passar(l, agora) {
 
 // ---- Um golpe ----
 // Parte do dano do jogador que passa num monstro mais forte. Monstro mais fraco não rende dano a mais, e monstro não sofre corte.
-const emDuelo = ({ classe, nivel }) => { const [a, b] = CLASSES[classe].duelo; return a + (b - a) * limitar((nivel - 20) / 55, 0, 1); };
-// Entre jogadores vale ainda o `duelo` da classe: sem ele, duas ou três skills acabariam a luta.
-export const parteDoDano = (de, em) => (de.classe ? (1 - limitar((em.nivel - de.nivel) * POR_NIVEL, 0, CORTE_MAXIMO)) * (em.classe ? emDuelo(de) : 1) : 1);
+// Entre jogadores vale ainda o `duelo` da classe no nível dela: sem ele, duas ou três skills acabariam a luta.
+export const parteDoDano = (de, em) => (de.classe ? (1 - limitar((em.nivel - de.nivel) * POR_NIVEL, 0, CORTE_MAXIMO)) * (em.classe ? entre(CLASSES[de.classe].duelo, de.nivel) : 1) * (de.potencia ?? 1) : 1);
 // Em %, entre duas fichas. folhas: 0,4 tira 40 pontos. Entre jogadores a diferença pesa um quarto, para ninguém ficar intocável, e a magia só erra quem tem folhas.
 export const chanceDeAcerto = (de, em, folhas = 0) => (de.magico ? 100 - (de.classe ? folhas * 100 : 0) : Math.max(5, limitar(80 + (de.acerto - em.esquiva) * (de.classe && em.classe ? 0.25 : 1), 5, 95) - folhas * 100));
 
@@ -70,27 +69,52 @@ export function golpear(de, em, vezes, agora, sorte) {
   const f = de.ficha, critico = !f.magico && sorte() * 100 < f.critico + (valorDoEstado(de, 'mira', agora) + valorDoEstado(de, 'trevo', agora)) * 100; // crítico nunca erra
   if (!critico && sorte() * 100 >= chanceDeAcerto(f, em.ficha, valorDoEstado(em, 'folhas', agora))) return { alvo: em, dano: 0, critico: false, errou: true, segurou: 0 };
   const defesa = em.ficha.defesa * (1 + valorDoEstado(em, 'muralha', agora) + valorDoEstado(em, 'oleo', agora)) * (1 - valorDoEstado(em, 'abre', agora));
-  let dano = Math.max(1, Math.round(f.ataque * parteDoDano(f, em.ficha) * (1 + valorDoEstado(de, 'forca', agora)) * vezes * (critico ? CRITICO : 1)
+  let dano = Math.max(1, Math.round(f.ataque * parteDoDano(f, em.ficha) * (1 + valorDoEstado(de, 'forca', agora) + valorDoEstado(de, 'canto', agora)) * vezes * (critico ? CRITICO : 1)
     * (1 + (sorte() * 2 - 1) * VARIA) * (DEFESA_QUE_CORTA_METADE / (DEFESA_QUE_CORTA_METADE + defesa))
     * (1 - valorDoEstado(em, 'casca', agora)) * (1 + valorDoEstado(em, 'marca', agora))));
   const segurou = Math.min(dano, valorDoEstado(em, 'redoma', agora));
   if (segurou && !(em.estados.redoma.valor -= segurou)) delete em.estados.redoma;
   dano = Math.min(dano - segurou, em.vida);
   em.vida -= dano;
+  const bom = f.bichinho, mau = em.ficha.bichinho;
+  if (bom?.id === 'coruja-lume' && dano && !em.vida) de.mana = Math.min(f.manaMax, de.mana + f.manaMax * bom.valor);
+  if (mau?.id === 'gato-fumaca' && em.vida > 0 && em.vida < em.ficha.vidaMax * 0.25 && !(em.recargas.bichinho > agora)) { em.recargas.bichinho = agora + 120; em.estados.invisivel = { ate: agora + mau.valor, valor: 1, gato: true }; }
   return { alvo: em, dano, critico, errou: false, segurou };
 }
 
 function gastarTempo(l, agora) {
   l.livre = agora + tempoDaAcao(l, agora);
-  delete l.estados.invisivel; // agir revela
+  if (!l.estados.invisivel?.gato) delete l.estados.invisivel; // agir revela, menos quando é o Gato-Fumaça que esconde
+}
+
+// Arqueiro: gasta uma flecha (ficha.aljava é a mochila do jogador) e devolve quanto do dano sai.
+function flecha(l) {
+  const aljava = l.ficha.aljava;
+  if (!aljava || l.ficha.tipo !== 'arco') return 1;
+  const { id, fator } = flechaEmUso(aljava, l.ficha.nivel);
+  if (id && !--aljava[id]) delete aljava[id];
+  return fator;
+}
+
+// O que o bichinho faz quando o jogador ataca os `alvos` (os golpes já contados). Devolve o golpe da bomba, se o Mico jogou uma.
+function bichinho(l, alvos, golpes, agora, sorte) {
+  const b = l.ficha.bichinho;
+  if (!b) return null;
+  const pronto = (segundos) => !(l.recargas.bichinho > agora) && !!(l.recargas.bichinho = agora + segundos);
+  if (b.id === 'galo-de-guerra' && pronto(30)) porEstado(l, { id: 'canto', dura: 8, valor: b.valor }, agora);
+  if (b.id === 'besouro-tambor') { const n = Math.min(5, (l.estados.tambor?.ate > agora ? l.estados.tambor.n : 0) + 1); l.estados.tambor = { ate: agora + 3, n, valor: n * b.valor }; }
+  if (b.id === 'falcao-do-vento') for (const a of alvos) if (a.vida > 0 && golpes.some((g) => g.alvo === a && !g.errou) && sorte() < b.valor) porEstado(a, { id: 'lentidao', dura: 2, valor: 0.3 }, agora);
+  const alvo = b.id === 'mico-polvora' && alvos.find((a) => a.vida > 0);
+  return alvo && pronto(8) ? { ...golpear(l, alvo, b.valor, agora, sorte), bichinho: true } : null;
 }
 
 // Ataque simples, de jogador ou de monstro. null = ainda não pode bater.
 export function atacar(de, em, agora, sorte) {
   if (!podeAgir(de, agora) || em.vida <= 0) return null;
-  const golpe = golpear(de, em, de.ficha.golpe, agora, sorte);
+  const golpe = golpear(de, em, de.ficha.golpe * flecha(de), agora, sorte);
   gastarTempo(de, agora);
-  return golpe;
+  const bomba = bichinho(de, [em], [golpe], agora, sorte);
+  return bomba ? { ...golpe, dano: golpe.dano + bomba.dano, errou: golpe.errou && bomba.errou, bomba: bomba.dano } : golpe;
 }
 
 // ---- Skills ----
@@ -154,15 +178,18 @@ export function usarSkill(l, id, alvos, agora, sorte) {
   if (s.alvo !== 'si' && !vivos.length) return nao('sem-alvo', 'Nenhum alvo no alcance');
   l.mana -= s.mana; l.recargas[id] = agora + recargaDaSkill(l.ficha, id);
   gastarTempo(l, agora);
+  const comFlecha = s.dano ? flecha(l) : 1;
   for (const alvo of vivos) {
     let acertou = !s.dano;
     l.ultimaLuta = alvo.ultimaLuta = agora;
     for (let i = 0; s.dano && i < s.golpes && alvo.vida > 0; i++) {
-      const g = golpear(l, alvo, s.dano, agora, sorte);
+      const g = golpear(l, alvo, s.dano * comFlecha, agora, sorte);
       golpes.push(g); acertou ||= !g.errou;
     }
     if (acertou && alvo.vida > 0) for (const e of s.estados ?? []) porEstado(alvo, e, agora, l.ficha.ataque * parteDoDano(l.ficha, alvo.ficha));
   }
+  const bomba = s.dano ? bichinho(l, vivos, golpes, agora, sorte) : null;
+  if (bomba) golpes.push(bomba);
   let cura = 0;
   if (s.alvo === 'si') {
     for (const e of s.estados ?? []) porEstado(l, e, agora, l.ficha.ataque);

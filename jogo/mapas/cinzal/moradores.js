@@ -8,14 +8,15 @@ export const PARADOS = [
   { id: 'guarda', nome: 'Caio', x: 70, z: 34, olha: S, falas: ['Placa laranja: no Morro das Fumarolas é do nível 59 ao 65.', 'O chão assobia antes de soltar vapor. Ouviu? Saia de cima.'] },
   { id: 'guarda', nome: 'Otávio', x: 10, z: 44, olha: SE, falas: ['Viu o X? Não vá! Na Boca do Vulcão é do nível 70 ao 76.', 'Tem gente que jura ter visto olhos dentro da cratera. Eu acredito.'] },
   { id: 'cavaleiro', nome: 'Dom Valério', x: 66, z: 32, olha: SO, falas: ['O quartel não recebe visita. Diga logo o que quer.', 'Aqui armadura esquenta. Quem reclama, dorme do lado de fora.'] },
-  { id: 'comerciante', nome: 'Zeca Trigueiro', x: 44, z: 59, olha: S, falas: ['Carvão, óleo e água fresca. A água é a mais cara.', 'De onde veio esse minério? Melhor você não perguntar.'] },
+  { id: 'comerciante', nome: 'Zeca Trigueiro', x: 44, z: 59, olha: S, abre: 'loja', falas: ['Carvão, óleo e água fresca. A água é a mais cara.', 'De onde veio esse minério? Melhor você não perguntar.'] },
   { id: 'moradora', nome: 'Lila', x: 50, z: 58, olha: SO, falas: ['Este avental aguenta faísca. Sua roupa, não sei não.', 'Lavo a janela de manhã. De tarde já está cinza.'] },
   { id: 'sabio', nome: 'Mestre Anselmo', x: 20, z: 24, olha: S, falas: ['O vulcão respira. Ultimamente, mais rápido.', 'Este altar já estava aqui antes da cidade. Ninguém sabe quem fez.'] },
   { id: 'cacadora', nome: 'Capitã Iara', x: 43, z: 47, olha: S, abre: 'guia', falas: [], sozinha: ['Fique longe da lava. Ela não perdoa.', 'Placa verde: Campo de Fuligem, para cima.', 'Placa laranja: Morro das Fumarolas, à direita.', 'Placa vermelha: Rios de Brasa, para baixo.', 'Placa com X: Boca do Vulcão. Não vá!', 'Toque em mim para saber mais.'] },
   { id: 'sabio', nome: 'Aprimorador', x: 46, z: 46, olha: SO, abre: 'aprimorador', falas: ['Fogo daqui não falta. Falta quem saiba usar.', 'Traga pedras e eu acordo a sua arma. Sem perguntas.'] },
+  { id: 'mestre', nome: 'Mestre Tibério', x: 40, z: 44, olha: S, abre: 'classes', falas: ['Ferro se prova no fogo. Aprendiz também.', 'Mostre do que é feito.'] },
   { id: 'teleporte', nome: 'Aurora', x: 38, z: 46, olha: SE, abre: 'teleporte', falas: ['Quer sair daqui? Eu entendo. Escolha a cidade.', 'Fale baixo. Nem todos gostam de quem vai e volta.'] },
   { id: 'aprendiz', nome: 'Nina', x: 39, z: 42, olha: L, falas: ['Assei um pão na grade da lava! Ficou meio cinza.', 'Se jogar uma pedra na lava, ela afunda devagarinho.'] },
-  { id: 'barbaro', nome: 'Torvaldo', x: 62, z: 57, olha: O, falas: ['Esta é a Grande Forja. Toque em nada.', 'Meu fogo vem direto da montanha. E o seu, vem de onde?'] },
+  { id: 'barbaro', nome: 'Torvaldo', x: 62, z: 57, olha: O, abre: 'bancada', falas: ['Esta é a Grande Forja. Toque em nada.', 'Meu fogo vem direto da montanha. E o seu, vem de onde?'] },
   { id: 'andarilho', nome: 'Sombra', x: 35, z: 54, olha: SE, falas: ['Muita gente chega a Cinzal fugindo. E você?', 'À noite a lava ilumina tudo. Difícil esconder alguma coisa.'] },
 ];
 

@@ -104,14 +104,14 @@ Nomes escolhidos pelo dono em 25/12/2026. O `id` é interno, o jogador nunca vê
 ## Equilíbrio
 Contra monstro, a diferença entre as classes fica na vida, na defesa e nas skills. Entre jogadores, cada classe passa só parte do dano (`duelo`), a esquiva pesa um quarto e prender ou derrubar dura a metade, para o duelo não acabar em duas skills. Magia só erra quem está com o Manto de Folhas.
 
-| Classe | Vida | Defesa | Golpe | Segundos entre golpes | Dano em duelo |
+| Classe | Vida | Defesa | Golpe | Segundos entre golpes | Duelo: 20 / 30 / 50 / 75 / 99 |
 |---|---|---|---|---|---|
-| Espadeiro | 1,3 | 1,12 | 1 | 1,05 | 33% |
-| Feiticeiro | 1,06 | 0,83 | 0,95 | 1,2 | 34% |
-| Pistoleiro | 1,25 | 0,77 | 0,75 | 1 | 33,5% |
-| Arqueiro | 1,13 | 0,83 | 1,3 | 1,05 | 33,5% |
-| Socador | 1,13 | 1,02 | 0,85 | 0,85 | 34,5% |
-| Lâmina | 1,47 | 0,87 | 0,45 | 0,8 | 31% |
+| Espadeiro | 1,37 | 1,12 | 1 | 1,05 | 33 / 33 / 33 / 31 / 30% |
+| Feiticeiro | 1,06 | 0,83 | 0,95 | 1,2 | 31 / 32 / 32 / 38 / 37% |
+| Pistoleiro | 1,17 | 0,80 | 0,75 | 1 | 37 / 37 / 36 / 34 / 34% |
+| Arqueiro | 1,13 | 0,83 | 1,3 | 1,05 | 35 / 34 / 33 / 35 / 34% |
+| Socador | 1,13 | 1,02 | 0,85 | 0,85 | 34 / 33 / 34 / 34 / 35% |
+| Lâmina | 1,47 | 0,87 | 0,45 | 0,8 | 30 / 31 / 31 / 29 / 30% |
 
 | Meta | Valor |
 |---|---|
@@ -119,7 +119,7 @@ Contra monstro, a diferença entre as classes fica na vida, na defesa e nas skil
 | Vitórias em duelo, somando todas as rivais | de 40% a 60% |
 | Vitórias em duelo contra uma rival | pelo menos 30% |
 
-As exceções aceitas por enquanto estão em `ACEITAS`, em `equilibrio.mjs`.
+Todas as metas passam, sem exceção (26/12/2026). Arqueiro é medido com a flecha do nível; bichinhos ficam fora da medida.
 
 ## Armas
 30 armas, 5 por tipo, da mais simples à mais trabalhada. O `id` é o nome em minúsculas, sem acento, com hífen.
@@ -133,13 +133,17 @@ As exceções aceitas por enquanto estão em `ACEITAS`, em `equilibrio.mjs`.
 | soqueira | Faixas de Couro | Soqueira de Ferro | Garra de Onça | Punho de Basalto | Mão de Trovoada |
 | adaga | Faca de Trilha | Adaga de Ferro | Espinho de Mandacaru | Meia-Noite | Beijo de Cobra |
 
-| Degrau | Nível para usar | Ataque |
-|---|---|---|
-| 1 | 1 (espada), 20 (demais) | 5 |
-| 2 | 20 | 24 |
-| 3 | 30 | 55 |
-| 4 | 42 | 180 |
-| 5 | 55 | 420 |
+| Degrau | Rank | Nível para usar | Ataque |
+|---|---|---|---|
+| 1 | D | 1 (espada), 10 (demais) | 5 |
+| 2 | C | 20 | 24 |
+| 3 | B | 30 | 55 |
+| 4 | A | 42 | 180 |
+| 5 | S | 55 | 420 |
+
+**Rank e nível (pedido do dono em 26/12):** usar rank abaixo do que o nível pede corta o dano: 80% um abaixo, 65% dois, 55% três, 45% quatro (ou arma de outra classe, que nem dá para equipar). Somado ao ataque menor da arma, a skill com um rank abaixo faz de 53% a 70% do dano.
+
+**Mãos:** cajado e arco usam as duas; espada, pistola, adaga e soqueira, a direita.
 
 O brilho de +5 a +15 vale para todas: ver [evolução de arma](../evolucao-de-arma/design.md).
 

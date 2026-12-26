@@ -12,9 +12,10 @@ const LISTA = {
   'material areia': [['Escama de Areia', 'Escama áspera do Pangolim-Areia.'], ['Orelha de Feneco', 'Macia e comprida, do Feneco-Orelhudo.'], ['Ferrão de Âmbar', 'Ponta da cauda do Escorpião-Âmbar.'], ['Pena Cinza', 'Pena larga do Abutre-Careca.'], ['Espinho de Lagarto', 'Duro e pontudo, do Lagarto-Espinhoso.'], ['Dente de Hiena', 'Caiu da risada da Hiena-Risonha.'], ['Caco de Jarro', 'Pedaço pintado do Jarro-Vivo.'], ['Atadura Antiga', 'Faixa velha do Gato-Múmia.'], ['Colar Gasto', 'Enfeite antigo do Chacal-Enfaixado.'], ['Osso de Camelo', 'Caveira do Camelo-Caveira.'], ['Couro de Crocodilo', 'Grosso e cheio de placas, do Crocodilo de Areia.']].map(([n, d]) => [n, `${d} Serve para a bancada.`]),
   chefe: [['Olho do Mapinguari', 'Só cai do Mapinguari. Prova de que você venceu o chefe da mata.']],
   'chefe areia': [['Ponta de Pirâmide', 'Só cai do Carrega-Pirâmide e ainda guarda a luz dele. Serve para a bancada.']],
+  flecha: [['Flecha de Bambu', 'bambu'], ['Flecha de Ferro', 'ferro'], ['Flecha de Pena Rubra', 'pena rubra'], ['Flecha de Cipó', 'cipó'], ['Flecha de Trovoada', 'trovoada']].map(([n, d], i) => [n, `Munição do Arqueiro, rank ${'DCBAS'[i]}, de ${d}. Uma a cada tiro.`]),
   base: [['Frasco Vazio', 'Vidro limpo para fazer frascos e óleos na bancada.'], ['Semente de Ipê', 'Usada em receitas da bancada.'], ['Resina', 'Cola e queima bem. Usada em receitas da bancada.'], ['Pó de Osso', 'Osso moído para receitas da bancada.'], ['Tecido de Algodão', 'Pano firme para receitas da bancada.'], ['Carvão', 'Mantém o fogo da bancada aceso.']],
 };
-export const TIPOS = { 'comida-vida': 'Comida: vida', 'comida-sp': 'Comida: SP', frasco: 'Frascos', uso: 'Uso', material: 'Materiais', chefe: 'Do chefe', base: 'Base da bancada' };
+export const TIPOS = { 'comida-vida': 'Comida: vida', 'comida-sp': 'Comida: SP', frasco: 'Frascos', uso: 'Uso', material: 'Materiais', chefe: 'Do chefe', flecha: 'Flechas', base: 'Base da bancada' };
 export const REGIOES = { mato: 'Materiais da floresta', areia: 'Materiais do deserto' }; // grupos de `material` e `chefe`, pelo campo `regiao`
 export const ITENS = Object.entries(LISTA).flatMap(([grupo, l]) => { // na LISTA, 'material areia' = tipo e região; sem região é o mato
   const [tipo, regiao = 'mato'] = grupo.split(' '), deRegiao = tipo === 'material' || tipo === 'chefe';

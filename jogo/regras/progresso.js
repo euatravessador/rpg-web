@@ -1,5 +1,5 @@
 // Níveis, atributos e os números de combate de quem luta. Contas puras: nada aqui guarda estado.
-import { CLASSES, TIPOS } from './classes.js';
+import { ARMAS, CLASSES, TIPOS, forcaDaArma } from './classes.js';
 
 export const NIVEL_MAXIMO = 99, ATRIBUTO_MAXIMO = 99;
 export const ATRIBUTOS = ['forca', 'agilidade', 'vitalidade', 'inteligencia', 'destreza', 'sorte'];
@@ -14,10 +14,10 @@ export const TABELAS = {
   vidaDeChefe: { 36: 12, 58: 13.5, 82: 20, 99: 43 },
   ataque: { 1: 4.3, 4: 7.7, 8: 13, 13: 26, 19: 49, 20: 70, 25: 95, 30: 150, 50: 470, 60: 800, 75: 1350, 99: 3000 }, // do monstro
 };
-function entre(tabela, nivel) {
+export function entre(tabela, nivel) {
   const ns = Object.keys(tabela).map(Number); // chaves inteiras saem em ordem crescente
   const i = Math.max(0, ns.findLastIndex((n) => n <= nivel)), a = ns[i], b = ns[i + 1];
-  return b ? tabela[a] * (tabela[b] / tabela[a]) ** ((nivel - a) / (b - a)) : tabela[a];
+  return b && nivel > a ? tabela[a] * (tabela[b] / tabela[a]) ** ((nivel - a) / (b - a)) : tabela[a];
 }
 
 // ---- XP ----
@@ -73,6 +73,7 @@ export function calcularFicha({ nivel, classe, atributos: a, arma = null, mais =
     andar: 1 + Math.min(0.2, ganho(a.agilidade, 0.0016, 0.005)), // vezes a velocidade de andar
     queda: 1 + ganho(a.sorte, 0.001, 0.005), // vezes a chance de cair item e arma
     alcance: t.alcance,
+    potencia: arma?.id ? forcaDaArma(nivel, arma.id, c.tipo).potencia : 1, // rank abaixo do nível: menos dano
   };
 }
 export const velocidadeDeAndar = (ficha) => ficha.andar ?? 1;

@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bichinhos</title>
+<style>body{margin:0;background:#97b77a;font:14px sans-serif;touch-action:none}canvas{display:block}#b{position:fixed;left:8px;right:8px;bottom:12px;display:flex;gap:8px}button{flex:1;min-height:48px}</style>
+<div id="b"><button id="bicho">Trocar bicho</button><button id="mais">+1</button><button id="usar">Habilidade</button></div>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.js","three/addons/":"../../vendor/three/addons/"}}</script>
+<script type="module">
+// Toque e arraste para andar. window.teste serve para as provas automáticas.
+import * as THREE from 'three';
+import { carregarBonecos } from '../../personagem/corpo/bonecos.js';
+import { criarCamera } from '../../nucleo/camera.js';
+import { carregarCompanheiros, BICHINHO_DA_CLASSE, formaDoBichinho } from '../companheiro.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight); document.body.prepend(r.domElement);
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#97b77a');
+const vista = criarCamera(THREE, { distancia: 20 }); vista.tamanho(innerWidth, innerHeight);
+const [bonecos, comp] = await Promise.all([carregarBonecos(THREE), carregarCompanheiros(THREE)]);
+const heroi = bonecos.criar('aventureiro'); cena.add(heroi.objeto);
+const ids = Object.values(BICHINHO_DA_CLASSE); let k = 0, mais = 0, bicho, dir = null;
+const eu = { x: 0, y: 0, z: 0, rumo: 0, estado: 'parado' };
+const trocar = (id, n) => { bicho?.soltar(); mais = n; bicho = comp.criar(id, { mais }); cena.add(bicho.objeto); return bicho.pronto; };
+function quadro(dt) {
+  eu.estado = dir === null ? 'parado' : 'andando';
+  if (dir !== null) { eu.rumo = dir; eu.x += Math.sin(dir) * 4 * dt; eu.z += Math.cos(dir) * 4 * dt; }
+  heroi.objeto.position.set(eu.x, 0, eu.z); vista.atualizar(dt, heroi.objeto.position);
+  heroi.mostrar(eu.estado, eu.rumo, 0); heroi.atualizar(dt, vista.camera); bicho.atualizar(dt, vista.camera, eu, 0);
+  r.render(cena, vista.camera);
+}
+await trocar(ids[0], 0); vista.ir(heroi.objeto.position);
+addEventListener('pointerdown', (e) => { if (e.target !== r.domElement) return; const o = [e.clientX, e.clientY]; onpointermove = (m) => { dir = Math.atan2(m.clientX - o[0], m.clientY - o[1]); }; onpointerup = onpointercancel = () => { dir = null; onpointermove = null; }; });
+document.getElementById('bicho').onclick = () => trocar(ids[k = (k + 1) % ids.length], mais);
+document.getElementById('mais').onclick = () => { mais = (mais + 1) % 16; bicho.nivel(mais); };
+document.getElementById('usar').onclick = () => bicho.habilidade();
+let antes = performance.now(); const laco = (t) => { if (!window.parado) quadro(Math.min(0.05, Math.max(0, (t - antes) / 1000))); antes = t; requestAnimationFrame(laco); }; requestAnimationFrame(laco);
+window.teste = { THREE, eu, ids, vista, heroi, formaDoBichinho, get bicho() { return bicho; }, trocar, quadro, andar: (d) => { dir = d; }, avancar: (s) => { for (let t = 0; t < s - 1e-9; t += 1 / 30) quadro(1 / 30); } };
+</script>

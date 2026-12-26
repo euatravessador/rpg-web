@@ -4,16 +4,24 @@ import { CABELOS, CORES, carregarBonecos } from '../personagem/corpo/bonecos.js'
 import { mostrarRetrato } from '../personagem/corpo/retrato.js';
 import { criarArmas } from '../armas/armas.js';
 import { criarPoderes } from '../poderes/poderes.js';
+import { carregarCompanheiros } from '../bichinhos/companheiro.js';
+import { ativarBichinho } from '../regras/bichinhos.js';
+import { criarAdministrador, trocarClasseLivre } from '../regras/admin.js';
 import { ARMAS, ATAQUE, CLASSES, NIVEL_DA_ESCOLHA, armaDe } from '../regras/classes.js';
 import { PEDRAS, aprimorar, avaliar } from '../regras/aprimorar.js';
 import { ATRIBUTOS, xpParaSubir } from '../regras/progresso.js';
-import { EFEITOS, guardar as porNaMochila, usarAutomatico, usarItem } from '../regras/itens.js';
-import { abrir, criarJogador, equipar, escolherClasse, ganharArma, ganharXp, gastarPonto, pontosLivres, recomecar, salvar, skillsAbertas } from '../regras/jogador.js';
+import { EFEITOS, comprar, fabricar, guardar as porNaMochila, usarAutomatico, usarItem, vender, venderArma } from '../regras/itens.js';
+import { abrir, criarJogador, equipar, escolherClasse, evoluirClasse, ganharArma, ganharXp, gastarPonto, podeEscolherClasse, podeEvoluir, pontosDeSkillLivres, pontosLivres, recomecar, salvar, skillsAbertas, subirSkill } from '../regras/jogador.js';
 import { criarInterface } from '../interface/interface.js';
 import { criarPlacar } from '../interface/placar.js';
 import { criarMochila } from '../interface/mochila.js';
 import { criarAtributos } from '../interface/atributos.js';
-import { criarEscolha } from '../interface/escolha.js';
+import { criarMestre } from '../interface/mestre.js';
+import { criarSkills } from '../interface/skills.js';
+import { criarLoja } from '../interface/loja.js';
+import { criarBancada } from '../interface/bancada.js';
+import { criarAutomatico } from '../interface/automatico.js';
+import { lerAjustes } from '../interface/configuracoes.js';
 import { criarAprimorador } from '../interface/aprimorador.js';
 import { criarGuia } from '../interface/guia.js';
 import { criarRecomecar } from '../interface/recomecar.js';
@@ -49,6 +57,9 @@ const SEM_PROGRESSO = {        // o progresso existe e não abriu: joga sem grav
   'sem-acesso': 'Este navegador não deixa guardar o progresso. Dá para jogar, mas nada fica salvo.',
 };
 const ARQUIVOS = 79;           // modelos da cidade + folhas dos bonecos, só para a barra
+
+// Modo administrador: só a página /admin liga, com window.__admin. Progresso em chaves próprias.
+const ADMIN = window.__admin === true, novoJogador = ADMIN ? criarAdministrador : criarJogador;
 
 const teste = window.__jogo = { pronto: false, jogador: { x: 0, z: 0, estado: 'parado' }, irPara() {}, area: '', moradores: [], fps: 0 };
 
@@ -86,23 +97,31 @@ function comecar() {
   const renderer = criarRenderer();
   if (!renderer) return;
   const qualidade = criarQualidade(renderer); teste.graficos = qualidade;
-  const servico = criarServicoLocal(); let baixando = carregarBonecos(THREE), jogarCom = null, primeira = true;
+  qualidade.mudar(lerAjustes().graficos);
+  const servico = ADMIN ? criarServicoLocal(undefined, 'rpg-web.admin') : criarServicoLocal(); let companheiros = null, baixando = carregarBonecos(THREE), jogarCom = null, primeira = true;
   baixando.catch(() => {}); // sem rede agora: tenta de novo no Jogar
   const entrada = criarEntrada({ servico, cabelos: CABELOS, cores: CORES, classes: CLASSES, mostrar: mostrarRetrato, async aoJogar(p) {
     let parar;
     if (primeira) { aviso.abrir('Carregando a cidade'); parar = contarArquivos(); }
     try {
       const bonecos = await baixando.catch(() => (baixando = carregarBonecos(THREE)));
-      jogarCom ??= criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia: { sexo: p.sexo, cabelo: p.cabelo, cor: p.cor } });
+      companheiros ??= await carregarCompanheiros(THREE).catch((e) => { console.error(e); return null; }); // sem eles o jogo abre assim mesmo
+      jogarCom ??= criarMundo({ companheiros, renderer, qualidade, bonecos, servico, entrada, aparencia: { sexo: p.sexo, cabelo: p.cabelo, cor: p.cor } });
       await jogarCom(p); primeira = false;
     } catch (e) { console.error(e); throw erro('sem-mundo', 'Não consegui carregar a cidade. Confira a internet e tente de novo.'); }
     finally { parar?.(); aviso.pronto(); }
   } });
-  aviso.pronto(); entrada.abrir();
+  // O administrador já encontra um personagem pronto.
+  async function preparar() {
+    if (!ADMIN || (await servico.personagens()).length) return;
+    const p = await servico.criarPersonagem({ nome: 'Admin', sexo: 'm', cabelo: null, cor: null });
+    await salvar(criarAdministrador(p), servico.deposito(p.id));
+  }
+  preparar().catch(console.error).finally(() => { aviso.pronto(); entrada.abrir(); });
 }
 
 // Monta o jogo ainda sem mapa e sem personagem. Devolve jogarCom(personagem), que abre o progresso dele e põe os dois na cena.
-function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia }) {
+function criarMundo({ companheiros, renderer, qualidade, bonecos, servico, entrada, aparencia }) {
   const lugares = new Map(); let lugar = null;
   const cena = new THREE.Scene(); cena.background = new THREE.Color('#c6d3d9');
   const vista = criarCamera(THREE), { camera } = vista;
@@ -125,9 +144,9 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
 
   // ---- Luta ----
   const poderes = criarPoderes(THREE, cena);
-  const achados = criarAchados(THREE, cena, ({ tipo, id, mais }) => {
-    pegou(id);
-    if (tipo === 'item') { porNaMochila(j, id); depois(); return; }
+  const achados = criarAchados(THREE, cena, ({ tipo, id, mais, n }) => {
+    pegou(id, n);
+    if (tipo === 'item') { porNaMochila(j, id, n); depois(); return; }
     if (tipo === 'pedra') j.pedras[id]++; else ganharArma(j, id, mais);
     avisos.avisar(tipo === 'pedra' ? `+1 ${PEDRAS[id].nome}` : `Você achou: ${ARMAS[id].nome}${mais ? ` +${mais}` : ''}`, 'achado', 4); guardar();
   });
@@ -139,8 +158,7 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
   function ganhar(xp, nivelDoMonstro) {
     const r = ganharXp(j, xp, nivelDoMonstro);
     if (!r.subiu) return depois();
-    combate.mudou(); combate.descansar(); encaixarSkills(); avisosDeLuta.subiu(j.nivel, r);
-    if (j.classe === 'peregrino' && j.nivel >= NIVEL_DA_ESCOLHA && j.nivel - r.subiu < NIVEL_DA_ESCOLHA) combate.em(3, escolha.abrir);
+    combate.mudou(); combate.descansar(); encaixarSkills(); avisosDeLuta.subiu(j.nivel, r); // o aviso já manda ir ao Mestre; nada abre sozinho
   }
 
   // ---- Itens ----
@@ -179,25 +197,35 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
 
   // ---- Telas ----
   const mudar = (fazer) => (...a) => { const r = fazer(...a); if (r?.ok ?? true) { combate.mudou(); guardar(); } return r; };
-  const mochila = criarMochila({ jogador: () => j, equipar: mudar((n) => equipar(j, n)) });
+  const mochila = criarMochila({ jogador: () => j, equipar: mudar((n) => equipar(j, n)), usar, atalho: (id) => controles.porNoAtalho(id), chamar: mudar((id) => ativarBichinho(j, id)) });
   const atributos = criarAtributos({ jogador: () => j, gastar: mudar((a) => gastarPonto(j, a)) });
-  const escolha = criarEscolha({ escolher: mudar((id) => { const r = escolherClasse(j, id); if (r.ok) encaixarSkills(); return r; }) });
+  const abriu = (r) => { if (r.ok) encaixarSkills(); return r; }; // classe nova ou avançada: as skills vão para os botões livres
+  const mestre = criarMestre({ jogador: () => j, escolher: mudar((id) => abriu(escolherClasse(j, id))), evoluir: mudar(() => abriu(evoluirClasse(j))),
+    livre: ADMIN ? mudar((id) => { const r = abriu(trocarClasseLivre(j, id)); if (r.ok) combate.em(0, combate.descansar); return r; }) : null });
+  const skills = criarSkills({ jogador: () => j, subir: mudar((id) => subirSkill(j, id)), atalho: (id) => controles.porNoAtalho(id) });
+  const loja = criarLoja({ jogador: () => j, comprar: mudar((id, n) => comprar(j, id, n)), vender: mudar((id, n) => vender(j, id, n)), venderArma: mudar((n) => venderArma(j, n)) });
+  const bancada = criarBancada({ jogador: () => j, fabricar: mudar((r, vezes) => fabricar(j, r, vezes)) });
+  const automatico = criarAutomatico({ jogador: () => j, guardar, ponto: (x, y) => controles.ponto(x, y) });
   const aprimorador = criarAprimorador({ jogador: () => j, avaliar, aprimorar: mudar((n, pedra) => aprimorar(j, n, pedra, Math.random)), ponto: (x, y) => controles.ponto(x, y) });
   const regiao = () => regiaoDe(lugar.mapa.id), guia = criarGuia({ regiao });
   const viagem = criarViagem({ regioes: REGIOES, aqui: () => regiao().cidade, nivel: () => j.nivel, livre: () => testando, viajar: (cidade) => trocarMapa(cidade) });
-  const abrirDe = { aprimorador: () => aprimorador.abrir(), guia: guia.abrir, teleporte: viagem.abrir };
+  const abrirDe = { aprimorador: () => aprimorador.abrir(), guia: guia.abrir, teleporte: viagem.abrir, classes: mestre.abrir, loja: loja.abrir, bancada: bancada.abrir };
   let recomeco = null;
   function criarRecomeco(p) { // um por personagem: o texto depende de o progresso dele ter aberto
     recomeco?.raiz.remove();
-    recomeco = criarRecomecar({ jogador: () => j, naoAbriu: !!naoSalva, async apagar() {
+    recomeco = criarRecomecar({ jogador: () => j, naoAbriu: !!naoSalva, texto: ADMIN ? 'O administrador volta como novo: nível máximo, sem classe e com tudo na mochila.' : undefined, async apagar() {
       const d = deposito; deposito = null; // daqui em diante o progresso velho não pode ser gravado por cima
-      const r = await recomecar(criarJogador({ nome: j.nome, ...j.aparencia }), d);
+      const r = await recomecar(novoJogador({ nome: j.nome, ...j.aparencia }), d);
       if (r.ok) await jogarCom(p).catch(() => location.reload()); else deposito = d;
       return r;
     } });
   }
   // PROVISÓRIO: Modo teste
-  function irAoNivel(n) { Object.assign(j, { nivel: 1, xp: 0, avancada: false, skills: {}, atributos: Object.fromEntries(ATRIBUTOS.map((a) => [a, 1])) }); while (j.nivel < n) ganharXp(j, xpParaSubir(j.nivel)); }
+  function irAoNivel(n) {
+    Object.assign(j, { nivel: 1, xp: 0, avancada: false, skills: {}, atributos: Object.fromEntries(ATRIBUTOS.map((a) => [a, 1])) }); while (j.nivel < n) ganharXp(j, xpParaSubir(j.nivel));
+    if (n < NIVEL_DA_ESCOLHA) j.classe = 'peregrino'; // classe abaixo do 10 é um progresso que não abre de novo
+    if (!equipar(j, j.arma).ok) j.itens.some((i) => equipar(j, i.n).ok); // a arma da mão pede nível ou classe que ele já não tem
+  }
   const modoTeste = criarModoTeste({
     nivel: mudar((n) => { irAoNivel(n); encaixarSkills(); combate.mudou(); combate.descansar(); }),
     classe: mudar((id) => {
@@ -209,7 +237,8 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
     armas: mudar(() => { for (let d = 1; d <= 5; d++) { const { id } = armaDe(CLASSES[j.classe].tipo, d); if (!j.itens.some((i) => i.id === id)) ganharArma(j, id); } }),
   });
   const avisosDeLuta = criarAvisosDeLuta({ voltar: () => { combate.levantar(); trocarMapa(regiao().cidade); } });
-  const telas = [mochila, atributos, escolha, aprimorador, guia, viagem, modoTeste, entrada], telaAberta = () => !!recomeco?.aberto || telas.some((t) => t.aberto);
+  const telas = [mochila, atributos, skills, mestre, loja, bancada, automatico, aprimorador, guia, viagem, modoTeste, entrada];
+  const telaAberta = () => !!recomeco?.aberto || controles.aberto || telas.some((t) => t.aberto); // controles.aberto: Configurações
 
   // ---- Mapas ----
   const cortina = document.getElementById('troca');
@@ -249,7 +278,7 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
   // ---- Personagens ----
   // O mundo é um só: entra outro progresso, o boneco troca de roupa e a luta começa do zero. Se falhar, nada mudou.
   async function jogarCom(p) {
-    const d = servico.deposito(p.id), salvo = await abrir(d), novo = salvo.jogador ?? criarJogador(p), cidade = cidadePronta(novo.cidade)?.cidade ?? 'capital';
+    const d = servico.deposito(p.id), salvo = await abrir(d), novo = salvo.jogador ?? novoJogador(p), cidade = cidadePronta(novo.cidade)?.cidade ?? 'capital';
     await fecharCortina(nomeDoMapa(cidade));
     try {
       const onde = await abrirLugar(cidade).catch((e) => { if (cidade === 'capital') throw e; console.error(e); return abrirLugar('capital'); }); // cidade com problema não prende o jogador fora do jogo
@@ -265,6 +294,7 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
     passo(1 / 60); renderer.render(cena, camera); aviso.progresso(1); teste.pronto = true; ligar();
     const recado = naoSalva ?? (servico.temporario && SEM_PROGRESSO['sem-acesso']);
     if (recado) avisos.avisar(recado, 'risco', 12); else if (salvo.motivo === 'copia') avisos.avisar('Abri a cópia anterior do seu progresso.', 'recado', 6);
+    else if (podeEscolherClasse(j) || podeEvoluir(j)) avisos.avisar(`Você já pode ${podeEvoluir(j) ? 'evoluir de classe' : 'escolher sua classe'}. Procure o Mestre Tibério.`, 'recado', 6);
   }
   // Reabre no mapa e no ponto onde parou. Se não der, fica na entrada da cidade.
   async function voltarAOnde(p) {
@@ -357,12 +387,17 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
   // ---- Botões ----
   const controles = criarInterface({
     jogador: () => j, usar: (id) => { largarConversa(); marca.visible = false; return combate.pedir(id); }, pode: combate.pode, resta: combate.resta, guardar, falar: conversar,
-    aoComecarAndar: largarTudo, aoSoltar: () => toque.largar(),
+    aoComecarAndar: largarTudo, aoSoltar: () => toque.largar(), usarItem: (id) => usar(id).ok,
+    aoMudar: (a) => { qualidade.mudar(a.graficos); if (teste.pronto) renderer.render(cena, camera); },
+    borda: [
+      { nome: 'Mochila', icone: 'mochila', abrir: mochila.abrir, marca: () => mochila.novidade },
+      { nome: 'Skills', icone: 'livro', abrir: skills.abrir, marca: () => pontosDeSkillLivres(j) > 0 },
+      { nome: 'Person.', icone: 'pessoa', abrir: atributos.abrir, marca: () => pontosLivres(j) > 0, retrato: mostrarRetrato },
+    ],
     menu: [
-      { nome: 'Escolher classe', icone: 'classe', abrir: escolha.abrir, visivel: () => j.classe === 'peregrino' && j.nivel >= NIVEL_DA_ESCOLHA, marca: () => true },
-      { nome: 'Mochila', icone: 'mochila', abrir: mochila.abrir }, { nome: 'Atributos', icone: 'atributos', abrir: atributos.abrir, marca: () => pontosLivres(j) > 0 },
-      { nome: 'Trocar de personagem', icone: 'voltar', abrir: trocarDePersonagem },
-      { nome: 'Modo teste', icone: 'teste', abrir: () => { testando = true; modoTeste.abrir(); }, provisorio: true }, { nome: 'Começar de novo', icone: 'recomecar', abrir: () => recomeco.abrir() },
+      { nome: 'Uso automático', icone: 'automatico', abrir: automatico.abrir },
+      { nome: 'Trocar de personagem', icone: 'troca', abrir: trocarDePersonagem },
+      ...(ADMIN ? [{ nome: 'Modo teste', icone: 'teste', abrir: () => { testando = true; modoTeste.abrir(); }, provisorio: true }] : []), { nome: 'Começar de novo', icone: 'recomecar', abrir: () => recomeco.abrir() },
     ],
   });
   document.getElementById('balao-guia').addEventListener('click', () => { const m = lugar.moradores?.todos.find((q) => q.sozinha); if (m && !eu.caido) conversar(m); });
@@ -402,6 +437,18 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
     eu.estado = rumo !== null && eu.rota.length ? 'andando' : 'parado';
   }
 
+  // ---- Bichinho ao lado ----
+  let companheiro = null, usouBicho = 0;
+  function seguirBichinho(dt) {
+    if (!companheiros) return;
+    const id = j.bichinho;
+    if ((companheiro?.id ?? null) !== id) { companheiro?.soltar(); companheiro = id ? companheiros.criar(id, { mais: j.bichinhos[id] }) : null; if (companheiro) cena.add(companheiro.objeto); }
+    if (!companheiro) return;
+    companheiro.nivel(j.bichinhos[id]);
+    const r = eu.lutador.recargas.bichinho ?? 0; if (r > usouBicho) companheiro.habilidade(); usouBicho = r; // a recarga dele andou: agiu agora
+    const { y } = heroi.objeto.position; companheiro.atualizar(dt, camera, { x: eu.x, y, z: eu.z, rumo: eu.rumo }, vista.giro);
+  }
+
   // ---- Passo do jogo ----
   function passo(dt) {
     if (trocando) return;
@@ -416,6 +463,7 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
     vista.atualizar(dt, heroi.objeto.position, poderes.tremor);
     heroi.mostrar(eu.estado, eu.rumo, vista.giro); heroi.atualizar(dt, camera);
     tombo = eu.caido ? Math.min(1, tombo + dt * 3) : 0; if (tombo) figura.rotateZ(-1.45 * tombo * tombo); // caiu: deita
+    seguirBichinho(dt);
     combate.desenhar(dt, 12 + vista.distancia * 0.6); achados.atualizar(dt, eu.caido ? null : eu);
     moradores?.atualizar(dt, camera, eu);
     lugar.vidro.atualizar(dt, camera, heroi.objeto.position, ALTURA);
@@ -449,6 +497,7 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
   ler('area', () => area);
   ler('mapa', () => lugar?.mapa.id);
   ler('aparencia', () => heroi.aparencia);
+  ler('bichinho', () => companheiro && { id: companheiro.id, forma: companheiro.forma, visivel: companheiro.objeto.getObjectByName('figura').visible });
   ler('trocando', () => trocando);
   ler('moradores', () => (lugar.moradores?.todos ?? []).map((m) => ({ id: m.id, nome: m.nome, x: m.x, z: m.z, estado: m.estado, anda: m.anda, rumo: m.rumo, tela: avisos.naTela(m, ALTURA / 2) })));
   ler('monstros', () => (lugar.bichos?.todos ?? []).map((b) => ({ id: b.especie.id, x: b.x, z: b.z, vida: b.lutador.vida, estado: b.estado, estados: b.lutador.estados, fora: b.fora, perto: b.perto, tela: b.perto ? avisos.naTela(b, b.corpo.alturaNaTela / 2) : null, bicho: b })));

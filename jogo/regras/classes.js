@@ -5,29 +5,32 @@ export const ATAQUE = 'ataque'; // id do ataque simples nos atalhos
 export const NIVEL_DA_ESCOLHA = 10, NIVEL_DA_AVANCADA = 70, SKILL_MAXIMA = 10;
 
 // vida, defesa e mana multiplicam a base de cada nível (progresso.js). duelo: parte do dano que passa quando o alvo é outro jogador,
-// no nível 20 e no 75 (entre os dois, em linha reta): as classes ficam fortes em horas diferentes.
+// por nível: cada classe fica forte numa hora diferente. Entre dois níveis, sobe ou desce aos poucos.
 // golpe: só do Desocupado, que ainda não tem skill; as outras usam o da arma, em TIPOS.
 export const CLASSES = {
-  peregrino: { id: 'peregrino', nome: 'Desocupado', tipo: 'espada', vida: 1, defesa: 1, mana: 1, duelo: [0.3, 0.3], golpe: 1.3 },
-  montante: { id: 'montante', nome: 'Espadeiro', avancada: 'Marechal', tipo: 'espada', vida: 1.3, defesa: 1.12, mana: 1, duelo: [0.33, 0.33] },
-  tempestario: { id: 'tempestario', nome: 'Feiticeiro', avancada: 'Arquimago', tipo: 'cajado', vida: 1.06, defesa: 0.83, mana: 1.3, duelo: [0.34, 0.34] },
-  bacamarteiro: { id: 'bacamarteiro', nome: 'Pistoleiro', avancada: 'Xerife', tipo: 'pistola', vida: 1.25, defesa: 0.77, mana: 1, duelo: [0.335, 0.335] },
-  ventaneiro: { id: 'ventaneiro', nome: 'Arqueiro', avancada: 'Sentinela', tipo: 'arco', vida: 1.13, defesa: 0.83, mana: 1, duelo: [0.335, 0.335] },
-  ferrabras: { id: 'ferrabras', nome: 'Socador', avancada: 'Titã', tipo: 'soqueira', vida: 1.13, defesa: 1.02, mana: 1, duelo: [0.345, 0.345] },
-  vulto: { id: 'vulto', nome: 'Lâmina', avancada: 'Espectro', tipo: 'adaga', vida: 1.47, defesa: 0.87, mana: 1, duelo: [0.31, 0.31] },
+  peregrino: { id: 'peregrino', nome: 'Desocupado', tipo: 'espada', vida: 1, defesa: 1, mana: 1, duelo: { 10: 0.3 }, golpe: 1.3 },
+  montante: { id: 'montante', nome: 'Espadeiro', avancada: 'Marechal', tipo: 'espada', vida: 1.37, defesa: 1.12, mana: 1, duelo: { 20: 0.332, 30: 0.328, 50: 0.325, 75: 0.308, 99: 0.301 } },
+  tempestario: { id: 'tempestario', nome: 'Feiticeiro', avancada: 'Arquimago', tipo: 'cajado', vida: 1.06, defesa: 0.83, mana: 1.3, duelo: { 20: 0.309, 30: 0.32, 50: 0.324, 75: 0.379, 99: 0.37 } },
+  bacamarteiro: { id: 'bacamarteiro', nome: 'Pistoleiro', avancada: 'Xerife', tipo: 'pistola', vida: 1.172, defesa: 0.8, mana: 1, duelo: { 20: 0.368, 30: 0.367, 50: 0.359, 75: 0.336, 99: 0.337 } },
+  ventaneiro: { id: 'ventaneiro', nome: 'Arqueiro', avancada: 'Sentinela', tipo: 'arco', vida: 1.13, defesa: 0.83, mana: 1, duelo: { 20: 0.347, 30: 0.343, 50: 0.334, 75: 0.348, 99: 0.34 } },
+  ferrabras: { id: 'ferrabras', nome: 'Socador', avancada: 'Titã', tipo: 'soqueira', vida: 1.13, defesa: 1.02, mana: 1, duelo: { 20: 0.344, 30: 0.327, 50: 0.34, 75: 0.337, 99: 0.352 } },
+  vulto: { id: 'vulto', nome: 'Lâmina', avancada: 'Espectro', tipo: 'adaga', vida: 1.47, defesa: 0.87, mana: 1, duelo: { 20: 0.3, 30: 0.311, 50: 0.314, 75: 0.292, 99: 0.3 } },
 };
 
 // intervalo: segundos entre golpes com atributo 1. golpe: dano do ataque simples, em vezes o ataque.
 // principal e secundario somam no ataque; quem acelera todas é a agilidade. Mágico não erra e não dá crítico.
 export const TIPOS = {
   espada: { intervalo: 1.05, alcance: 1.6, golpe: 1, critico: 0, principal: 'forca', secundario: 'destreza' },
-  cajado: { intervalo: 1.2, alcance: 7, golpe: 0.95, critico: 0, principal: 'inteligencia', secundario: 'destreza', magico: true },
+  cajado: { duasMaos: true, intervalo: 1.2, alcance: 7, golpe: 0.95, critico: 0, principal: 'inteligencia', secundario: 'destreza', magico: true },
   pistola: { intervalo: 1, alcance: 6, golpe: 0.75, critico: 5, principal: 'destreza', secundario: 'sorte' },
-  arco: { intervalo: 1.05, alcance: 7, golpe: 1.3, critico: 0, principal: 'destreza', secundario: 'forca' },
+  arco: { duasMaos: true, intervalo: 1.05, alcance: 7, golpe: 1.3, critico: 0, principal: 'destreza', secundario: 'forca' },
   soqueira: { intervalo: 0.85, alcance: 1.4, golpe: 0.85, critico: 0, principal: 'forca', secundario: 'destreza' },
   adaga: { intervalo: 0.8, alcance: 1.4, golpe: 0.45, critico: 10, principal: 'forca', secundario: 'agilidade' },
 };
 
+export const duasMaos = (tipo) => !!TIPOS[tipo]?.duasMaos;
+
+export const RANKS = ['D', 'C', 'B', 'A', 'S']; // o rank de cada degrau
 const DEGRAUS = [{ nivel: NIVEL_DA_ESCOLHA, ataque: 5 }, { nivel: 20, ataque: 24 }, { nivel: 30, ataque: 55 }, { nivel: 42, ataque: 180 }, { nivel: 55, ataque: 420 }];
 const NOMES = {
   espada: ['Espada de Treino', 'Lâmina de Ferro', 'Espada do Ipê', 'Corta-Névoa', 'Aurora Partida'],
@@ -42,9 +45,45 @@ const idDe = (nome) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 // { 'espada-de-treino': { id, nome, tipo, degrau, nivel, ataque }, ... }
 export const ARMAS = Object.fromEntries(Object.entries(NOMES).flatMap(([tipo, nomes]) => nomes.map((nome, i) => {
   const id = idDe(nome);
-  return [id, { id, nome, tipo, degrau: i + 1, ...DEGRAUS[i], ...(tipo === 'espada' && i === 0 && { nivel: 1 }) }];
+  return [id, { id, nome, tipo, degrau: i + 1, rank: RANKS[i], ...DEGRAUS[i], ...(tipo === 'espada' && i === 0 && { nivel: 1 }) }];
 })));
 export const armaDe = (tipo, degrau) => Object.values(ARMAS).find((a) => a.tipo === tipo && a.degrau === degrau);
+
+// ---- Rank e nível ----
+// Cada nível pede um rank. Quem usa um rank abaixo do seu causa menos dano; arma de outra classe, menos ainda.
+export const degrauDoNivel = (nivel) => Math.max(1, DEGRAUS.filter((d) => d.nivel <= nivel).length);
+const POTENCIA = [1, 0.8, 0.65, 0.55, 0.45]; // por ranks abaixo do que o nível pede
+export function forcaDaArma(nivel, id, tipoDaClasse = ARMAS[id].tipo) {
+  const a = ARMAS[id], ideal = degrauDoNivel(nivel);
+  return { rank: a.rank, ideal: RANKS[ideal - 1], potencia: a.tipo === tipoDaClasse ? POTENCIA[Math.max(0, ideal - a.degrau)] : POTENCIA.at(-1) };
+}
+
+// ---- Flechas ----
+// Uma por golpe ou skill de dano do Arqueiro. A do rank do nível vale 1; as de baixo, menos; sem nenhuma, SEM_FLECHA.
+export const SEM_FLECHA = 0.6, FLECHA_CAI = { chance: 0.2, n: 15 };
+const FATOR_DA_FLECHA = [1, 0.9, 0.82, 0.76, 0.7];
+export const FLECHAS = Object.fromEntries(['Flecha de Bambu', 'Flecha de Ferro', 'Flecha de Pena Rubra', 'Flecha de Cipó', 'Flecha de Trovoada'].map((nome, i) => {
+  const id = idDe(nome);
+  return [id, { id, nome, degrau: i + 1, rank: RANKS[i], nivel: DEGRAUS[i].nivel, lote: 100, compra: [10, 20, 40, 80, 150][i] }];
+}));
+export const flechaDoNivel = (nivel) => Object.values(FLECHAS)[degrauDoNivel(nivel) - 1].id;
+export function flechaEmUso(mochila, nivel) {
+  const f = Object.values(FLECHAS).findLast((x) => x.nivel <= nivel && mochila[x.id] > 0);
+  return f ? { id: f.id, fator: FATOR_DA_FLECHA[degrauDoNivel(nivel) - f.degrau], quantas: mochila[f.id] } : { id: null, fator: SEM_FLECHA, quantas: 0 };
+}
+
+// ---- Bichinhos ----
+// de e ate: o valor no +0 e no +15 (o que ele é está em luta.js).
+const B = (id, nome, classe, de, ate) => [id, { id, nome, classe, de, ate }];
+export const BICHINHOS = Object.fromEntries([
+  B('galo-de-guerra', 'Galo de Guerra', 'montante', 0.06, 0.25), // ataque a mais por 8 s, a cada 30
+  B('coruja-lume', 'Coruja-Lume', 'tempestario', 0.02, 0.08), // SP de volta por monstro derrotado
+  B('mico-polvora', 'Mico Pólvora', 'bacamarteiro', 0.6, 2.2), // bomba a cada 8 s, em vezes o ataque
+  B('falcao-do-vento', 'Falcão do Vento', 'ventaneiro', 0.15, 0.45), // chance de deixar lento por 2 s
+  B('besouro-tambor', 'Besouro-Tambor', 'ferrabras', 0.01, 0.05), // velocidade a mais por soco seguido, até 5
+  B('gato-fumaca', 'Gato-Fumaça', 'vulto', 2, 5), // segundos escondido abaixo de 25% de vida, a cada 120 s
+]);
+export const valorDoBichinho = (id, mais) => BICHINHOS[id].de + (BICHINHOS[id].ate - BICHINHOS[id].de) * mais / 15;
 
 // Skill: { id, nome, classe, nivel, recarga (s), mana, alvo, golpes, dano (cada golpe, em vezes o ataque), alcance, raio, limite, estados }
 // alvo: um | frente (cone) | volta (em volta de si) | area (em volta do alvo) | linha | salta (de um para o outro) | si

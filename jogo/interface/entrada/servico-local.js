@@ -2,8 +2,7 @@
 import { CLASSES } from '../../regras/classes.js';
 import { erro, limparNome, lugaresDe, mesmoNome, problemaNoNome } from './regras.js';
 
-const LISTA = 'rpg-web.personagens', PROGRESSO = 'rpg-web.jogador'; // PROGRESSO: a chave usada por regras/jogador.js
-const caixa = (id) => `rpg-web.personagem.${id}.`;
+const PROGRESSO = 'rpg-web.jogador'; // a chave usada por regras/jogador.js
 const semConta = async () => { throw erro('sem-conta', 'Login e senha chegam quando o serviço de contas for ligado.'); };
 
 // Navegador que não deixa gravar: os personagens ficam na memória e somem ao fechar a página. Começa com o que ainda der para ler.
@@ -16,7 +15,9 @@ function noAparelho() {
   try { localStorage.setItem('rpg-web.teste', '1'); localStorage.removeItem('rpg-web.teste'); return localStorage; } catch { return naMemoria(); }
 }
 
-export function criarServicoLocal(guarda = noAparelho()) {
+// base: começo das chaves. O administrador usa outra, para os dois progressos nunca se misturarem.
+export function criarServicoLocal(guarda = noAparelho(), base = 'rpg-web') {
+  const LISTA = `${base}.personagens`, caixa = (id) => `${base}.personagem.${id}.`;
   const mexer = (fazer) => { try { return fazer(); } catch (e) { if (e.codigo) throw e; throw erro('sem-acesso', 'Não consegui guardar neste aparelho. Confira se o navegador está em modo privado.'); } };
   const gravar = (lista) => guarda.setItem(LISTA, JSON.stringify(lista));
   function ler() {
@@ -27,9 +28,9 @@ export function criarServicoLocal(guarda = noAparelho()) {
       return [];
     }
     // Quem já jogava antes desta tela não perde o que fez: o progresso vira o primeiro personagem.
-    const antigos = [PROGRESSO, `${PROGRESSO}.copia`].map((k) => [k, guarda.getItem(k)]).filter(([, t]) => t); // a cópia vai junto, para o caso de o principal não abrir
+    const antigos = [`${base}.jogador`, `${base}.jogador.copia`].map((k) => [k, guarda.getItem(k)]).filter(([, t]) => t); // a cópia vai junto, para o caso de o principal não abrir
     const j = antigos.map(([, t]) => { try { return JSON.parse(t); } catch { return null; } }).find(Boolean); if (!j) return [];
-    for (const [k, t] of antigos) guarda.setItem(caixa('antigo') + k, t);
+    for (const [k, t] of antigos) guarda.setItem(caixa('antigo') + k.replace(`${base}.jogador`, PROGRESSO), t);
     const lista = [{ id: 'antigo', nome: limparNome(j.nome) || 'Aventureiro', sexo: 'm', cabelo: j.aparencia?.cabelo ?? null, cor: j.aparencia?.cor ?? null }];
     gravar(lista); return lista;
   }

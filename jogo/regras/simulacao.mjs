@@ -1,5 +1,5 @@
 // Lutas de mentira, para medir tempo, vida perdida e XP por hora. Só os testes usam.
-import { CLASSES, NIVEL_DA_AVANCADA, NIVEL_DA_ESCOLHA, armaDe } from './classes.js';
+import { CLASSES, NIVEL_DA_AVANCADA, NIVEL_DA_ESCOLHA, armaDe, flechaDoNivel } from './classes.js';
 import * as P from './progresso.js';
 import * as L from './luta.js';
 import * as J from './jogador.js';
@@ -37,6 +37,7 @@ export function pronto(classe, nivel, mais = nivel >= 99 ? 7 : nivel >= 75 ? 5 :
     const { skills, umaPorVez } = JEITOS[jeito], fila = skills(J.skillsAbertas(j));
     while (J.pontosDeSkillLivres(j)) J.subirSkill(j, (umaPorVez ? fila.find((s) => J.nivelDaSkill(j, s.id) < 10) : fila.toSorted((a, b) => J.nivelDaSkill(j, a.id) - J.nivelDaSkill(j, b.id))[0]).id);
   }
+  if (classe === 'ventaneiro') j.mochila[flechaDoNivel(nivel)] = 1e9; // aljava cheia da flecha do nível
   return distribuir(j, JEITOS[jeito].pesos(PESOS[classe]));
 }
 

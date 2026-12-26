@@ -80,10 +80,12 @@ Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5
 - **Cortinas:** `#carregando` (com barra, `__aviso.abrir(frase)` até `__aviso.pronto()`) na primeira vez, `#troca` nas outras. As duas têm `z-index` 8, acima da entrada (7) e das telas (5).
 - **Mapa:** `jogo/mapas/<id>/<id>.js` exporta `criar<Id>(THREE)`. Portal para mapa sem arquivo avisa "Caminho em obras". Espécie de cova desconhecida ou `null` é ignorada; mapa sem nenhum bicho funciona como a cidade: skill é só visual. Fora da cidade, a altura do chão é guardada a cada meio quadradinho.
 - **Dano:** a conta sai no pedido; número, barra e queda esperam o `acerto` do efeito. `pendente` é o dano já feito que ainda não apareceu.
-- **Morador que abre tela:** campo `abre` em `moradores.js` (`aprimorador`, `guia` ou `teleporte`). `sozinha`: frases que ele troca em balão a cada 6 s, sem ninguém tocar; um por mapa.
+- **Morador que abre tela:** campo `abre` em `moradores.js` (`aprimorador`, `guia`, `teleporte`, `classes`, `loja` ou `bancada`). Em toda cidade: `classes` é o Mestre Tibério (`id: 'mestre'`), `loja` é Zeca Trigueiro e `bancada` é Torvaldo. `sozinha`: frases que ele troca em balão a cada 6 s, sem ninguém tocar; um por mapa.
 - **Progresso:** `j.cidade` é a cidade da região em que o jogador está; o jogo reabre nela. Sem o campo, ou com cidade que não existe, abre na Fronteira.
 - **Tamanho do monstro:** `altura` em `especies.js` manda no desenho, na sombra e na barra; `corpo` é o espaço que ele ocupa.
-- **Tela aberta** (mochila, atributos, escolha, Aprimorador, Modo teste): o mundo espera.
+- **Tela aberta** (mochila, skills, atributos, Mestre, loja, bancada, uso automático, Configurações, Aprimorador, Modo teste): o mundo espera.
+- **Borda direita e Menu:** Mochila, Skills e Person. são os balõezinhos (`borda`); o `menu` são as Configurações. Classe se escolhe e se evolui só no Mestre: subir de nível apenas avisa.
+- **Gráficos:** `lerAjustes().graficos` vai para `qualidade.mudar` na abertura e a cada `aoMudar`. O som dos ajustes ainda não tem quem toque.
 - **Ordem de desenho** (`renderOrder`): cenário 0, sombra e marca do destino 1, bonecos 2, prédio transparente 3. Efeitos e armas novos ficam entre 2 e 3.
 - **Boneco no chão:** o núcleo inclina `objeto` como o piso e o põe 0,08 acima de `altura`, porque ponte, cais e portões são desenhados até 0,1 acima dela.
 - **Morador que passeia** com figura igual à de um parado tem `rota`, uma lista de `pontos` longe dele.
@@ -192,15 +194,33 @@ Salvo em `j`: `avancada` (`true` ou `false`) e `skills` (`{ id: nível }`, só a
 
 | Peça | Uso |
 |---|---|
-| `interface.js` | `criarInterface({ jogador, usar, pode, resta, guardar, menu, falar, aoComecarAndar, aoSoltar })`; `encaixar(ids)` põe skills novas nos lugares livres |
+| `interface.js` | `criarInterface({ jogador, usar, pode, resta, guardar, borda, menu, aoMudar, usarItem, falar, aoComecarAndar, aoSoltar })`; `encaixar(ids)` põe skills novas nos lugares livres |
 | `placar.js` | `criarPlacar()`, depois da interface; `mostrar(j, lutador, agora)` |
-| `mochila.js`, `atributos.js`, `escolha.js` | `criarMochila({ jogador, equipar })`, `criarAtributos({ jogador, gastar })`, `criarEscolha({ escolher })`; todas com `abrir()`, `fechar()`, `aberto` |
+| `mochila.js`, `atributos.js`, `escolha.js` | `criarMochila({ jogador, equipar })`, `criarAtributos({ jogador, gastar })`, `criarMestre({ jogador, escolher, evoluir })`, `criarSkills({ jogador, subir, atalho })`, `criarLoja`, `criarBancada`, `criarAutomatico`; todas com `abrir()`, `fechar()`, `aberto` |
 | `luta.js` | `numero(x, y, texto, tipo)`; `criarBarraMonstro({ nome, nivel, chefe })`; `criarAvisosDeLuta({ voltar })` |
 | `modo-teste.js` | `criarModoTeste({ nivel, classe, pedras, armas })`, provisório |
 | `aprimorador.js` | `criarAprimorador({ jogador, avaliar, aprimorar, ponto, aoFechar })`; salvar logo depois de `aprimorar`, antes da cena |
 | `icones.js` | `iconeSkill(id)`; no ataque, `iconeSkill('ataque', tipoDaArma)` |
 
 **Itens:** `jogo/itens/itens.js` tem `ITENS` (`{ id, nome, tipo, descricao }`), `TIPOS` e `icone(id, lado)`, que devolve canvas. Os números de efeito ficam nas regras.
+
+## Bichinhos de companhia
+
+**Onde:** `jogo/bichinhos/`. `companheiro.js` só desenha e move; número, recarga e efeito são das regras (`docs/features/bichinhos/design.md`).
+
+| Peça | Uso |
+|---|---|
+| `BICHINHO_DA_CLASSE` | `{ idDaClasse: idDoBicho }`: `galo-de-guerra`, `coruja-lume`, `mico-polvora`, `falcao-do-vento`, `besouro-tambor`, `gato-fumaca`. Desocupado não tem |
+| `formaDoBichinho(mais)` | 0 filhote (+0 a +6), 1 crescido (+7 a +9), 2 desperto (+10 a +15) |
+| `await carregarCompanheiros(THREE)` | devolve `{ criar(id, { mais }) }`; `id` desconhecido dá erro |
+| `bicho.objeto` | pôr na cena (não dentro do boneco) |
+| `bicho.atualizar(dt, camera, dono, giro)` | a cada quadro. `dono` = `{ x, y, z, rumo }` do jogador (`y` é a altura do chão, ex.: `heroi.objeto.position.y`; `rumo` como `eu.rumo`); `giro` = `vista.giro`. Ele segue sozinho e salta junto em troca de mapa ou teleporte |
+| `bicho.nivel(mais)` | muda o contorno (a partir de +5) e, se for o caso, a forma; devolve a Promise da folha |
+| `bicho.habilidade()` | toca a animação curta uma vez; devolve `{ acertos: [segundos], dura }`, para a regra soltar o efeito junto |
+| `bicho.pronto`, `forma`, `usando` | folha carregada; forma na tela; animando |
+| `bicho.soltar()` | sai da cena e libera a folha (trocou de classe ou de personagem) |
+
+Folhas em `folhas/<id>-<forma>.webp` e `folhas/folhas.json`, geradas por `node jogo/bichinhos/ferramentas/gerar.mjs`. Prova com o dedo: `ferramentas/teste.html`.
 
 ## Entrada
 
@@ -219,3 +239,27 @@ Salvo em `j`: `avancada` (`true` ou `false`) e `skills` (`{ id: nível }`, só a
 **Sem conta:** `criarServicoLocal()`, de `servico-local.js`, tem `local: true` e troca o login por "Jogar neste aparelho". `servico.deposito(id)` é o depósito daquele personagem para `salvar(j, deposito)`, `recomecar(j, deposito)` e `abrir(deposito)`; nível e classe da lista vêm dali. O progresso antigo, de um jogador só, vira o primeiro personagem na primeira vez; o original fica onde estava. Se o navegador não deixa gravar, `temporario` é `true` e tudo fica na memória até fechar a página.
 
 **Nome do jogo:** `NOME_DO_JOGO`, em `regras.js`.
+
+## Equipamento, casas, rank, flechas, bichinhos e administrador (salvo versão 4)
+
+| Função | De | Uso |
+|---|---|---|
+| `equipamento(j)` | `regras/mochila.js` | `{ cabeca, armadura, calca, bota, maoDireita, maoEsquerda, asa, bichinho }`; vazio é `null`. Mão: `{ n, id, mais }`; com cajado ou arco, `maoEsquerda` é a mesma arma com `segunda: true` (desenhar apagada). Bichinho: `{ id, mais }`. Armadura e asa ainda não têm item |
+| `casas(j)` | `regras/mochila.js` | o que está guardado, fora o que está no corpo: `[{ tipo: 'arma' \| 'bichinho' \| 'item' \| 'pedra', id, mais, n, ns }]`; `n` é a quantidade da pilha e `ns` (só arma) os `n` para `equipar`/`venderArma`. Mesma arma com o mesmo + empilha |
+| `duasMaos(tipo)` | `regras/classes.js` | `true` para cajado e arco |
+| `ARMAS[id].rank` | `regras/classes.js` | `'D'`, `'C'`, `'B'`, `'A'` ou `'S'` |
+| `forcaDaArma(nivel, id)` | `regras/classes.js` | `{ rank, ideal, potencia }`; `ideal` é o rank que o nível pede e `potencia` (0,45 a 1) já entra no dano. Menor que 1: avisar na tela |
+| `FLECHAS[id]`, `flechaEmUso(j.mochila, j.nivel)` | `regras/classes.js` | `{ id, nome, rank, nivel, lote }` e `{ id, fator, quantas }` (`id: null`: sem flecha, dano 0,6). O gasto é automático, em `atacar` e `usarSkill`. O melhor rank que o nível deixa é usado |
+| `BICHINHOS[id]` | `regras/classes.js` | `{ id, nome, classe, de, ate }`, os mesmos ids de `jogo/bichinhos/folhas` |
+| `bichinhosDoJogador(j)` | `regras/bichinhos.js` | `[{ id, nome, mais, forma (0 filhote, 1 crescido, 2 desperto), ativo, pode }]` |
+| `ativarBichinho(j, id \| null)`, `subirBichinho(j, id)`, `ganharBichinho(j, id)` | `regras/bichinhos.js` | `{ ok, texto? }`; subir gasta 1 Esmeralda. Depois, `salvar` e `combate.mudou()` |
+| `criarAdministrador({ nome, sexo, cabelo, cor })` | `regras/admin.js` | jogador pronto, `j.admin === true`; salvar em depósito separado do jogo normal |
+| `trocarClasseLivre(j, classe)` | `regras/admin.js` | `{ ok, texto }`; só com `j.admin`. Depois, `salvar`, `combate.mudou()` e encaixar skills |
+
+Efeitos do bichinho são automáticos. No que `atacar` devolve pode vir `bomba` (dano do Mico, já somado em `dano`); em `usarSkill`, a bomba é um golpe a mais em `golpes`, com `bichinho: true`. O Gato usa o estado `invisivel`.
+
+Flechas: os 5 itens estão em `jogo/itens/` (tipo `flecha`); a loja vende em maços e não compra de volta.
+
+**Ligado no núcleo:** o bichinho ativo (`j.bichinho`) voa ao lado; `habilidade()` toca quando `lutador.recargas.bichinho` avança. A Mochila escolhe o ativo na aba Bichinhos.
+
+**Modo administrador:** existe só com `window.__admin === true`. As chaves salvas começam por `rpg-web.admin.` (`criarServicoLocal(undefined, 'rpg-web.admin')`), já há um personagem pronto, o Mestre Tibério troca de classe livre e Começar de novo refaz o administrador. `ferramentas/publicar.mjs <saida>` gera também `<saida>/admin/index.html` (com `<base href="../">`, mesmos arquivos); com `--admin`, o `index.html` principal já é o do administrador.

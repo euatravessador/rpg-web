@@ -13,14 +13,15 @@ export const PARADOS = [
   { id: 'guarda', nome: 'Caio', x: 70, z: 35, olha: S, falas: ['Placa laranja: monstros médios, do nível 7 ao 15.', 'Passe primeiro pelo portão de cima, o verde. Depois volte aqui.'] },
   { id: 'guarda', nome: 'Otávio', x: 9, z: 44, olha: SE, falas: ['Está vendo o X na placa? Não vá! Lá é do nível 22 ao 30.', 'Já vi gente forte sair por aqui e voltar correndo.'] },
   { id: 'cavaleiro', nome: 'Dom Valério', x: 61, z: 21, olha: SE, falas: ['O castelo está em reunião. Volte outro dia.', 'Uma boa lâmina brilha porque foi bem cuidada.'] },
-  { id: 'comerciante', nome: 'Zeca Trigueiro', x: 54, z: 53, olha: SE, falas: ['Fruta fresca! Colhida hoje, vendida hoje.', 'Pode olhar à vontade. Apertar o pêssego, não.'] },
+  { id: 'comerciante', nome: 'Zeca Trigueiro', x: 54, z: 53, olha: SE, abre: 'loja', falas: ['Fruta fresca! Colhida hoje, vendida hoje.', 'Pode olhar à vontade. Apertar o pêssego, não.'] },
   { id: 'moradora', nome: 'Lila', x: 44, z: 58, olha: S, falas: ['Tecido bom é aquele que aguenta chuva.', 'Hoje a feira está cheia. Adoro assim.'] },
   { id: 'sabio', nome: 'Mestre Anselmo', x: 30, z: 26, olha: S, falas: ['Toda arma guarda uma luz. Poucos sabem acordá-la.', 'Ouça o sino antes de sair da cidade.'] },
   { id: 'cacadora', nome: 'Capitã Iara', x: 43, z: 46, olha: S, abre: 'guia', falas: [], sozinha: ['Cuidado com os monstros lá fora!', 'Placa verde: monstros fáceis.', 'Placa laranja: médios.', 'Placa vermelha: difíceis.', 'Placa com X: não vá, eles são fortes demais!', 'Toque em mim para saber mais.'] },
+  { id: 'mestre', nome: 'Mestre Tibério', x: 40, z: 50, olha: SE, abre: 'classes', falas: ['Do nível 10 em diante eu mostro o seu caminho.', 'Todo grande guerreiro já foi um desocupado.'] },
   { id: 'teleporte', nome: 'Aurora', x: 41, z: 46, olha: S, abre: 'teleporte', falas: ['O mundo é maior que esta muralha. Quer ver?', 'Um passo de luz e você está em outra cidade.'] },
   { id: 'sabio', nome: 'Aprimorador', x: 45, z: 47, olha: SO, abre: 'aprimorador', falas: ['Mostre a arma. A luz dela quer sair.', 'Traga pedras e eu acordo a sua arma.'] },
   { id: 'aprendiz', nome: 'Nina', x: 39, z: 47, olha: SE, falas: ['Joguei uma moeda na fonte. Não conto o pedido!', 'Se você toca no chão, seus pés obedecem. Legal, né?'] },
-  { id: 'barbaro', nome: 'Torvaldo', x: 64, z: 40, olha: SO, falas: ['A forja está quente. Meu humor também.', 'Traga ferro bom que a gente conversa.'] },
+  { id: 'barbaro', nome: 'Torvaldo', x: 64, z: 40, olha: SO, abre: 'bancada', falas: ['A forja está quente. Meu humor também.', 'Traga ferro bom que a gente conversa.'] },
   { id: 'andarilho', nome: 'Sombra', x: 36, z: 51, olha: SE, falas: ['A taverna tem a melhor sopa. E os piores bancos.', 'Já vi estradas demais. Esta cidade é diferente.'] },
 ];
 

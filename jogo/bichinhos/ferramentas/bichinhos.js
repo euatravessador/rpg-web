@@ -32,7 +32,7 @@ const galo = {
   tintas: { e: '#2c1f28', b: '#fffdf2', i: '#e0693a', c: '#2c1f28' },
   olhos: { filhote: ['.eee.', 'ebbee', 'ebbee', 'eeebe', 'eeeee', '.eee.'], bravo: ['....ccc', '..ccccc', 'cccebbi', '.iieebi', '.iieeei', '..iiii.'] },
   montar(c, f, t) {
-    const bate = sen(t) * 0.12, C = mt(0, 36, 0, f ? -0.12 : 0), T = [[16, 15.5, 16], [15, 17, 15.5], [17, 19, 17]][f];
+    const bate = sen(t) * 0.28, C = mt(0, 36, 0, f ? -0.12 : 0), T = [[16, 15.5, 16], [15, 17, 15.5], [17, 19, 17]][f];
     c.bola(C, 0, 0, 0, ...T, (u, v) => (f ? 'pena' : v > 0.62 ? 'pinto2' : 'pinto'), { nu: 26, nv: 18 });
     const H = em(C, 0, [17, 25, 28][f], [7, 8, 9][f], f ? 0.12 : 0.02), hr = [14.5, 11.5, 12][f];
     if (f) { // gola de penas pontudas
@@ -90,7 +90,7 @@ const coruja = {
     c.par(H, [hr * 0.44, 1, hr * 0.92], [0.28, 0.06, 0.95], ['filhote', 'sabio', 'lume'][f]);
     for (const s of LADOS) { // orelhas de pena
       const n = [1, 2, 3][f]; for (let k = 0; k < n; k++) { const l = [9, 19, 27][f] * (1 - k * 0.22); c.lamina(H, [[s * (hr * 0.5 + k * 2), hr * 0.55, 1 - k * 2], [s * (hr * 0.72 + k * 5), hr * 0.62 + l * 0.6, -2 - k * 2], [s * (hr * 0.95 + k * 9), hr * 0.6 + l, -7 - k * 3]], 4.4, 1.8, (u, v) => (f === 2 && v > 0.6 ? 'lume' : v > 0.6 ? 'claro' : 'pena2')); }
-      const A = em(C, s * (T[0] - 3), [7, 9, 10][f], -4, 0, s * -0.22, s * sen(t) * 0.1);
+      const A = em(C, s * (T[0] - 3), [7, 9, 10][f], -4, 0, s * -0.22, s * sen(t) * 0.28);
       asa(c, A, s, [{ n: 4, comp: 17, larg: 5.4, a0: 0.9, a1: 2.5, pena: 'pena2', cobre: 'pena', braco: 'pena' }, { n: 6, comp: 42, larg: 6.6, a0: 0.5, a1: 2.4, tras: -0.15, pena: (u, v) => (v > 0.72 ? 'claro' : 'pena2'), cobre: 'pena', braco: 'pena' }, { n: 8, comp: 58, larg: 7.8, a0: 0.42, a1: 2.4, tras: -0.12, pena: (u, v) => (v > 0.8 ? 'lume2' : v > 0.56 ? 'lume' : v > 0.4 ? 'lume3' : 'pena2'), cobre: (u, v) => (v > 0.72 ? 'claro' : 'pena'), braco: 'pena' }][f]);
       const y = -T[1] + 1; garras(c, C, s * 6, y, 6, 5, 2, 'bico');
     }
@@ -127,7 +127,7 @@ const mico = {
     c.tubo(H, [[-3.4, -6.6, hr * 0.8 + 3.8], [0, -7.8, hr * 0.8 + 4.4], [3.6, -6.2, hr * 0.8 + 3.8]], 0.7, 'bomba', { nu: 6, dorso: () => V(0, 1, 0) }); // sorriso torto
     c.par(H, [hr * 0.5, 0.2, hr * 0.84], [0.36, 0.06, 0.95], f ? 'sapeca' : 'filhote');
     for (const s of LADOS) if (!f) { c.bola(H, s * hr * 0.98, 3, -1, 3, 5, 5, 'pelo'); c.bola(H, s * hr * 1.08, 3, 0.6, 1.8, 3.2, 3.2, 'focinho'); }
-    const bomba = (M, x, y, z, r, k = 0) => { const P = em(M, x, y, z); c.bola(P, 0, 0, 0, r, r, r, 'bomba', { nu: 22, nv: 16, tipo: 'metal' }); c.tubo(P, [[0, r * 0.8, 0], [0, r * 1.18, 0]], r * 0.36, 'bomba2', { tipo: 'metal', e0: 0 }); c.tubo(P, [[0, r * 1.1, 0], [r * 0.25, r * 1.5, 0], [r * 0.6, r * 1.65, 0]], 1.1, 'corda', { nu: 8 }); for (let q = 0; q < 5; q++) { const a = q / 5 * TAU + t * 2; chama(c, P, [r * 0.6, r * 1.65, 0], [Math.sin(a), Math.cos(a) + 0.2, 0.2], [0, 0, 1], r * 0.62, r * 0.17, ['miolo', 'fogo'], t, q + k); } };
+    const bomba = (M, x, y, z, r, k = 0) => { const P = em(M, x, y, z); c.bola(P, 0, 0, 0, r, r, r, 'bomba', { nu: 22, nv: 16, tipo: 'metal' }); c.tubo(P, [[0, r * 0.8, 0], [0, r * 1.18, 0]], r * 0.36, 'bomba2', { tipo: 'metal', e0: 0 }); c.tubo(P, [[0, r * 1.1, 0], [r * 0.25, r * 1.5, 0], [r * 0.6, r * 1.65, 0]], 1.1, 'corda', { nu: 8 }); for (let q = 0; q < 5; q++) { const a = (q + t) / 5 * TAU; chama(c, P, [r * 0.6, r * 1.65, 0], [Math.sin(a), Math.cos(a) + 0.2, 0.2], [0, 0, 1], r * 0.62, r * 0.17, ['miolo', 'fogo'], t, q + k); } };
     const braco = (a, b, m) => { c.tubo(C, [a, b, m], (v) => 3.8 - v * 0.8, 'pelo'); c.bola(C, ...m, 3.6, 3.4, 3.6, 'cara', { nu: 12, tipo: 'pele' }); };
     const foguete = (M, l, r) => { c.tubo(M, [[0, 0, -l], [0, 0, l * 0.72]], r, (u, v) => (Math.floor(v * 6) % 2 ? 'lona' : 'lona2'), { nu: 20, nv: 24, e0: 0, e1: 0 }); c.tubo(M, [[0, 0, l * 0.7], [0, 0, l * 1.2]], (v) => r * 1.12 * (1 - v) + 0.3, 'ouro', { nu: 18, tipo: 'metal', e0: 0, e1: 0 }); c.tubo(M, [[0, 0, -l * 1.1], [0, 0, -l * 0.92]], r * 0.86, 'aco2', { tipo: 'metal', e0: 0, e1: 0 }); for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; c.lamina(M, [[Math.sin(a) * r * 0.8, Math.cos(a) * r * 0.8, -l * 0.4], [Math.sin(a) * r * 1.8, Math.cos(a) * r * 1.8, -l * 0.9], [Math.sin(a) * r * 2.1, Math.cos(a) * r * 2.1, -l * 1.25]], r * 0.7, 1, 'aco', { tipo: 'metal', dorso: () => V(Math.cos(a), -Math.sin(a), 0) }); } for (const [x, y, k] of [[0, 0, 1], [r * 0.4, 0, 2], [-r * 0.4, 0, 3]]) chama(c, M, [x, y, -l], [x * 0.03, 0, -1], [0, 1, 0], l * (k === 1 ? 1.25 : 0.85), r * (k === 1 ? 0.9 : 0.55), ['miolo', 'miolo', 'fogo', 'brasa'], t, k); };
     if (f === 0) { // agarrado numa bomba do tamanho dele
@@ -171,9 +171,9 @@ const falcao = {
       c.tubo(C, [[-10, 9, 12], [0, 2, 21], [10, 9, 12]], (v) => [1.6, 4 + Math.sin(v * Math.PI) * 3], (u, v) => (Math.abs(v - 0.5) < 0.12 ? 'ouro' : 'prata'), { nv: 24, tipo: 'metal', dorso: () => V(0, 1, 0.3) });
     }
     for (const s of LADOS) {
-      const A = em(C, s * (T[0] - 3), 6, 0, [0, -0.35, -0.3][f], s * -0.12, s * sen(t) * 0.1);
+      const A = em(C, s * (T[0] - 3), 6, 0, [0, -0.35, -0.3][f], s * -0.12, s * sen(t) * 0.28);
       asa(c, A, s, [{ n: 4, comp: 18, larg: 5.2, a0: 0.75, a1: 2.3, pena: 'pena2', cobre: 'pena', braco: 'pena' }, { n: 7, comp: 50, larg: 5.8, a0: 0.62, a1: 2.3, pena: (u, v) => (v > 0.72 ? 'risca' : 'pena2'), cobre: 'pena', braco: 'pena', tras: -0.5 }, { n: 8, comp: 64, larg: 6.8, a0: 0.38, a1: 1.75, pena: (u, v) => (v > 0.78 ? 'vento2' : v > 0.5 ? 'vento' : 'pena2'), cobre: 'pena', braco: 'prata', tras: -0.4 }][f]);
-      if (f === 2) asa(c, em(C, s * (T[0] - 4), -4, -8, -0.3, s * 0.3, s * sen(t + 0.25) * 0.1), s, { n: 5, comp: 40, larg: 6, a0: 1.5, a1: 2.75, pena: (u, v) => (v > 0.55 ? 'vento2' : 'vento'), cobre: 'pena2', braco: 'pena2', tras: -0.4 }); // segundo par de asas, só de vento
+      if (f === 2) asa(c, em(C, s * (T[0] - 4), -4, -8, -0.3, s * 0.3, s * sen(t + 0.25) * 0.26), s, { n: 5, comp: 40, larg: 6, a0: 1.5, a1: 2.75, pena: (u, v) => (v > 0.55 ? 'vento2' : 'vento'), cobre: 'pena2', braco: 'pena2', tras: -0.4 }); // segundo par de asas, só de vento
       garras(c, C, s * 5.5, -T[1] + 1, f ? 2 : 5, f ? 7.5 : 5, 2, 'perna');
     }
     for (const k of f ? [-2, -1, 0, 1, 2] : [-1, 0, 1]) { const l = [13, 27, 34][f]; c.lamina(C, [[k * 2.4, -2, -T[2] + 4], [k * 4.5, -4, -T[2] - l * 0.5], [k * 7, -7, -T[2] - l]], 4.6, 1.4, (u, v) => (v > 0.84 ? 'claro' : v > 0.68 ? 'pena2' : 'pena')); }
@@ -210,7 +210,7 @@ const besouro = {
     for (const s of LADOS) {
       const E = em(C, s * 3, 9, 7, 0.35 * f, -s * abre, s * abre * 0.75), l = [24, 32, 40][f];
       c.m.grade(22, 16, (u, v, r) => { const a = (u - 0.5) * Math.PI, w = Math.sin(Math.min(1, v * 0.86 + 0.14) * Math.PI) ** 0.6; r.set(s * (6 + Math.sin(a) * [10, 9.5, 12][f] * w + 3), Math.cos(a) * 7.5 * w + 1, -v * l).applyMatrix4(E); }, { mat: (u, v) => (f === 2 && (u < 0.1 || u > 0.9 || Math.abs(v - 0.3) < 0.05) ? 'ouro' : (u - 0.35) ** 2 + (v - 0.35) ** 2 < 0.02 ? 'brilho' : 'casca'), tipo: 'metal' });
-      for (const [k, a] of (f === 2 ? [[0, 0.5], [1, 1.35]] : [[0, 0.95]])) { const g = [24, 40, 56][f] * (k ? 0.8 : 1), A = em(C, s * 7, 7, -5, -0.3, s * 0.35, s * sen(t + k * 0.3) * 0.14), dx = s * Math.sin(a), dy = Math.cos(a); c.tubo(A, [[0, 0, 0], [dx * g * 0.5, dy * g * 0.5 + 3, -g * 0.15], [dx * g, dy * g, -g * 0.4]], (v) => [Math.sin(Math.min(1, v * 0.8 + 0.12) * Math.PI) ** 0.8 * g * 0.2 + 0.4, 0.8], (u, v) => (Math.abs(((u * 4) % 1) - 0.5) < 0.1 || v < 0.1 ? 'couro2' : 'asa'), { nu: 24, nv: 20, tipo: 'pele', dorso: () => V(0, 0.2, 1), e1: 0.2 }); }
+      for (const [k, a] of (f === 2 ? [[0, 0.5], [1, 1.35]] : [[0, 0.95]])) { const g = [24, 40, 56][f] * (k ? 0.8 : 1), A = em(C, s * 7, 7, -5, -0.3, s * 0.35, s * sen(t + k * 0.3) * 0.3), dx = s * Math.sin(a), dy = Math.cos(a); c.tubo(A, [[0, 0, 0], [dx * g * 0.5, dy * g * 0.5 + 3, -g * 0.15], [dx * g, dy * g, -g * 0.4]], (v) => [Math.sin(Math.min(1, v * 0.8 + 0.12) * Math.PI) ** 0.8 * g * 0.2 + 0.4, 0.8], (u, v) => (Math.abs(((u * 4) % 1) - 0.5) < 0.1 || v < 0.1 ? 'couro2' : 'asa'), { nu: 24, nv: 20, tipo: 'pele', dorso: () => V(0, 0.2, 1), e1: 0.2 }); }
       // patas; nas formas grandes a da frente é punho
       for (const [k, z] of [[0, 9], [1, 1], [2, -7]]) { const x = s * (T[0] - 3); if (k === 0 && f) { const m = [s * (T[0] + 9 + f * 2), -7 + (s > 0 ? 9 : 0) * f, 24 + (s > 0 ? 6 : 0)]; c.tubo(C, [[x, -5, z], [s * (T[0] + 9), -10, z + 6], m], 3.2, 'preto', { tipo: 'couro' }); c.bola(C, ...m, 6.4 + f * 1.4, 6 + f * 1.4, 6.8 + f * 1.4, (u, v) => (v > 0.42 && v < 0.58 ? 'ouro' : f === 2 ? 'casca' : 'luva'), { nu: 18, tipo: 'metal' }); if (f === 2) for (const q of [-1, 0, 1]) c.tubo(C, [[m[0] + q * 4.4, m[1] + 1, m[2] + 6], [m[0] + q * 5, m[1] + 1, m[2] + 12.5]], (v) => 2.3 * (1 - v) + 0.2, 'ouro', { nu: 8, nv: 6, tipo: 'metal' }); } else c.tubo(C, [[x, -8, z], [s * (T[0] + 5), -11, z + 1], [s * (T[0] + 3), -19 - f * 2, z + 3]], (v) => 2.4 - v * 1.2, 'preto', { nu: 8, tipo: 'couro' }); }
     }

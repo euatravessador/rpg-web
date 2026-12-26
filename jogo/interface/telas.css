@@ -196,3 +196,5 @@ html.em-pe #area { top: calc(var(--rc) + 152px); max-width: calc(100% - 140px); 
 #viagem .nome { font-size: 18px; line-height: 1.2; font-weight: 700; } #viagem small { display: block; font-size: 13px; line-height: 1.3; font-weight: 500; color: #465067; } #viagem .pede { color: #7d5148; }
 #viagem .fechada { background: #d9d3c4a0; } #viagem .selo { flex: none; max-width: 92px; text-align: center; font-size: 14px; line-height: 1.15; font-weight: 700; color: #465067; } #viagem .recado { color: #20704a; }
 .deitado #viagem > .folha { max-width: 700px; } .deitado #viagem .rola { display: grid; grid-template-columns: 1fr 1fr; }
+#mochila .abas { gap: 4px; } #mochila .abas .aba { flex: 1 0 auto; padding: 0 3px; font-size: 13px; } /* cinco abas cabem em 390 */
+#mochila .linha.arma .quadro:not(:has(canvas)) { display: grid; place-items: center; font-size: 26px; font-weight: 800; color: #8a7a54; } /* bichinho: a inicial */

@@ -16,13 +16,14 @@ export function criarLoja({ jogador, comprar, vender, venderArma }) {
   function dizer(r) { q('.recado').textContent = r?.texto ?? ''; q('.recado').classList.toggle('bom', !!r?.ok); }
   function montar() { pergunta.hidden = true; ver(aba); }
   function fazer(r) { mostrar(); dizer(r); }
+  const vendaveis = (j, de) => meus(j, de).filter((id) => PRECOS[id].venda); // flecha não se vende
   const custo = (id) => (ehItem(id) ? PRECOS[id] : precoDaArma(id)).compra, ganho = (id) => PRECOS[id].venda;
   function linha(id, preco, nota) { // item em linha, com preço
     const b = el('linha produto', '', 'button'), texto = el('texto'); texto.append(el('nome', ITEM[id].nome, 'span'), el('nota', nota, 'small')); b.append(desenhoDoItem(id), texto, moeda(preco)); return b;
   }
   function mostrar() {
     const j = jogador(); bolso.replaceChildren(moeda(j.patacas)); q('.rola').className = 'rola produtos'; q('.ficha-item').hidden = true;
-    q('.varios').hidden = aba !== 'vender' || meus(j).length < 2; q('.varios').textContent = marcados ? 'Cancelar' : 'Vender vários de uma vez';
+    q('.varios').hidden = aba !== 'vender' || vendaveis(j).length < 2; q('.varios').textContent = marcados ? 'Cancelar' : 'Vender vários de uma vez';
     if (aba === 'armas') armas(j); else if (marcados) varios(j); else itens(j);
   }
   function armas(j) {
@@ -40,10 +41,10 @@ export function criarLoja({ jogador, comprar, vender, venderArma }) {
     }));
   }
   function itens(j) {
-    const lista = q('.rola'), ficha = q('.ficha-item'), comprando = aba === 'comprar', ids = comprando ? LOJA : meus(j); if (!ids.includes(escolhido)) escolhido = null;
+    const lista = q('.rola'), ficha = q('.ficha-item'), comprando = aba === 'comprar', ids = comprando ? LOJA : vendaveis(j); if (!ids.includes(escolhido)) escolhido = null;
     lista.replaceChildren(...(ids.length ? ids.map((id) => {
       let b;
-      if (ehItem(id)) b = linha(id, comprando ? custo(id) : ganho(id), `Você tem ${conta(quantos(j, id))}`);
+      if (ehItem(id)) b = linha(id, comprando ? custo(id) : ganho(id), `${PRECOS[id].lote ? `Maço de ${PRECOS[id].lote} · ` : ''}Você tem ${conta(quantos(j, id))}`);
       else { b = el('', '', 'button'); b.append(...linhaDaArma({ id, mais: 0 }, j).childNodes, moeda(custo(id))); b.className = 'linha produto arma'; }
       if (comprando) b.classList.toggle('caro', custo(id) > j.patacas); b.classList.toggle('escolhida', id === escolhido); b.setAttribute('aria-pressed', id === escolhido);
       b.addEventListener('click', () => { escolhido = id === escolhido ? null : id; dizer(); mostrar(); }); return b;
@@ -60,7 +61,7 @@ export function criarLoja({ jogador, comprar, vender, venderArma }) {
   // ---- Vários de uma vez: marca as pilhas, confere o total e confirma ----
   const total = (j) => [...marcados].reduce((s, id) => s + quantos(j, id) * ganho(id), 0);
   function varios(j) {
-    const ids = meus(j), materiais = meus(j, 'materiais'), todos = materiais.length > 0 && materiais.every((id) => marcados.has(id)), ficha = q('.ficha-item');
+    const ids = vendaveis(j), materiais = vendaveis(j, 'materiais'), todos = materiais.length > 0 && materiais.every((id) => marcados.has(id)), ficha = q('.ficha-item');
     q('.rola').replaceChildren(...ids.map((id) => {
       const n = quantos(j, id), b = linha(id, n * ganho(id), `${conta(n)} por ${conta(ganho(id))} cada`), sim = marcados.has(id); b.prepend(el('marca', sim ? '✓' : '', 'i')); b.classList.toggle('escolhida', sim); b.setAttribute('aria-pressed', sim);
       b.addEventListener('click', () => { if (!marcados.delete(id)) marcados.add(id); mostrar(); }); return b;

@@ -21,10 +21,10 @@ export function criarAchados(THREE, cena, pegar) {
   function tirar(a) { cena.remove(a.objeto); chao = chao.filter((b) => b !== a); }
   return {
     get todos() { return chao; },
-    soltar({ tipo, id, mais }, x, z, y) {
+    soltar({ tipo, id, mais, n }, x, z, y) {
       const d = desenho(tipo, id), objeto = new THREE.Group(), figura = new THREE.Sprite(d.figura), luz = new THREE.Mesh(anel, d.luz);
       figura.center.set(0.5, 0); figura.scale.setScalar(TAM[tipo]); figura.renderOrder = 2; luz.renderOrder = 1; luz.position.y = 0.05;
-      objeto.add(luz, figura); objeto.position.set(x, y, z); cena.add(objeto); chao.push({ tipo, id, mais, x, z, objeto, figura, luz, idade: 0 });
+      objeto.add(luz, figura); objeto.position.set(x, y, z); cena.add(objeto); chao.push({ tipo, id, mais, n, x, z, objeto, figura, luz, idade: 0 });
     },
     atualizar(dt, jogador) {
       tempo += dt;

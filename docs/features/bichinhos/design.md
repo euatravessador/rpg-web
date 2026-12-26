@@ -38,3 +38,6 @@ Uma por classe, dada na praça da cidade principal. Pede 4 itens comuns, 50 de c
 
 ## History
 - 2026-12-25: criado com as escolhas do dono.
+
+## Como ficou nas regras (26/12)
+Valores em linha reta do +0 ao +15. [ASSUMPTION]: lentidão do Falcão de 30%; o Besouro zera 3 s sem soco; o Gato não é revelado pelos golpes do próprio jogador. Falta a missão: por enquanto só o administrador tem bichinho.

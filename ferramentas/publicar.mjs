@@ -1,15 +1,16 @@
-// Gera a versão para publicar: node ferramentas/publicar.mjs <pasta de saída>
+// Gera a versão para publicar: node ferramentas/publicar.mjs <pasta de saída> [--admin]
+// Sai o jogo e, em <saida>/admin/, o link do administrador (usa os mesmos arquivos). Com --admin, o próprio index.html é o do administrador.
 // Junta o código em jogo.js e os arquivos pequenos em pacote.json, para o celular baixar poucas coisas.
 // Precisa de esbuild; aponte com ESBUILD=/caminho/node_modules/esbuild/lib/main.js se não estiver instalado aqui.
 import fs from 'node:fs'; import path from 'node:path';
 const { build } = await import(process.env.ESBUILD ?? 'esbuild');
-const J = path.resolve(import.meta.dirname, '../jogo'), S = path.resolve(process.argv[2] ?? 'publicado');
+const J = path.resolve(import.meta.dirname, '../jogo'), args = process.argv.slice(2), soAdmin = args.includes('--admin'), S = path.resolve(args.find((a) => a !== '--admin') ?? 'publicado');
 fs.rmSync(S, { recursive: true, force: true }); fs.mkdirSync(S, { recursive: true });
 await build({ entryPoints: [J + '/nucleo/principal.js'], outfile: S + '/jogo.js', bundle: true, format: 'esm', target: 'safari16', minify: true, legalComments: 'none',
   alias: { three: J + '/vendor/three/three.module.js' },
   plugins: [{ name: 'addons', setup(b) { b.onResolve({ filter: /^three\/addons\// }, a => ({ path: J + '/vendor/three/addons/' + a.path.slice(13) })); } }] });
 const pacote = [], folhasDeEstilo = ['nucleo/estilo.css', 'interface/interface.css', 'interface/telas.css', 'interface/aprimorador.css', 'interface/entrada/entrada.css'];
-for (const [de, para] of [['personagem/corpo/folhas', 'folhas'], ['monstros/folhas', 'folhas'], ['mapas/capital/modelos', 'modelos']]) {
+for (const [de, para] of [['personagem/corpo/folhas', 'folhas'], ['monstros/folhas', 'folhas'], ['bichinhos/folhas', 'folhas'], ['mapas/capital/modelos', 'modelos']]) {
   fs.mkdirSync(`${S}/${para}`, { recursive: true });
   for (const f of fs.readdirSync(`${J}/${de}`)) {
     if (fs.existsSync(`${S}/${para}/${f}`) || pacote.some((p) => p.nome === `${para}/${f}`)) throw new Error(`dois arquivos com o mesmo nome: ${para}/${f}`);
@@ -48,6 +49,8 @@ h = troca(h, '<script type="module" src="./nucleo/principal.js"', `<script>
 })();
 </script>
 <script type="module" src="./jogo.js"`);
-fs.writeFileSync(S + '/index.html', h);
+const comoAdmin = (base) => troca(h, '<meta charset="utf-8">', `<meta charset="utf-8">\n${base}<script>window.__admin = true;</script>`);
+fs.writeFileSync(S + '/index.html', soAdmin ? comoAdmin('') : h);
+if (!soAdmin) { fs.mkdirSync(S + '/admin'); fs.writeFileSync(S + '/admin/index.html', comoAdmin('<base href="../">\n')); }
 let total = 0; const lista = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach(e => { const p = d + '/' + e.name; if (e.isDirectory()) return lista(p); const n = fs.statSync(p).size; total += n; console.log(path.relative(S, p), (n / 1024).toFixed(0) + ' KB'); });
 lista(S); console.log('total', (total / 1048576).toFixed(1), 'MB');

@@ -32,7 +32,7 @@ const deChefe = {};
 console.log('\nChefe             jogador  tempo por classe, em minutos, e frascos de vida e SP');
 for (const [chefe, n, nc, mais, frasco, min, max] of CHEFES) {
   const l = SEIS.map((c) => {
-    const lutas = Object.keys(JEITOS).map((k) => { const j = pronto(c, n, mais, k); j.mochila = { [`frasco-de-vida-${frasco}`]: 1e6, [`frasco-de-sp-${frasco}`]: 1e6 }; j.auto = { vida: { ligado: true, porcento: 50, item: null }, sp: { ligado: true, porcento: 20, item: null } }; return media(j, P.fichaDeChefe(nc), 6, { pausa: 120, max: 1800 }); });
+    const lutas = Object.keys(JEITOS).map((k) => { const j = pronto(c, n, mais, k); Object.assign(j.mochila, { [`frasco-de-vida-${frasco}`]: 1e6, [`frasco-de-sp-${frasco}`]: 1e6 }); j.auto = { vida: { ligado: true, porcento: 50, item: null }, sp: { ligado: true, porcento: 20, item: null } }; return media(j, P.fichaDeChefe(nc), 6, { pausa: 120, max: 1800 }); });
     return Object.fromEntries(['segundos', 'perdida', 'quedas', 'frascos'].map((k) => [k, med(lutas.map((x) => x[k]))]));
   });
   deChefe[n] = l;
@@ -74,8 +74,8 @@ for (const [c, skill] of [['montante', null], ['tempestario', null], ['ferrabras
   assert.ok(L.velocidadeDaAcao(l, 0) <= 2.5 + 1e-9);
 }
 
-// Passam por pouco da meta e ficam assim por enquanto (26/12/2026). Qualquer outra falha derruba o teste.
-const ACEITAS = ['Nível 20, comum, Arqueiro: vida', 'Duelo 20, Arqueiro: vence só 27% contra Feiticeiro', 'Duelo 75, Feiticeiro: vence só 22% contra Socador', 'Duelo 99, Feiticeiro: vence só 29% contra Socador', 'Duelo 99, Socador: vence só 27% contra Arqueiro'];
+// Exceções que passam por pouco da meta e o diretor aceitou. Hoje não há nenhuma.
+const ACEITAS = [];
 const aceita = (f) => ACEITAS.some((a) => f.startsWith(a)), conhecidas = falhas.filter(aceita), novas = falhas.filter((f) => !aceita(f));
 if (conhecidas.length) console.log(`\nFora da meta, já conhecidas:\n  ${conhecidas.join('\n  ')}`);
 if (novas.length) { console.log(`\nFORA DA META (${novas.length}):\n  ${novas.join('\n  ')}`); process.exitCode = 1; } else console.log('\nNada novo fora das metas.');

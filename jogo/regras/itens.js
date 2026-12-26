@@ -1,6 +1,6 @@
 // Mochila, comida, frascos, loja e bancada. Nome e desenho de cada item ficam em jogo/itens/itens.js, pelo mesmo id.
 // `agora` é o relógio do jogo em segundos, o mesmo de luta.js.
-import { ARMAS } from './classes.js';
+import { ARMAS, FLECHAS, FLECHA_CAI } from './classes.js';
 import { ganharArma } from './jogador.js';
 import { porEstado, valorDoEstado } from './luta.js';
 
@@ -27,7 +27,8 @@ export const EFEITOS = {
 
 // ---- Mochila ----
 export const quantos = (j, id) => (Object.hasOwn(j.mochila, id) ? j.mochila[id] : 0);
-export function guardar(j, id, n = 1) { if (!tem(PRECOS, id) || !inteiro(n)) throw new Error(`item inválido: ${id} ${n}`); j.mochila[id] = quantos(j, id) + n; }
+// Sem n: um, ou o punhado de flechas que cai no chão.
+export function guardar(j, id, n = tem(FLECHAS, id) ? FLECHA_CAI.n : 1) { if (!tem(PRECOS, id) || !inteiro(n)) throw new Error(`item inválido: ${id} ${n}`); j.mochila[id] = quantos(j, id) + n; }
 function gastar(j, id, n = 1) { if (!(j.mochila[id] -= n)) delete j.mochila[id]; }
 
 // ---- Usar ----
@@ -65,7 +66,10 @@ export function usarAutomatico(j, l, agora) {
 // ---- Preços e loja, em patacas ----
 // compra: só do que a loja vende. venda: o que ela paga.
 const P = (venda, compra = null) => ({ compra, venda });
+// Flecha se compra em maços de `lote` e não se vende de volta.
+const FLECHAS_NA_LOJA = Object.fromEntries(Object.values(FLECHAS).map((f) => [f.id, { compra: f.compra, venda: 0, lote: f.lote }]));
 export const PRECOS = {
+  ...FLECHAS_NA_LOJA,
   caju: P(2, 6), goiaba: P(3, 10), jabuticaba: P(5), 'pao-de-queijo': P(8), pamonha: P(15), moqueca: P(28),
   rapadura: P(4, 14), 'guarana-em-po': P(9), 'cafe-coado': P(16),
   'frasco-de-vida-pequeno': P(8, 30), 'frasco-de-vida-medio': P(18, 75), 'frasco-de-vida-grande': P(40),
@@ -89,12 +93,12 @@ export function comprar(j, id, n = 1) {
   const arma = tem(ARMAS, id), custa = (arma ? precoDaArma(id) : PRECOS[id]).compra * n;
   if (j.patacas < custa) return nao('patacas', `Faltam ${custa - j.patacas} patacas`);
   j.patacas -= custa;
-  if (arma) for (let i = 0; i < n; i++) ganharArma(j, id); else guardar(j, id, n);
+  if (arma) for (let i = 0; i < n; i++) ganharArma(j, id); else guardar(j, id, n * (PRECOS[id].lote ?? 1));
   return { ok: true, texto: `Comprou por ${custa} patacas`, patacas: -custa };
 }
 export function vender(j, id, n = 1) {
   if (!inteiro(n) || quantos(j, id) < n) return nao('sem-item', 'Você não tem tudo isso');
-  if (!tem(PRECOS, id)) return nao('nao-compra', 'A loja não compra isso');
+  if (!PRECOS[id]?.venda || !tem(PRECOS, id)) return nao('nao-compra', 'A loja não compra isso');
   const ganha = PRECOS[id].venda * n;
   gastar(j, id, n); j.patacas += ganha;
   return { ok: true, texto: `Vendeu por ${ganha} patacas`, patacas: ganha };

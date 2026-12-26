@@ -1,5 +1,5 @@
 // O que cada monstro solta. `sorte` é uma função de 0 a 1 (sem o 1), sorteada uma vez para cada coisa.
-import { CLASSES, armaDe } from './classes.js';
+import { CLASSES, FLECHA_CAI, armaDe, flechaDoNivel } from './classes.js';
 import { PEDRAS } from './aprimorar.js';
 import { valorDoEstado } from './luta.js';
 
@@ -52,6 +52,8 @@ export function sortearQuedas({ id, nivel, chefe }, l, sorte) {
   const vezes = (l.ficha.queda ?? 1) * (1 + valorDoEstado(l, 'lamparina', l.relogio)), tipo = CLASSES[l.ficha.classe].tipo;
   for (const [item, chance] of itens) if (sorte() < chance * vezes) cai.push({ tipo: 'item', id: item });
   for (const p of [PEDRAS.bless, PEDRAS.soul]) if (nivel >= p.nivel && sorte() < (chefe ? p.chefe : p.cai)) cai.push({ tipo: 'pedra', id: p.id });
+  // Arqueiro acha flechas do nível do monstro; o chefe sempre larga.
+  if (tipo === 'arco' && sorte() < (chefe ? 1 : FLECHA_CAI.chance * vezes)) cai.push({ tipo: 'item', id: flechaDoNivel(nivel), n: FLECHA_CAI.n });
   if (!chefe) { if (sorte() < ARMA_COMUM * vezes) cai.push({ tipo: 'arma', id: armaDe(tipo, arma).id }); return cai; }
   for (const chance of r.esmeraldas) if (sorte() < chance) cai.push({ tipo: 'pedra', id: 'esmeralda' }); else break;
   const melhor = sorte() < ARMA_CHEFE * vezes, [de, ate] = r.mais ?? [0, 0]; // chefe sempre larga arma: às vezes a melhor, senão a comum da região

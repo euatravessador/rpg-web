@@ -51,7 +51,12 @@ const pinhao = (x, y, a) => mover([p('M0 -12Q6 -8 6.500 1Q6 10 0 12.500Q-6 10 -6
 const graozinho = (x, y, r) => [p(bola(x, y, r), 'iTomate'), p(bola(x + 0.6, y - 0.4, r * 0.66), 'iPeixe', 'redondo', { linha: 0 }), enf(bola(x + 0.9, y - 0.4, r * 0.36), 'iNegro')]; // guaraná aberto, parece um olho
 const roseta = (x, y, r) => [enf(bola(x, y, r, r * 0.85), 'iRoseta'), enf(bola(x + 0.2, y + 0.1, r * 0.45, r * 0.4), 'iRapa')];
 
+// ponta, haste e penas, deitada em diagonal
+const flecha = (haste, ponta, pluma) => mover([p(tira([[-16, 0], [13, 0]], [2.6, 2.6]), haste), p('M11 -6L21 0L11 6L13.500 0Z', ponta, 'fio'), ...[-1, 1].map((s) => p([[-12, s], [-17, s * 7], [-22, s * 7], [-18, s]], pluma, 'fio'))], -0.75);
+
 export default {
+  'flecha-de-bambu': () => flecha('iRapa', 'iPedra', 'iVerde'), 'flecha-de-ferro': () => flecha('escura', 'iVidro', 'iCreme'), 'flecha-de-pena-rubra': () => flecha('iRapa', 'iPedra', 'iRubra'),
+  'flecha-de-cipo': () => flecha('iVerdeEsc', 'cobre', 'iVerde'), 'flecha-de-trovoada': () => flecha('escura', 'ouro', 'iBrisa'),
   // ================= COMIDA, vida
   caju: () => mover([p('M-6 9Q-9 13 -5.500 15Q-3 15.500 -1 14Q2 18 6 16.500Q10 14 8 9.500Q4 6 -1 7.500Z', 'iCastanha'), p('M-4 -13Q0 -15 4.500 -13Q11 -7 11.500 1Q10.500 9.500 0.500 9.500Q-10.500 9.500 -11 1Q-10.500 -7 -4 -13Z', 'iCaju'), enf('M4 -11Q9.500 -5 9 3Q7 8 2 8.500Q7 0 4 -11Z', 'iTomate', 'redondo', { tom: 0.04 }), luz(-5.4, -3.6, 1.3, 3), p(tira([[0, -12], [0.5, -16], [3, -19]], [3, 2.2, 1.6]), 'escura'), ...folha(1, -15, 0.05, 13)], 0.2, -1, 2),
   goiaba: () => [p(bola(-6, -3, 11.5, 11), 'iGoiaba'), luz(-11.4, -8.4, 1.4, 2.2), p('M-9 -13L-6 -17L-4.500 -13.500L-1.500 -15.500L-3.500 -11.500Z', 'iVerdeEsc', 'fio'), p(bola(6.5, 6, 11.5), 'iGoiaba'), enf(bola(6.5, 6, 9.7), 'iPolpa', 'chato', { tom: 0.1 }), enf(bola(6.5, 6, 5.4), 'iPolpa', 'redondo', { tom: -0.16 }), ...Array.from({ length: 8 }, (_, i) => enf(bola(6.5 + Math.cos(i * 0.785) * 4.2, 6 + Math.sin(i * 0.785) * 4.2, 0.95), 'iSemente')), enf(bola(6.5, 6, 1.1), 'iSemente')],

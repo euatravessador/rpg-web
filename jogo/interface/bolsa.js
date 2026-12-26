@@ -39,7 +39,7 @@ export function grade(caixa, ids, { escolhido, canto, tocar, vazio, grupos }) {
 }
 
 // Ficha do item escolhido; `abaixo` são os botões de cada tela.
-export function fichaDoItem(caixa, id, abaixo, preco = `Vende por ${patacas(PRECOS[id].venda)}`) {
+export function fichaDoItem(caixa, id, abaixo, preco = PRECOS[id].venda ? `Vende por ${patacas(PRECOS[id].venda)}` : 'Não se vende') {
   const topo = el('topo'), texto = el('texto'); texto.append(el('nome', ITEM[id].nome, 'b'), el('preco', preco, 'span'));
   topo.append(desenhoDoItem(id, 120), texto); caixa.replaceChildren(topo, el('diz', ITEM[id].descricao, 'p'), ...(paraQue(id) ? [el('serve', paraQue(id), 'p')] : []), ...abaixo);
 }
