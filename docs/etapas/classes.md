@@ -43,10 +43,14 @@ Pedido do dono em 25/12/2026. Plano em [classes](../features/classes/design.md).
 - **Interface:** atalhos passam para `j.atalhos`; faltam os ícones das 48 skills.
 - Testar no iPhone primeiro: Brado de Guerra, Boca de Canhão, Queda do Céu, Flecha-Furacão.
 | 30 | Dano, agilidade, chefes e equilíbrio das 6 classes | regras-do-jogo | 22 | duelos e tempos nas metas | pronta |
-| 31 | 12 monstros do deserto | monstros | 24 | o dono aprova no vídeo | em revisão |
+| 31 | 12 monstros do deserto | monstros | 24 | o dono aprova no vídeo | pronta |
 | 32 | Cabeça nova para todos, corpo de homem e de mulher, 4 cabelos de prova | personagem | nada | igual à arte do dono, 8 direções, todas as ações | pronta |
 | 33 | Os 64 cabelos em 8 direções e as 10 cores | personagem | 32 | igual aos catálogos | pronta |
 | 34 | Moradores de todas as cidades com a cabeça nova | roupas-e-asas | 32, 33 | nenhum rosto antigo no jogo | pronta |
 | 35 | Telas de entrar, criar conta, escolher e criar personagem | interface | nada | toque no iPhone, regras da senha | pronta |
 | 36 | Ligar criação, aparência e vários personagens no jogo | integrador | 32, 33, 35 | cria, joga, sai e volta | pronta |
 | 37 | Conta de verdade (Firebase) e hospedagem | integrador | o dono criar o projeto | entra de outro aparelho | a fazer |
+| 38 | Monstros do deserto nos 4 mapas e itens caindo | integrador | 31 | lutar com todos, apanhar e salvar | fazendo |
+| 39 | Desenho dos 12 materiais do deserto | armas | 31 | mesmo estilo dos 44 | fazendo |
+| 40 | Terminar mochila, atalhos com poção, automático, loja, bancada e atributos | interface | nada | toque no iPhone | fazendo |
+| 41 | Ligar as telas, a loja e a bancada nas 4 cidades | integrador | 38, 39, 40 | comprar, vender, fabricar, usar | a fazer |

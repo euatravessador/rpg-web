@@ -24,7 +24,6 @@ Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo a
 
 ## Falta o dono responder
 1. Aprova o equilíbrio final das classes e dos chefes? ([níveis](features/niveis-e-atributos/design.md); teste em `jogo/regras/equilibrio.mjs`)
-2. Aprova os 12 monstros do deserto? (vídeo enviado em 26/12)
 3. O jogo vai se chamar Shamangnarok? O dinheiro vai se chamar pataca?
 4. Conta e login pelo Firebase, no nome dele? Falta ele criar o projeto, com passo a passo nosso.
 
