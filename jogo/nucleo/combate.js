@@ -2,7 +2,7 @@
 // As contas são de regras/luta.js e saem na hora do pedido; o que o jogador vê (número, barra, queda) espera o golpe chegar.
 import { ARMAS, ATAQUE, SKILLS } from '../regras/classes.js';
 import { armaNaMao, fichaDoJogador, skillsAbertas } from '../regras/jogador.js';
-import { alvosDaSkill, atacar, criarLutador, passar, podeAgir, podeUsar, ritmoDeAndar, ritmoDeAtaque, trocarFicha, usarSkill, valorDoEstado } from '../regras/luta.js';
+import { alvosDaSkill, atacar, criarLutador, passar, podeAgir, podeUsar, recargaDaSkill, ritmoDeAndar, tempoDaAcao, trocarFicha, usarSkill, valorDoEstado, velocidadeDaAcao } from '../regras/luta.js';
 import { sorteioDeArma, sorteioDePedras } from '../regras/aprimorar.js';
 import { numero } from '../interface/luta.js';
 import { longe } from './bichos.js';
@@ -19,7 +19,7 @@ const TARDE = 2.4, SILENCIO = 0.5; // o golpe que o efeito não anunciou aparece
 export function criarCombate({ eu, jogador, heroi, armas, poderes, camera, lugar, direcional, naTela, avisar, aoMatar, aoLargar, aoCair }) {
   const sorte = Math.random, figura = heroi.objeto.getObjectByName('figura');
   const quem = { get x() { return eu.x; }, get z() { return eu.z; }, get rumo() { return eu.rumo; }, chao: (x, z) => lugar().chao(x, z), figura };
-  let agora = 0, agenda = [], abertos = [], alvo = null, ordem = null, espera = 0, ocupado = 0, naMao = 0, plantado = 0, sumido = null, vigiados = [], arma = null, maisNaTela = -1;
+  let agora = 0, agenda = [], abertos = [], alvo = null, ordem = null, espera = 0, ocupado = 0, naMao = 0, plantado = 0, sumido = null, vigiados = [], arma = null, maisNaTela = -1, cena = 0;
   eu.lutador = criarLutador(fichaDoJogador(jogador()), 0); eu.pendente = 0;
 
   const em = (segundos, fazer) => agenda.push({ t: agora + segundos, fazer });
@@ -34,6 +34,7 @@ export function criarCombate({ eu, jogador, heroi, armas, poderes, camera, lugar
   const virar = (b) => { eu.rumo = Math.atan2(b.x - eu.x, b.z - eu.z); };
 
   // ---- Arma ----
+  const rapidez = () => velocidadeDaAcao(eu.lutador, agora) || 1;
   function vestir() { // a arma da mão ou o nível dela mudou
     const item = armaNaMao(jogador());
     if (arma?.id !== item.id) { arma?.soltar(); arma = armas.criar(item.id); maisNaTela = -1; heroi.objeto.add(arma.objeto); heroi.preparar(MOVIMENTO[arma.tipo]); }
@@ -50,19 +51,21 @@ export function criarCombate({ eu, jogador, heroi, armas, poderes, camera, lugar
 
   // ---- Golpe na tela ----
   // Toca efeito e movimento juntos: o golpe do movimento cai no mesmo instante do efeito, e se repete enquanto houver golpes.
+  // As contas saem no tempo de quem tem agilidade 1; `k`, a velocidade da ação, encurta tudo por igual: movimento, efeito e intervalo.
   function encenar(id, { alvos = [], aoAcertar, semEstado } = {}) {
     const mov = MOVIMENTO[arma.tipo], tempos = poderes.tempos(id).filter((t) => t < 1.3), { acertos: [bate], dura } = heroi.agir(mov), t0 = tempos[0] ?? 0;
-    const v = !SKILLS[id] ? Math.max(1, dura * ritmoDeAtaque(eu.lutador, agora) / eu.lutador.ficha.intervalo) : t0 ? Math.min(1.8, Math.max(0.8, bate / t0)) : 1.3, atraso = SKILLS[id]?.alvo === 'si' ? 0 : Math.max(0, bate / v - t0);
-    heroi.agir(mov, v);
+    const k = rapidez(), cabe = tempoDaAcao(eu.lutador, agora), v = !SKILLS[id] ? Math.max(1, dura / (cabe * k)) : t0 ? Math.min(1.8, Math.max(0.8, bate / t0)) : 1.3, atraso = SKILLS[id]?.alvo === 'si' ? 0 : Math.max(0, bate / v - t0);
+    const esta = ++cena, mexer = () => { if (esta === cena) heroi.agir(mov, v * k); }, tocar = () => poderes.tocar(id, quem, alvos, aoAcertar, semEstado, k); // a ação seguinte já começou: o braço é dela
+    mexer();
     let livre = dura / v, fim = bate / v;
-    for (const t of tempos) if (t + atraso >= livre) { const inicio = Math.max(livre, t + atraso - bate / v); em(inicio, () => heroi.agir(mov, v)); livre = inicio + dura / v; fim = inicio + bate / v; }
-    if (atraso) em(atraso, () => poderes.tocar(id, quem, alvos, aoAcertar, semEstado)); else poderes.tocar(id, quem, alvos, aoAcertar, semEstado);
-    ocupado = agora + Math.max(fim, (tempos.at(-1) ?? 0) + atraso); plantado = agora + bate / v; naMao = agora + fim + GUARDA;
+    for (const t of tempos) if (t + atraso >= livre) { const inicio = Math.max(livre, t + atraso - bate / v); em(inicio / k, mexer); livre = inicio + dura / v; fim = inicio + bate / v; }
+    if (atraso) em(atraso / k, tocar); else tocar();
+    ocupado = agora + Math.min(cabe, Math.max(fim, (tempos.at(-1) ?? 0) + atraso) / k); plantado = agora + bate / v / k; naMao = agora + fim / k + GUARDA;
   }
-  function escrever(m, altura, golpe, tipo, sobe = 0) {
+  function escrever(m, altura, golpe, tipo, sobe = 0) { // o que tiram de nós é sempre vermelho, até o crítico
     const p = naTela(m, altura); if (p.z > 1) return;
     p.y -= sobe;
-    if (golpe.errou) numero(p.x, p.y, 'errou', 'errou'); else if (!golpe.dano && golpe.segurou) numero(p.x, p.y, 'segurou', 'errou'); else numero(p.x, p.y, golpe.dano, golpe.critico ? 'critico' : tipo);
+    if (golpe.errou) numero(p.x, p.y, 'errou', 'errou'); else if (!golpe.dano && golpe.segurou) numero(p.x, p.y, 'segurou', 'errou'); else numero(p.x, p.y, golpe.dano, golpe.critico && tipo !== 'recebido' ? 'critico' : tipo);
   }
   function mostrar({ b, golpes }) {
     const g = golpes.shift(); if (!g) return;
@@ -70,7 +73,7 @@ export function criarCombate({ eu, jogador, heroi, armas, poderes, camera, lugar
   }
   // Guarda os golpes já calculados e devolve o aoAcertar que os revela, um por alvo a cada anúncio do efeito.
   function revelar(alvos, golpes, todosJuntos) {
-    const pego = { t: agora + TARDE, partes: alvos.map((b) => ({ b, golpes: golpes.filter((g) => g.alvo === b.lutador) })) };
+    const pego = { t: agora + TARDE / Math.min(1, rapidez()), partes: alvos.map((b) => ({ b, golpes: golpes.filter((g) => g.alvo === b.lutador) })) };
     for (const g of golpes) alvos.find((b) => b.lutador === g.alvo).pendente += g.dano;
     abertos.push(pego);
     return (_id, _ponto, b) => { const um = !todosJuntos && b && pego.partes.find((p) => p.b === b); if (um) mostrar(um); else pego.partes.forEach(mostrar); pego.t = agora + SILENCIO; };
@@ -84,7 +87,7 @@ export function criarCombate({ eu, jogador, heroi, armas, poderes, camera, lugar
   function lancar(id, b) { // b null: na cidade, ou skill em si mesmo
     const s = SKILLS[id], pode = podeUsar(eu.lutador, id, agora);
     if (!pode.ok) { avisar(pode.texto); return false; }
-    if (s.alvo !== 'si' && !b) { eu.lutador.recargas[id] = agora + s.recarga; eu.lutador.livre = agora + eu.lutador.ficha.intervalo; mover(s, null); encenar(id); return true; } // cidade: só o visual
+    if (s.alvo !== 'si' && !b) { eu.lutador.recargas[id] = agora + recargaDaSkill(eu.lutador.ficha, id); eu.lutador.livre = agora + tempoDaAcao(eu.lutador, agora); mover(s, null); encenar(id); return true; } // cidade: só o visual
     const perto = b ? vivos().map(beira) : [], alvos = alvosDaSkill(id, eu, perto, perto.find((p) => p.b === b) ?? null, eu.rumo).map((p) => p.b);
     const r = usarSkill(eu.lutador, id, alvos.map((m) => m.lutador), agora, sorte);
     if (!r.ok) { avisar(r.texto); return false; }
@@ -92,22 +95,22 @@ export function criarCombate({ eu, jogador, heroi, armas, poderes, camera, lugar
     const estado = s.alvo !== 'si' && s.estados?.[0].id;
     mover(s, b);
     encenar(id, { alvos, aoAcertar: alvos.length ? revelar(alvos, r.golpes, s.alvo === 'area') : null, semEstado: estado && !alvos[0].lutador.estados[estado] });
-    if (r.cura) em(0.3, () => { const p = naTela(heroi, 1.8); numero(p.x, p.y, r.cura, 'cura'); });
+    if (r.cura) em(0.3 / rapidez(), () => { const p = naTela(heroi, 1.8); numero(p.x, p.y, r.cura, 'cura'); });
     if (s.alvo === 'si' && s.estados) vigiados = [...vigiados.filter((v) => v !== id), id];
     return true;
   }
   // Investida corre até o alvo; Passo Sombrio some e aparece atrás dele. Nenhum dos dois passa por parede.
   function mover(s, b) {
     if (!s.move) return;
-    const { caminho } = lugar(), gordo = b ? Math.max(0, b.especie.corpo - RECUO) : 0;
+    const { caminho } = lugar(), gordo = b ? Math.max(0, b.especie.corpo - RECUO) : 0, k = rapidez();
     if (s.move === 'frente') {
       const ate = b ? Math.max(0, longe(eu, b) - gordo - 1.5) : 3, fim = { x: eu.x, z: eu.z };
       for (let d = 0.1; d <= ate; d += 0.1) { const p = { x: eu.x + Math.sin(eu.rumo) * d, z: eu.z + Math.cos(eu.rumo) * d }; if (!caminho.cabe(p.x, p.z)) break; Object.assign(fim, p); }
-      eu.corrida = { de: { x: eu.x, z: eu.z }, ate: fim, t: 0, dura: 0.3 }; eu.rota = [];
+      eu.corrida = { de: { x: eu.x, z: eu.z }, ate: fim, t: 0, dura: 0.3 / k }; eu.rota = [];
       return;
     }
-    sumido = { de: agora + 0.1, ate: agora + 0.36 }; // iguais aos de efeitos/vulto.js
-    if (b) em(0.36, () => {
+    sumido = { de: agora + 0.1 / k, ate: agora + 0.36 / k }; // iguais aos de efeitos/vulto.js
+    if (b) em(0.36 / k, () => {
       const chega = Math.atan2(b.x - eu.x, b.z - eu.z);
       for (const giro of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) {
         const p = { x: b.x + Math.sin(chega + giro) * (1.1 + gordo), z: b.z + Math.cos(chega + giro) * (1.1 + gordo) };
@@ -141,7 +144,7 @@ export function criarCombate({ eu, jogador, heroi, armas, poderes, camera, lugar
     const o = ordem; if (!o || eu.corrida) return;
     if (agora > o.ate || (o.b && !vivos().includes(o.b))) { ordem = null; eu.rota = []; return; }
     const livre = podeAgir(eu.lutador, agora) && agora >= ocupado;
-    if (!o.b) { if (!livre) return; ordem = o.depois ?? null; if (o.id === ATAQUE) { eu.lutador.livre = agora + eu.lutador.ficha.intervalo; encenar(`ataque-${arma.tipo}`); } else lancar(o.id, null); return; }
+    if (!o.b) { if (!livre) return; ordem = o.depois ?? null; if (o.id === ATAQUE) { eu.lutador.livre = agora + tempoDaAcao(eu.lutador, agora); encenar(`ataque-${arma.tipo}`); } else lancar(o.id, null); return; }
     if (alcanca(o.id, o.b)) {
       if (!direcional()) eu.rota = [];
       if (!livre) return;
@@ -169,7 +172,7 @@ export function criarCombate({ eu, jogador, heroi, armas, poderes, camera, lugar
     const { nivel, chefe } = b.especie, { ficha } = eu.lutador, arma1 = sorteioDeArma(nivel, chefe, ficha.tipo, sorte);
     const achados = [...sorteioDePedras(nivel, chefe, sorte).map((id) => ['pedra', id]), ...(arma1 ? [['arma', arma1]] : [])];
     achados.forEach(([tipo, id], i) => { const a = i * 2.1 + 0.6, x = b.x + Math.sin(a) * 0.5, z = b.z + Math.cos(a) * 0.5, ok = lugar().caminho.cabe(x, z); aoLargar(tipo, id, ok ? x : b.x, ok ? z : b.z); });
-    aoMatar(b.lutador.ficha.xp);
+    aoMatar(b.lutador.ficha.xp, nivel);
   }
 
   mudou();

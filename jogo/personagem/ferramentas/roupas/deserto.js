@@ -1,6 +1,6 @@
 // Roupas do deserto (Miragem): areia, branco, turquesa, terracota e latão. Formato em ../trajes.js.
 import { suave, TAU } from '../malha.js';
-import { frente } from '../personagens.js';
+import { frente, faixaNaTesta } from '../personagens.js';
 import { veu, sandalia, larga, faixa, joia, pulseira, zigue } from './pecas.js';
 
 const AREIA = '#d8bd8c', LINHO = '#efe5cf', TURQUESA = '#4f9c9c', PETROLEO = '#3b7076', TERRACOTA = '#b8664a', TIJOLO = '#8c4a3c', LATAO = '#d0a452', COURO = '#8a5c3e', SOLA = '#5a3d2e';
@@ -65,7 +65,7 @@ export default {
       f.tronco(62.6, 68, 2.4, { mat: 'linho', tipo: 'dobra', e0: 0.5, e1: 0.5, nv: 10 }); joia(f, 0.13, 62.6, 1.8, 3.4);
     },
     chapeu(f) {
-      veu(f, { mat: (u, v) => (v > 0.93 || Math.abs(u - 0.5) > 0.475 ? 'terracota' : 'linho'), de: 6, ate: -27, abre: 1.12, folga: 2.4, barra: 0.8 });
+      veu(f, { mat: (u, v) => (v > 0.93 || Math.abs(u - 0.5) > 0.475 ? 'terracota' : 'linho'), de: 6, ate: -27, abre: 0.94, folga: 2.4, barra: 0.8 });
       f.chapeu([[0, 14.2, 4.6], [0.3, 14, 9], [0.7, 9.4, 14.2], [1, 0.1, 16]], { mat: 'linho', tipo: 'manga', inclina: -0.1 });
       for (const y of [5.2, 8]) f.chapeu([[0, 13.6, y], [0.3, 15.3, y + 0.4], [0.7, 15.3, y + 1.8], [1, 13.4, y + 2.4]], { mat: (u) => (y < 6 && frente(u) < 0.03 ? 'turquesa' : y < 6 ? 'latao' : 'tijolo'), tipo: 'couro', inclina: -0.1 });
     },
@@ -116,7 +116,7 @@ export default {
       f.tronco(61, 66.4, 0.9, { mat: (u, v) => (frente(u) > 0.2 ? null : v > 0.72 ? 'latao' : v > 0.35 && v < 0.55 ? 'turquesa' : null), tipo: 'metal', nv: 20 });
     },
     chapeu(f) {
-      const borda = (x) => 8.6 - 26 * Math.min(1, Math.max(0, (Math.abs(x) - 0.13) / 0.13)) ** 1.5;
+      const borda = (x) => 8.6 - 26 * Math.min(1, Math.max(0, (Math.abs(x) - 0.15) / 0.12)) ** 1.5;
       f.touca(borda, 1.25, { mat: (u, v) => (v > 0.93 ? 'latao' : 'turquesa'), tipo: 'dobra', tom: 0.06, pico: 3 });
       veu(f, { mat: (u, v) => (v > 0.93 ? 'latao' : 'turquesa'), de: 2, ate: -32, abre: 0.8, folga: 2.2, barra: 0.4 });
       for (const x of [-0.12, -0.075, -0.026, 0.026, 0.075, 0.12]) { const p = f.cranio(6.4 - 26 * x * x, x * TAU, 1.25); f.bola(f.Mc, p.x, p.y, p.z, 1.15, 1.4, 0.8, { mat: 'latao', tipo: 'metal', nu: 8, nv: 6 }); }
@@ -124,7 +124,6 @@ export default {
   },
   // Túnica comprida de linho, sobretudo sem manga e turbante baixo com ponta no ombro
   sabio: {
-    cobre: 'capuz',
     cores: { linho: LINHO, areia: AREIA, turquesa: TURQUESA, petroleo: PETROLEO, latao: LATAO, terracota: TERRACOTA, couro: COURO, sola: SOLA, livro: '#9c5248' },
     vestir(f) {
       for (const i of [0, 1]) {
@@ -149,7 +148,6 @@ export default {
   },
   // Batedora: lenço amarrado na cabeça, poncho curto de um lado, saiote de couro e faixas nas pernas
   cacadora: {
-    cobre: 'capuz',
     cores: { linho: LINHO, areia: AREIA, turquesa: TURQUESA, terracota: TERRACOTA, tijolo: TIJOLO, latao: LATAO, couro: COURO, couroClaro: '#b98d5c', sola: SOLA, pena: TURQUESA },
     vestir(f) {
       for (const i of [0, 1]) {
@@ -202,6 +200,7 @@ export default {
   },
   // Ferreiro: peito nu com colar largo de contas, braçadeiras de latão e saiote comprido
   barbaro: {
+    cobre: '', chapeu: faixaNaTesta,
     cores: { linho: LINHO, areia: AREIA, turquesa: TURQUESA, petroleo: PETROLEO, terracota: TERRACOTA, tijolo: TIJOLO, latao: LATAO, couro: COURO, sola: SOLA, faixa: LINHO },
     vestir(f) {
       for (const i of [0, 1]) {
@@ -247,6 +246,7 @@ export default {
   },
   // Vestido branco justo, véu turquesa preso num diadema e gola larga de latão
   maga: {
+    cobre: '',
     cores: { linho: '#f1e9da', turquesa: '#58a5a6', petroleo: PETROLEO, latao: LATAO, terracota: TERRACOTA, sola: SOLA, couro: COURO, gema: '#7fc0c4' },
     vestir(f) {
       for (const i of [0, 1]) {
@@ -288,6 +288,6 @@ export default {
       f.manto(59.6, 13.4, { mat: (u, v) => (v > 0.88 || (v > 0.5 && v < 0.6) ? 'latao' : v > 0.6 && Math.floor(u * 30) % 3 === 0 ? 'luz' : 'noite'), tipo: 'pano', pregas: 1, nu: 90 });
       joia(f, 0, 60, 2, 3.4, 'luz');
     },
-    chapeu(f) { veu(f, { mat: (u, v) => (v > 0.94 ? 'latao' : 'linho'), de: 3, ate: -44, abre: 0.6, folga: 4, barra: 1 }); },
+    chapeu(f) { veu(f, { mat: (u, v) => (v > 0.94 ? 'latao' : 'linho'), de: 6, ate: -44, abre: 0.6, folga: 1.8, barra: 1 }); },
   },
 };

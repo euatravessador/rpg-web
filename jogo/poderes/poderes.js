@@ -20,6 +20,7 @@
 //   acerto     chama aoAcertar(id, ponto, alvo do projétil) quando a parte começa (no projétil, quando chega ou cruza o alvo); treme = 0 a 1, em `tremor`
 import { createFrame, clearFrame, createFx } from './pixelfx/core/fx.js';
 import { stockActor } from './pixelfx/core/actor.js';
+import { GLSL_CABELO } from '../personagem/corpo/bonecos.js';
 
 const ESCALA = 1.8 / 38;     // unidades do mundo por ponto do efeito: 38 pontos = altura do boneco
 const PASSO = 1 / 30;        // o efeito é redesenhado 30 vezes por segundo
@@ -67,7 +68,7 @@ void main() {
   gl_FragColor = texture2D(mapa, (meio + clamp((pt - meio - .5) / min(larg, 1.) + .5, 0., 1.)) / tam);
 }`;
 
-// Contorno que segue o corpo: a figura do boneco inchada, numa cor só, por trás dele. Mesma posição e profundidade de bonecos.js.
+// Contorno que segue o corpo: a figura do boneco, já com cabelo, inchada, numa cor só, por trás dele. Mesma posição e profundidade de bonecos.js.
 const VERTICE_CORPO = `
 varying vec2 vUv;
 void main() {
@@ -76,11 +77,11 @@ void main() {
   vec4 q = projectionMatrix * vec4(p.xyz * (dot(pe + frente * .35, frente) / min(dot(p.xyz, frente), -1e-3)), 1.);
   gl_Position.z = clamp(q.z / q.w, -1., 1.) * gl_Position.w;
 }`;
-const FRAGMENTO_CORPO = `
+const FRAGMENTO_CORPO = `${GLSL_CABELO}
 uniform sampler2D mapa; uniform vec3 cor; uniform float grossura, forca; varying vec2 vUv;
 void main() {
-  vec2 px = 1. / vec2(textureSize(mapa, 0)); float perto = 0., longe = 0.;
-  for (int i = 0; i < 16; i++) { float a = float(i) * .3927; vec2 d = vec2(cos(a), sin(a)) * px; perto = max(perto, texture2D(mapa, vUv + d * grossura).a); longe = max(longe, texture2D(mapa, vUv + d * (grossura + 2.)).a); }
+  vec2 pt = vUv * vec2(textureSize(mapa, 0)); float perto = 0., longe = 0.;
+  for (int i = 0; i < 16; i++) { float a = float(i) * .3927; vec2 d = vec2(cos(a), sin(a)); perto = max(perto, pontoVestido(mapa, ivec2(floor(pt + d * grossura))).a); longe = max(longe, pontoVestido(mapa, ivec2(floor(pt + d * (grossura + 2.)))).a); }
   vec3 c = mix(cor * .5, mix(cor, vec3(1.), .25), step(.5, perto)); float a = step(.5, longe) * forca;
   gl_FragColor = vec4(c * a, a);
 }`;
@@ -208,7 +209,7 @@ export function criarPoderes(THREE, cena) {
   function contornar(parte, u) {
     const f = u.quem.figura; if (!f) return;
     const m = new THREE.Mesh(f.geometry, new THREE.ShaderMaterial({
-      uniforms: { mapa: { value: f.material.map }, cor: { value: new THREE.Vector3(...[1, 3, 5].map((i) => parseInt(parte.silhueta.slice(i, i + 2), 16) / 255)) }, grossura: { value: 1 }, forca: { value: 0 } },
+      uniforms: { ...f.userData.cabelo, mapa: { value: f.material.map }, cor: { value: new THREE.Vector3(...[1, 3, 5].map((i) => parseInt(parte.silhueta.slice(i, i + 2), 16) / 255)) }, grossura: { value: 1 }, forca: { value: 0 } },
       vertexShader: VERTICE_CORPO, fragmentShader: FRAGMENTO_CORPO, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     }));
     m.renderOrder = 1.9; f.add(m); silhuetas.add({ parte, u, m, f, t: 0 });
@@ -260,9 +261,10 @@ export function criarPoderes(THREE, cena) {
   }
   // quem: {x, z, rumo, chao(x, z) -> altura}. alvo: {x, z}, uma lista deles (o primeiro é o principal) ou nada; `fora: true` = já caiu.
   // semEstado: a skill não pegou no alvo, então o que ficaria preso nele não aparece.
-  function tocar(id, quem, alvo, aoAcertar, semEstado) {
+  // velocidade: 2 = o poder inteiro na metade do tempo, golpes também. Só o que dura junto com uma vantagem ou um estado fica no tempo normal.
+  function tocar(id, quem, alvo, aoAcertar, semEstado, velocidade = 1) {
     const alvos = alvo ? [alvo].flat() : [], mira = alvos[0] || andar(quem, quem.rumo, MIRA);
-    const ja = ({ partes, mods }) => { parar(id, quem); marcar(partes, { id, quem, alvos, mira, mods, aoAcertar, semEstado, rumo: rumoDe(quem, mira, quem.rumo) }); };
+    const ja = ({ partes, mods }) => { parar(id, quem); marcar(partes, { id, quem, alvos, mira, mods, aoAcertar, semEstado, velocidade, rumo: rumoDe(quem, mira, quem.rumo) }); };
     if (prontos.has(id)) ja(prontos.get(id)); // no mesmo quadro
     else preparar(id).then(ja).catch((e) => console.error('Poder sem efeito:', id, e)); // o jogo segue sem o desenho
   }
@@ -270,13 +272,13 @@ export function criarPoderes(THREE, cena) {
   return {
     tocar, parar,
     aquecer: (ids) => Promise.allSettled(ids.map(preparar)), // baixa antes os efeitos da classe escolhida
-    tempos: (id) => prontos.get(id)?.tempos ?? [], // segundos em que cada golpe sai, para casar com o movimento da arma
+    tempos: (id) => prontos.get(id)?.tempos ?? [], // segundos em que cada golpe sai na velocidade 1, para casar com o movimento da arma
     limpar() { for (const a of ativos) if (a.parte.segue !== true) apagar(a); for (const f of fila) if (f.parte.segue !== true && !f.parte.silhueta) fila.delete(f); tremor = 0; }, // trocou de mapa: fica só o que acompanha o boneco
     get ativos() { return [...new Set([...ativos, ...fila, ...silhuetas].map((a) => a.u.id))]; },
     get tremor() { return tremor; }, // 0 a 1, para a câmera
     atualizar(dt) {
       tremor = tremor < 0.02 ? 0 : tremor * Math.exp(-dt * 7);
-      for (const f of fila) if ((f.falta -= dt) <= 1e-6) { fila.delete(f); comecar(f.parte, f.u, f.ponto); }
+      for (const f of fila) if ((f.falta -= dt * f.u.velocidade) <= 1e-6) { fila.delete(f); comecar(f.parte, f.u, f.ponto); }
       for (const s of silhuetas) { // entra inchada, respira e se apaga no fim
         s.t += dt; const v = s.m.material.uniforms, falta = s.parte.dura - s.t; if (falta <= 0) { largar(s); continue; }
         v.mapa.value = s.f.material.map; v.grossura.value = (s.parte.grossura || 3) * (1 + 2.5 * Math.exp(-s.t * 9)) + Math.sin(s.t * 5) * 0.6;
@@ -284,11 +286,11 @@ export function criarPoderes(THREE, cena) {
       }
       for (const a of ativos) {
         if (a.quemVai?.fora) { a.lugar = { x: a.quemVai.x, z: a.quemVai.z }; a.quemVai = null; a.fx.stop(); }
-        if (a.fim && voar(a, dt)) { a.fim = null; if (a.parte.some) a.fx.stop(); else { apagar(a); continue; } }
+        const k = a.u.velocidade; if (a.fim && voar(a, dt * k)) { a.fim = null; if (a.parte.some) a.fx.stop(); else { apagar(a); continue; } }
         por(a); a.sobra += dt;
         const n = Math.floor(a.sobra / PASSO + 1e-6);
         if (!n) continue;
-        a.sobra -= n * PASSO; a.fx.update(n * PASSO);
+        a.sobra -= n * PASSO; a.fx.update(n * PASSO * (a.parte.segue === 'alvo' || (a.parte.segue && a.parte.dura) ? 1 : k));
         if (a.parte.dura && a.fx.t >= a.parte.dura) a.fx.stop();
         if (!a.fim && a.fx.done()) apagar(a); else pintar(a);
       }

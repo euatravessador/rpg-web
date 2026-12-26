@@ -122,7 +122,8 @@ export function pintar(geo, rampas, giro, cabeca) {
       if (cab && cab[(hy * CW * 8 + dir * CW + hx) * 4 + 2] > 128) cor = cor.map((v, i) => Math.round(v * SOMBRA[i]));
     }
     const corta = cabeca.cobre === 'chapeu' ? y < cabeca.aba : cabeca.cobre === 'capuz' ? ch === '.' : false;
-    const f = corta || eChapeu(p) ? 0 : fios(hx, hy, 0), t = corta ? 0 : fios(hx, hy, 1);
+    const tapa = eChapeu(p) && (cabeca.cobre === 'capuz' || Z[p] < (ch !== '.' ? zPele : reto)); // o lado de trás de uma tiara não tira cabelo
+    const f = corta || tapa ? 0 : fios(hx, hy, 0), t = corta ? 0 : fios(hx, hy, 1);
     if (f && zFio < Z[p]) { cor = cabeca.paleta[f]; z = zFio; } else if (t && !cor && M[p] < 0) { cor = cabeca.paleta[t]; z = zc + 9; }
     if (volume && volume[(hy * CW * 8 + dir * CW + hx) * 4] && zFio < Z[p]) fundo[p] = zFio; else if (cor) fundo[p] = z;
     if (cor) { pronto.set(p, cor); Z[p] = z; M[p] = -1; } else if (M[p] >= 0 && zFio > Z[p] + 0.5) naFrente.add(p);

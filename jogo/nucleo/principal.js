@@ -1,6 +1,7 @@
 // Junta mapas, bonecos, luta, telas e toque. Interfaces em docs/CONTRATOS.md.
 import * as THREE from 'three';
-import { carregarBonecos } from '../personagem/corpo/bonecos.js';
+import { CABELOS, CORES, carregarBonecos } from '../personagem/corpo/bonecos.js';
+import { mostrarRetrato } from '../personagem/corpo/retrato.js';
 import { criarArmas } from '../armas/armas.js';
 import { criarPoderes } from '../poderes/poderes.js';
 import { ARMAS, ATAQUE, CLASSES, NIVEL_DA_ESCOLHA, armaDe } from '../regras/classes.js';
@@ -18,6 +19,9 @@ import { criarRecomecar } from '../interface/recomecar.js';
 import { criarViagem } from '../interface/viagem.js';
 import { criarModoTeste } from '../interface/modo-teste.js';
 import { criarAvisosDeLuta } from '../interface/luta.js';
+import { criarEntrada } from '../interface/entrada/entrada.js';
+import { erro } from '../interface/entrada/regras.js';
+import { criarServicoLocal } from '../interface/entrada/servico-local.js';
 import { seguirRota } from './caminho.js';
 import { criarCamera } from './camera.js';
 import { ligarToque } from './toque.js';
@@ -32,6 +36,7 @@ const VELOCIDADE = 1 / 0.15;   // 150 ms por quadradinho
 const ALTURA = 1.8;            // boneco, igual a bonecos.js
 const PERTO = 2.3;             // distância para falar sem dar mais um passo
 const CONVERSA = 6;            // segundos de balão
+const VESTIR = 8000;           // ms esperando corpo e cabelo do personagem; depois o jogo abre e eles aparecem quando chegarem
 const SALVA = 5;               // segundos entre uma gravação e outra enquanto só o XP muda
 const SEM_PROGRESSO = {        // o progresso existe e não abriu: joga sem gravar por cima
   estragado: 'Seu progresso guardado não abriu e o jogo não está salvando. No Menu, toque em Começar de novo.',
@@ -72,29 +77,41 @@ function criarMarca(color = '#fff3c4') {
   return m;
 }
 
-async function comecar() {
+// A entrada vem primeiro; a cidade só é montada quando alguém toca em Jogar, uma vez, e serve a todos os personagens.
+function comecar() {
   const renderer = criarRenderer();
   if (!renderer) return;
-  aviso.progresso(0.05, 'Carregando a cidade');
-  const parar = contarArquivos(), lugares = new Map();
-  const [bonecos, salvo] = await Promise.all([carregarBonecos(THREE), abrir()]);
-  const abrirCidade = (id) => criarLugar(THREE, id, bonecos), salva = cidadePronta(salvo.jogador?.cidade)?.cidade ?? 'capital';
-  let lugar = await abrirCidade(salva).catch((e) => { if (salva === 'capital') throw e; console.error(e); return abrirCidade('capital'); }); // cidade com problema não prende o jogador fora do jogo
-  lugares.set(lugar.mapa.id, lugar);
-  parar(); aviso.progresso(0.85, 'Chamando os moradores');
+  const servico = criarServicoLocal(); let baixando = carregarBonecos(THREE), jogarCom = null, primeira = true;
+  baixando.catch(() => {}); // sem rede agora: tenta de novo no Jogar
+  const entrada = criarEntrada({ servico, cabelos: CABELOS, cores: CORES, classes: CLASSES, mostrar: mostrarRetrato, async aoJogar(p) {
+    let parar;
+    if (primeira) { aviso.abrir('Carregando a cidade'); parar = contarArquivos(); }
+    try {
+      const bonecos = await baixando.catch(() => (baixando = carregarBonecos(THREE)));
+      jogarCom ??= criarMundo({ renderer, bonecos, servico, entrada, aparencia: { sexo: p.sexo, cabelo: p.cabelo, cor: p.cor } });
+      await jogarCom(p); primeira = false;
+    } catch (e) { console.error(e); throw erro('sem-mundo', 'Não consegui carregar a cidade. Confira a internet e tente de novo.'); }
+    finally { parar?.(); aviso.pronto(); }
+  } });
+  aviso.pronto(); entrada.abrir();
+}
 
+// Monta o jogo ainda sem mapa e sem personagem. Devolve jogarCom(personagem), que abre o progresso dele e põe os dois na cena.
+function criarMundo({ renderer, bonecos, servico, entrada, aparencia }) {
+  const lugares = new Map(); let lugar = null;
   const cena = new THREE.Scene(); cena.background = new THREE.Color('#c6d3d9');
   const vista = criarCamera(THREE), { camera } = vista;
   const avisos = criarAvisos(THREE, camera, ALTURA);
 
   // ---- Jogador ----
-  const j = salvo.jogador ?? criarJogador({ nome: 'Aventureiro' }), naoSalva = SEM_PROGRESSO[salvo.motivo];
-  let sujo = 0, reclamou = false, apagando = false;
-  function guardar() {
-    sujo = 0; if (naoSalva || apagando) return;
-    salvar(j).then((r) => { if (!r.ok && !reclamou) { reclamou = true; avisos.avisar(r.texto, 'risco', 6); } });
+  let j = criarJogador({}), deposito = null, naoSalva = null; // deposito: onde este personagem salva; null = ninguém jogando
+  let sujo = 0, reclamou = false;
+  async function guardar() { // devolve false só quando tentou e não deu
+    sujo = 0; if (naoSalva || !deposito) return true;
+    const r = await salvar(j, deposito); if (!r.ok && !reclamou) { reclamou = true; avisos.avisar(r.texto, 'risco', 6); }
+    return r.ok;
   }
-  const heroi = bonecos.criar('aventureiro'), figura = heroi.objeto.getObjectByName('figura'); cena.add(heroi.objeto);
+  const heroi = bonecos.criar('aventureiro', aparencia), figura = heroi.objeto.getObjectByName('figura'); cena.add(heroi.objeto);
   const eu = { x: 0, z: 0, estado: 'parado', rumo: 0, rota: [], conversa: null, corrida: null, caido: false };
   const marca = criarMarca(), mira = criarMarca('#ff6a4a'); cena.add(marca, mira);
   let area = '', tempo = 0, dedo = null, esperaDedo = 0, trocando = false, naPorta = null, tombo = 0, testando = false;
@@ -110,8 +127,8 @@ async function comecar() {
     aoMatar: ganhar, aoLargar: (tipo, id, x, z) => achados.soltar(tipo, id, x, z, lugar.chao(x, z)), aoCair: () => { marca.visible = false; avisosDeLuta.cair(); },
   });
   const encaixarSkills = () => controles.encaixar(skillsAbertas(j).map((s) => s.id)); // já salva
-  function ganhar(xp) {
-    const r = ganharXp(j, xp);
+  function ganhar(xp, nivelDoMonstro) {
+    const r = ganharXp(j, xp, nivelDoMonstro);
     if (!r.subiu) { sujo ||= tempo + SALVA; return; }
     combate.mudou(); combate.descansar(); encaixarSkills(); avisosDeLuta.subiu(j.nivel, r);
     if (j.classe === 'peregrino' && j.nivel >= NIVEL_DA_ESCOLHA && j.nivel - r.subiu < NIVEL_DA_ESCOLHA) combate.em(3, escolha.abrir);
@@ -126,11 +143,16 @@ async function comecar() {
   const regiao = () => regiaoDe(lugar.mapa.id), guia = criarGuia({ regiao });
   const viagem = criarViagem({ regioes: REGIOES, aqui: () => regiao().cidade, nivel: () => j.nivel, livre: () => testando, viajar: (cidade) => trocarMapa(cidade) });
   const abrirDe = { aprimorador: () => aprimorador.abrir(), guia: guia.abrir, teleporte: viagem.abrir };
-  const recomeco = criarRecomecar({ jogador: () => j, naoAbriu: !!naoSalva, async apagar() {
-    apagando = true; const r = await recomecar(criarJogador({ nome: 'Aventureiro' }));
-    if (r.ok) location.reload(); else apagando = false;
-    return r;
-  } });
+  let recomeco = null;
+  function criarRecomeco(p) { // um por personagem: o texto depende de o progresso dele ter aberto
+    recomeco?.raiz.remove();
+    recomeco = criarRecomecar({ jogador: () => j, naoAbriu: !!naoSalva, async apagar() {
+      const d = deposito; deposito = null; // daqui em diante o progresso velho não pode ser gravado por cima
+      const r = await recomecar(criarJogador({ nome: j.nome, ...j.aparencia }), d);
+      if (r.ok) await jogarCom(p).catch(() => location.reload()); else deposito = d;
+      return r;
+    } });
+  }
   // PROVISÓRIO: Modo teste
   function irAoNivel(n) { Object.assign(j, { nivel: 1, xp: 0, atributos: Object.fromEntries(ATRIBUTOS.map((a) => [a, 1])) }); while (j.nivel < n) ganharXp(j, xpParaSubir(j.nivel)); }
   const modoTeste = criarModoTeste({
@@ -144,11 +166,24 @@ async function comecar() {
     armas: mudar(() => { for (let d = 1; d <= 5; d++) { const { id } = armaDe(CLASSES[j.classe].tipo, d); if (!j.itens.some((i) => i.id === id)) ganharArma(j, id); } }),
   });
   const avisosDeLuta = criarAvisosDeLuta({ voltar: () => { combate.levantar(); trocarMapa(regiao().cidade); } });
-  const telas = [mochila, atributos, escolha, aprimorador, guia, viagem, recomeco, modoTeste], telaAberta = () => telas.some((t) => t.aberto);
+  const telas = [mochila, atributos, escolha, aprimorador, guia, viagem, modoTeste, entrada], telaAberta = () => !!recomeco?.aberto || telas.some((t) => t.aberto);
 
   // ---- Mapas ----
+  const cortina = document.getElementById('troca');
+  async function fecharCortina(nome) {
+    trocando = true; toque.largar();
+    cortina.firstElementChild.textContent = nome ?? ''; cortina.hidden = false; void cortina.offsetWidth; cortina.classList.add('cheia');
+    await new Promise((r) => setTimeout(r, 230)); // a cortina fecha antes do trabalho pesado
+  }
+  function abrirCortina() { trocando = false; cortina.classList.remove('cheia'); setTimeout(() => { if (!trocando) cortina.hidden = true; }, 220); }
+  async function abrirLugar(id) {
+    if (!lugares.has(id)) lugares.set(id, await criarLugar(THREE, id, bonecos));
+    for (const [k, l] of lugares) if (![regiaoDe(id).cidade, id, lugar?.mapa.id].includes(k)) { l.soltar(renderer, true); lugares.delete(k); } // guarda só a cidade da região e os dois últimos
+    return lugares.get(id);
+  }
   function entrar(novo, onde) { // põe o lugar na cena e o jogador nele
-    if (novo !== lugar) { lugar.soltar(renderer); achados.limpar(); combate.limpar(); }
+    if (novo !== lugar) lugar?.soltar(renderer);
+    achados.limpar(); combate.limpar();
     lugar = novo; cena.add(lugar.grupo);
     if (j.cidade !== regiao().cidade) { j.cidade = regiao().cidade; guardar(); } // é aqui que o jogo reabre
     avisos.esquecer(); for (const m of lugar.moradores?.todos ?? []) if (!m.anda) { avisos.nomear(m); if (m.sozinha) avisos.guiar(m); }
@@ -157,20 +192,42 @@ async function comecar() {
   }
   async function trocarMapa(id, chega) {
     if (trocando) return;
-    trocando = true; toque.largar();
-    const cortina = document.getElementById('troca'); cortina.firstElementChild.textContent = nomeDoMapa(id) ?? ''; cortina.hidden = false; void cortina.offsetWidth; cortina.classList.add('cheia');
-    await new Promise((r) => setTimeout(r, 230)); // a cortina fecha antes do trabalho pesado
+    await fecharCortina(nomeDoMapa(id));
     try {
-      if (!lugares.has(id)) lugares.set(id, await criarLugar(THREE, id, bonecos));
-      for (const [k, l] of lugares) if (![regiaoDe(id).cidade, id, lugar.mapa.id].includes(k)) { l.soltar(renderer, true); lugares.delete(k); } // guarda só a cidade da região e os dois últimos
-      const novo = lugares.get(id); entrar(novo, chega ?? novo.mapa.inicio);
+      const novo = await abrirLugar(id); entrar(novo, chega ?? novo.mapa.inicio);
       await renderer.compileAsync(cena, camera);
     } catch (e) {
       if (e.message !== EM_OBRAS) console.error(e);
       avisos.avisar(e.message === EM_OBRAS ? EM_OBRAS : 'Não consegui abrir o caminho. Confira a internet e tente de novo.', 'risco', 5);
     }
-    trocando = false; passo(1 / 60); renderer.render(cena, camera); ligar();
-    cortina.classList.remove('cheia'); setTimeout(() => { if (!trocando) cortina.hidden = true; }, 220);
+    abrirCortina(); passo(1 / 60); renderer.render(cena, camera); ligar();
+  }
+
+  // ---- Personagens ----
+  // O mundo é um só: entra outro progresso, o boneco troca de roupa e a luta começa do zero. Se falhar, nada mudou.
+  async function jogarCom(p) {
+    const d = servico.deposito(p.id), salvo = await abrir(d), novo = salvo.jogador ?? criarJogador(p), cidade = cidadePronta(novo.cidade)?.cidade ?? 'capital';
+    await fecharCortina(nomeDoMapa(cidade));
+    try {
+      const onde = await abrirLugar(cidade).catch((e) => { if (cidade === 'capital') throw e; console.error(e); return abrirLugar('capital'); }); // cidade com problema não prende o jogador fora do jogo
+      aviso.progresso(0.85, 'Chamando os moradores');
+      await Promise.race([heroi.vestir(novo.aparencia), new Promise((r) => setTimeout(r, VESTIR))]);
+      j = novo; deposito = d; naoSalva = SEM_PROGRESSO[salvo.motivo]; sujo = 0; reclamou = testando = false; criarRecomeco(p);
+      Object.assign(eu, { rumo: 0, estado: 'parado' }); naPorta = null; combate.levantar(); combate.mudou();
+      entrar(onde, onde.mapa.inicio);
+      aviso.progresso(0.92, 'Acendendo as luzes'); await new Promise((r) => setTimeout(r, 30)); // deixa a barra aparecer antes do trabalho pesado
+      await renderer.compileAsync(cena, camera);
+    } finally { abrirCortina(); }
+    passo(1 / 60); renderer.render(cena, camera); aviso.progresso(1); teste.pronto = true; ligar();
+    const recado = naoSalva ?? (servico.temporario && SEM_PROGRESSO['sem-acesso']);
+    if (recado) avisos.avisar(recado, 'risco', 12); else if (salvo.motivo === 'copia') avisos.avisar('Abri a cópia anterior do seu progresso.', 'recado', 6);
+  }
+  async function trocarDePersonagem() {
+    if (trocando) return;
+    const avisado = reclamou; if (!(await guardar()) && !avisado) return; // não salvou: avisa e fica; no segundo toque sai assim mesmo
+    deposito = null; teste.pronto = false;
+    document.getElementById('voltar').click(); // desfaz o "Deitar a tela" e fecha menu e painel
+    entrada.abrir('escolher');
   }
 
   // ---- Pedidos ----
@@ -251,7 +308,8 @@ async function comecar() {
     menu: [
       { nome: 'Escolher classe', icone: 'classe', abrir: escolha.abrir, visivel: () => j.classe === 'peregrino' && j.nivel >= NIVEL_DA_ESCOLHA, marca: () => true },
       { nome: 'Mochila', icone: 'mochila', abrir: mochila.abrir }, { nome: 'Atributos', icone: 'atributos', abrir: atributos.abrir, marca: () => pontosLivres(j) > 0 },
-      { nome: 'Modo teste', icone: 'teste', abrir: () => { testando = true; modoTeste.abrir(); }, provisorio: true }, { nome: 'Começar de novo', icone: 'recomecar', abrir: recomeco.abrir },
+      { nome: 'Trocar de personagem', icone: 'voltar', abrir: trocarDePersonagem },
+      { nome: 'Modo teste', icone: 'teste', abrir: () => { testando = true; modoTeste.abrir(); }, provisorio: true }, { nome: 'Começar de novo', icone: 'recomecar', abrir: () => recomeco.abrir() },
     ],
   });
   document.getElementById('balao-guia').addEventListener('click', () => { const m = lugar.moradores?.todos.find((q) => q.sozinha); if (m && !eu.caido) conversar(m); });
@@ -336,7 +394,8 @@ async function comecar() {
   Object.defineProperties(teste.jogador, { x: { get: () => eu.x }, z: { get: () => eu.z }, estado: { get: () => eu.estado }, rumo: { get: () => eu.rumo }, caido: { get: () => eu.caido }, salvo: { get: () => j }, lutador: { get: () => eu.lutador } });
   const ler = (nome, get) => Object.defineProperty(teste, nome, { get });
   ler('area', () => area);
-  ler('mapa', () => lugar.mapa.id);
+  ler('mapa', () => lugar?.mapa.id);
+  ler('aparencia', () => heroi.aparencia);
   ler('trocando', () => trocando);
   ler('moradores', () => (lugar.moradores?.todos ?? []).map((m) => ({ id: m.id, nome: m.nome, x: m.x, z: m.z, estado: m.estado, anda: m.anda, rumo: m.rumo, tela: avisos.naTela(m, ALTURA / 2) })));
   ler('monstros', () => (lugar.bichos?.todos ?? []).map((b) => ({ id: b.especie.id, x: b.x, z: b.z, vida: b.lutador.vida, estado: b.estado, estados: b.lutador.estados, fora: b.fora, perto: b.perto, tela: b.perto ? avisos.naTela(b, b.corpo.alturaNaTela / 2) : null, bicho: b })));
@@ -384,14 +443,7 @@ async function comecar() {
   addEventListener('pageshow', ligar);
   renderer.domElement.addEventListener('webglcontextrestored', () => cena.traverse((o) => { if (o.isLight && o.shadow) o.shadow.needsUpdate = true; }));
 
-  aviso.progresso(0.92, 'Acendendo as luzes');
-  entrar(lugar, lugar.mapa.inicio);
-  await new Promise((r) => setTimeout(r, 30)); // deixa a barra aparecer antes do trabalho pesado
-  await renderer.compileAsync(cena, camera);
-  passo(1 / 60); renderer.render(cena, camera);
-  aviso.progresso(1); aviso.pronto(); teste.pronto = true;
-  if (naoSalva) avisos.avisar(naoSalva, 'risco', 12); else if (salvo.motivo === 'copia') avisos.avisar('Abri a cópia anterior do seu progresso.', 'recado', 6);
-  ligar();
+  return jogarCom;
 }
 
-comecar().catch((e) => aviso.falha('Não consegui carregar a cidade. Confira a internet e tente de novo.', e));
+try { comecar(); } catch (e) { aviso.falha('Não consegui abrir o jogo. Atualize a página e tente de novo.', e); }

@@ -1,6 +1,7 @@
 // Os 9 lugares de skill e item (F1 a F9; o primeiro é o botão grande), os 2 botões rápidos de Vida e SP, o painel e o arrastar.
 import { ARMAS, ATAQUE, CLASSES, SKILLS } from '../regras/classes.js';
-import { LUGARES, armaNaMao } from '../regras/jogador.js';
+import { LUGARES, armaNaMao, fichaDoJogador } from '../regras/jogador.js';
+import { recargaDaSkill } from '../regras/luta.js';
 import { EFEITOS, quantos } from '../regras/itens.js';
 import { ITEM, NOME_AUTO, daVez, desenhoDoItem, meus, paraQue, usavel } from './bolsa.js';
 import { iconeSkill } from './icones.js';
@@ -170,7 +171,9 @@ export function criarAtalhos({ jogador, usarItem, barra, rapidos, painel, fantas
     atualizar() {
       conferir();
       botoes.forEach((b, i) => {
-        const id = noLugar(i), item = usavel(id), falta = id ? resta(item ? 'item' : id) : 0, parte = item ? Math.min(1, falta) : id && SKILLS[id] ? Math.min(1, falta / SKILLS[id].recarga) : 0, grau = Math.ceil(parte * 180), tem = item ? quantos(jogador(), id) : 0, seg = parte > 0 && !item ? String(Math.ceil(falta)) : '';
+        const id = noLugar(i), item = usavel(id), falta = id ? resta(item ? 'item' : id) : 0;
+        if (SKILLS[id] && (falta > (b.antes ?? 0) || b.de !== id)) { b.de = id; b.total = recargaDaSkill(fichaDoJogador(jogador()), id); } b.antes = falta; // a recarga inteira, já com a agilidade
+        const parte = item ? Math.min(1, falta) : id && SKILLS[id] ? Math.min(1, falta / b.total) : 0, grau = Math.ceil(parte * 180), tem = item ? quantos(jogador(), id) : 0, seg = parte > 0 && !item ? String(Math.ceil(falta)) : '';
         const apagado = !!id && (item ? !tem : APAGA.includes(pode(id).motivo)), n = item ? tem > 999 ? '999+' : String(tem) : '';
         if (n !== b.n) { b.n = n; b.quantos.textContent = n; }
         if (grau !== b.grau) { b.grau = grau; b.el.style.setProperty('--resta', `${grau * 2}deg`); b.el.classList.toggle('recarrega', grau > 0); }

@@ -16,7 +16,9 @@ export function numero(x, y, texto, tipo) {
   recentes = recentes.filter((r) => t - r.t < 600);
   const [dx0, dy0] = VAGAS.find(([a, c]) => recentes.every((r) => Math.abs(x + a * larg - r.x) > (larg + r.larg) / 2 || Math.abs(y + c * 26 - r.y + sobe(r)) > (n ? 30 : 24))
     && [...comNome].every((b) => Math.abs(x + a * larg - b.x) > (larg + b.larg) / 2 || y + c * 26 - 44 > b.y || y + c * 26 + 12 < b.topo)) ?? [0, 0]; // nem parado nem subindo passa por cima de um nome
-  x += dx0 * larg; y = Math.max(34, y + dy0 * 26); recentes.push({ x, y, larg, t });
+  const meia = larg / 2 + 4, cabe = document.documentElement.classList.contains('girado') ? innerHeight : innerWidth;
+  x = Math.min(cabe - meia, Math.max(meia, x + dx0 * larg)); y = Math.max(34, y + dy0 * 26); // inteiro na tela, mesmo com o monstro na beira
+  recentes.push({ x, y, larg, t });
   const e = numeros[vez = (vez + 1) % QUANTOS], em = (dx, dy, k) => `translate3d(${(x + dx).toFixed(1)}px,${(y + dy).toFixed(1)}px,0) translate(-50%,-50%) scale(${k})`;
   e.className = `numero ${tipo}${escrito.length > 5 ? ' longo' : ''}`; e.textContent = escrito;
   for (const a of e.getAnimations()) a.cancel();

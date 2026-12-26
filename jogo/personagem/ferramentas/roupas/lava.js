@@ -1,7 +1,7 @@
 // Roupas da lava (Cinzal): ferro claro o bastante para aparecer no chão escuro, cobre, ferrugem, couro grosso e brasa.
 import { V, TAU, suave } from '../malha.js';
 import { M } from '../figura.js';
-import { frente } from '../personagens.js';
+import { frente, faixaNaTesta } from '../personagens.js';
 import { perna, ombreira, luva, oculos, mascara, veu, joia, zigue } from './pecas.js';
 
 const FERRO = ['#29262c', '#4b4851', '#6d6974', '#8d8993', '#aeaab0', '#e2dad0'];
@@ -103,7 +103,7 @@ export default {
   },
   // Mestre das forjas: óculos na careca, bata comprida, gola redonda de ferro e lampião de brasa
   sabio: {
-    cores: { ...COR, bata: '#8f8488', sobre: COR.ferrugem },
+    cobre: '', cores: { ...COR, bata: '#8f8488', sobre: COR.ferrugem },
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'bata', 'sobre', 0.6, 0.2); f.bota(i, { mat: 'bota', sola: 'sola', alto: 0.3, folga: 0.8 });
@@ -121,13 +121,13 @@ export default {
   },
   // Óculos na testa, manto curto de barra queimada, uma ombreira e calça de couro com joelheiras
   cacadora: {
-    cores: { ...COR, pena: '#e08a3c', manto: '#a9573a', camisa: COR.cinzaClaro },
+    cobre: '', cores: { ...COR, pena: '#e08a3c', manto: '#a9573a', camisa: COR.cinzaClaro },
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'couro', 'couro', 0, 0.3); joelheira(f, i); f.bota(i, { mat: 'bota', sola: 'sola', punho: 'couroClaro', alto: 0.7, folga: 0.9, laco: 'couroClaro' });
         f.braco(i, 0.5, { mat: 'camisa' }); luva(f, i, { mat: 'couro', punho: 'cobre', g: 0.9 });
       }
-      f.tronco(42, 66, 0.4, { mat: 'camisa' });
+      f.tronco(47, 66, 0.4, { mat: 'camisa' });
       f.saia(49, 33, 10.6, { mat: (u, v) => (frente(u) > 0.05 && frente(u) < 0.09 ? null : v > 0.88 ? 'cobre' : 'grafite'), tipo: 'pano', aperta: 1.8 });
       f.tronco(47.5, 61, 1.1, { mat: (u, v) => (v < 0.1 || Math.abs(v - 0.55) < 0.05 ? 'cobre' : Math.abs(frente(u) - 0.1) < 0.012 ? 'couroClaro' : 'couro'), tipo: 'couro' });
       f.cinto(48, 2.8, { mat: 'couroClaro', folga: 2, cai: -1 }); f.enfeite(0.2, 42.6, 1.4, 4, 1.2, 4, { mat: 'ferro', tipo: 'metal' }); f.enfeite(-0.2, 43.4, 2.2, 2.7, 1.6, 3.8, { mat: 'couro', tipo: 'couro' });
@@ -142,7 +142,7 @@ export default {
   },
   // Ajudante de forja: jardineira, luvas e botas maiores que ela, óculos no cabelo
   aprendiz: {
-    cores: { ...COR, macacao: '#c07a48', camisa: COR.cinzaClaro, lenco: '#a9573a' },
+    cobre: '', cores: { ...COR, macacao: '#c07a48', camisa: COR.cinzaClaro, lenco: '#a9573a' },
     vestir(f) {
       for (const i of [0, 1]) {
         f.perna(i, 1.5, { mat: 'macacao', solta: 0.7, v1: 0.72 }); f.bota(i, { mat: 'bota', sola: 'sola', punho: 'ferro', alto: 0.55, folga: 2.4 });
@@ -159,7 +159,7 @@ export default {
   },
   // Ferreiro da lava: ombreiras de placa enormes, peitoral de correias, manoplas e avental até o chão
   barbaro: {
-    cores: { ...COR, faixa: COR.cobre },
+    cobre: '', chapeu: faixaNaTesta, cores: { ...COR, faixa: COR.cobre },
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'grafite', 'couro', 0.55); botaDeFerro(f, i, 0.66);
@@ -193,12 +193,12 @@ export default {
       f.tronco(62, 69, 3.4, { mat: 'forro', tipo: 'dobra', e0: 0.5, e1: 0.5, nv: 12 }); mascara(f, { y: 60.4, folga: 5 });
     },
     chapeu(f) {
-      f.touca((x) => 6.6 - 22 * Math.min(1, Math.max(0, (Math.abs(x) - 0.12) / 0.13)) ** 1.5, 1.27, { mat: (u, v) => (v > 0.95 ? 'cobre' : v > 0.88 ? 'forro' : 'manto'), tipo: 'dobra', tom: 0.06, pico: 2 });
+      f.touca((x) => 6.6 - 22 * Math.min(1, Math.max(0, (Math.abs(x) - 0.15) / 0.1)) ** 1.5, 1.27, { mat: (u, v) => (v > 0.95 ? 'cobre' : v > 0.88 ? 'forro' : 'manto'), tipo: 'dobra', tom: 0.06, pico: 2 });
     },
   },
   // Coroa de labaredas em cobre, ombros em ponta e vestido que acende de baixo para cima
   maga: {
-    cores: { ...COR, vestido: '#8f4438', carvao: '#7b7078' },
+    cobre: '', cores: { ...COR, vestido: '#8f4438', carvao: '#7b7078' },
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'carvao', 'vestido', 0.6, 0.2); f.bota(i, { mat: 'bota', sola: 'sola', punho: 'cobre', alto: 0.42, folga: 0.6 });

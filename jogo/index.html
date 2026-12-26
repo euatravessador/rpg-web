@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="./interface/interface.css">
 <link rel="stylesheet" href="./interface/telas.css">
 <link rel="stylesheet" href="./interface/aprimorador.css">
+<link rel="stylesheet" href="./interface/entrada/entrada.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -31,7 +32,7 @@
 (function () {
   var caixa = document.getElementById('carregando'), texto = document.getElementById('carregando-texto');
   var botao = document.getElementById('carregando-botao'), barra = document.getElementById('carregando-barra');
-  var acabou = false, cheio = 0;
+  var acabou = false, cheio = 0, relogio = 0;
   var velho = 'Este aparelho está com o sistema antigo demais para o jogo. No iPhone, abra Ajustes, Geral, Atualização de Software e instale o iOS 16.4 ou mais novo.';
   function iosAntigo() { // o iPad se apresenta como Mac, mas o número do Safari acompanha o do iOS
     var u = navigator.userAgent, m = /(?:iPhone|iPad|iPod).*? OS (\d+)_(\d+)/.exec(u) || (/Macintosh/.test(u) && /Version\/(\d+)\.(\d+).*Safari/.exec(u));
@@ -44,7 +45,9 @@
   }
   function naoLeu(e) { return /SyntaxError|does not resolve|module specifier/i.test(String(e.error || '') + ' ' + e.message); }
   botao.onclick = function () { location.reload(); };
+  function vigiar() { clearTimeout(relogio); relogio = setTimeout(function () { if (!acabou) window.__aviso.progresso(0, 'Ainda carregando. A internet parece lenta'); }, 30000); }
   window.__aviso = {
+    abrir: function (frase) { acabou = false; cheio = 0; barra.style.transform = ''; botao.hidden = true; texto.textContent = frase; caixa.className = ''; vigiar(); }, // de novo, depois de pronto
     progresso: function (parte, frase) {
       if (acabou) return;
       cheio = Math.max(cheio, Math.min(1, parte)); barra.style.transform = 'scaleX(' + cheio + ')';
@@ -61,7 +64,7 @@
   addEventListener('error', function (e) { if (!acabou) window.__aviso.falha(naoLeu(e) ? velho : geral, e.error || e.message); });
   addEventListener('unhandledrejection', function (e) { if (!acabou) window.__aviso.falha(geral, e.reason); });
   if (semRecurso()) window.__aviso.falha(velho);
-  setTimeout(function () { if (!acabou) window.__aviso.progresso(0, 'Ainda carregando. A internet parece lenta'); }, 30000);
+  vigiar();
 })();
 </script>
 <script type="module" src="./nucleo/principal.js" onerror="__aviso.falha('Não consegui baixar o jogo. Confira a internet e tente de novo.')"></script>

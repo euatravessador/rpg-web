@@ -28,7 +28,7 @@ export function telaEntrar({ servico, ir, login = '', aviso = '' }) {
   if (servico.local) {
     const f = el('folha sozinha', '', 'section');
     f.append(botao('Jogar neste aparelho', () => ir('escolher'), 'principal'),
-      el('explica', 'Login e senha chegam quando o serviço de contas for ligado. Até lá, seus personagens ficam guardados só neste aparelho e somem se os dados do navegador forem apagados.', 'p'));
+      el('explica', servico.temporario ? 'Este navegador não deixa guardar nada. Dá para jogar, mas seus personagens somem quando você fechar esta página. Confira se ele está no modo privado.' : 'Login e senha chegam quando o serviço de contas for ligado. Até lá, seus personagens ficam guardados só neste aparelho e somem se os dados do navegador forem apagados.', 'p'));
     tela.append(marca, f); return tela;
   }
   const quem = campo({ rotulo: 'Login', nome: 'login', autocomplete: 'username', enterkeyhint: 'next', value: login });

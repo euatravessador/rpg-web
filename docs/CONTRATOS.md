@@ -68,7 +68,7 @@ Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5
 
 | Arquivo | O que faz |
 |---|---|
-| `principal.js` | laço, toque, telas, progresso salvo, troca de mapa |
+| `principal.js` | entrada, laço, toque, telas, progresso de cada personagem, troca de mapa e de personagem |
 | `lugar.js` | um mapa e o que só existe nele: caminho, prédio transparente, moradores, monstros; tira da placa de vídeo ao sair |
 | `combate.js` | alvo, ordem, arma na mão, skills, dano na hora do golpe, queda, o que cai do monstro |
 | `bichos.js` | cabeça, corpo e barra de cada monstro; longe do jogador ninguém pensa |
@@ -76,6 +76,8 @@ Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5
 | `caminho.js`, `toque.js`, `camera.js`, `moradores.js`, `avisos.js` | por onde andar; dedos e mouse; câmera; quem mora na cidade; nomes, balão e recados |
 
 - **Região nova:** completar a linha dela em `jogo/nucleo/regioes.js` com `mapas` (`[id, nome, do nível, ao nível]`, na ordem cima, direita, baixo, esquerda). A partir daí a cidade abre na viagem, a guia explica as saídas, os moradores vestem `<figura><traje>` e quem cai volta para ela. Precisa existir: `jogo/mapas/<cidade>/moradores.js` com `PARADOS` e `PASSEANTES`, e as folhas do traje em `SOB_DEMANDA`, de `bonecos.js`.
+- **Abrir e trocar de personagem:** a página abre na entrada; o mundo é montado uma vez, no primeiro Jogar, por `criarMundo`, e serve a todos. `jogarCom(personagem)` abre o progresso dele, veste o boneco (`vestir`), zera a luta e entra na cidade dele, atrás da cortina. Nada recarrega a página. Peça nova que guarde algo do jogador deve ler sempre `jogador()`, nunca guardar o objeto: ele muda. Salvar é sempre por `guardar()`, que sabe de quem é o depósito.
+- **Cortinas:** `#carregando` (com barra, `__aviso.abrir(frase)` até `__aviso.pronto()`) na primeira vez, `#troca` nas outras. As duas têm `z-index` 8, acima da entrada (7) e das telas (5).
 - **Mapa:** `jogo/mapas/<id>/<id>.js` exporta `criar<Id>(THREE)`. Portal para mapa sem arquivo avisa "Caminho em obras". Espécie de cova desconhecida ou `null` é ignorada; mapa sem nenhum bicho funciona como a cidade: skill é só visual. Fora da cidade, a altura do chão é guardada a cada meio quadradinho.
 - **Dano:** a conta sai no pedido; número, barra e queda esperam o `acerto` do efeito. `pendente` é o dano já feito que ainda não apareceu.
 - **Morador que abre tela:** campo `abre` em `moradores.js` (`aprimorador`, `guia` ou `teleporte`). `sozinha`: frases que ele troca em balão a cada 6 s, sem ninguém tocar; um por mapa.
@@ -88,7 +90,7 @@ Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5
 - **Morador parado** ocupa o quadradinho: o caminho desvia dele. Quem passeia não bloqueia ninguém.
 - **Tela:** `jogo/interface/tela.js` põe no `<html>` a classe `computador`, `em-pe` ou `deitado` (e `girado` no "Deitar a tela"). Todo ponto de toque passa por `ponto(x, y)`, e o CSS usa `--rc`, `--rd`, `--rb` e `--re` (recorte de cima, direita, baixo e esquerda) no lugar de `env()`; largura cheia é `100%`, não `100vw`.
 - **Efeito de poder** usa `renderOrder` 1,5 atrás do boneco e 2,5 na frente.
-- **Teste:** `window.__jogo` tem `pronto`, `jogador` (com `salvo` e `lutador`), `mapa`, `trocando`, `moradores`, `monstros`, `alvo`, `achados`, `camera`, `tela`, `memoria`, `fps`, e as funções `irPara(x, z)`, `por(x, z)`, `irParaMapa(id)`, `atacar(bicho)`, `usar(id)`, `ganhar(xp)`, `nivel(n, classe)`, `largar(tipo, id)`, `naTela(x, z)`, `girar`, `pausar(sim)`, `avancar(segundos)` e `desenhar()`. Com `pausar(true)`, `avancar` adianta o relógio sem esperar.
+- **Teste:** `window.__jogo` tem `pronto` (só com um personagem jogando), `aparencia`, `jogador` (com `salvo` e `lutador`), `mapa`, `trocando`, `moradores`, `monstros`, `alvo`, `achados`, `camera`, `tela`, `memoria`, `fps`, e as funções `irPara(x, z)`, `por(x, z)`, `irParaMapa(id)`, `atacar(bicho)`, `usar(id)`, `ganhar(xp)`, `nivel(n, classe)`, `largar(tipo, id)`, `naTela(x, z)`, `girar`, `pausar(sim)`, `avancar(segundos)` e `desenhar()`. Com `pausar(true)`, `avancar` adianta o relógio sem esperar.
 
 ## Skills e atalhos
 
@@ -116,6 +118,8 @@ O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/inter
 | `previa(j, atributo)`, de `jogador.js` | o que muda ao pôr +1: `[{ nome, de, para }]`, já arredondado; `[]` no máximo |
 | `ganharXp(j, xp, nivelDoMonstro)` | com o nível do monstro, desconta o XP dos fracos demais |
 | `velocidadeDeAndar(ficha)`, de `progresso.js` | 1 a 1,2. `ritmoDeAndar(lutador, agora)` já multiplica por ela: use um só |
+| `velocidadeDaAcao(lutador, agora)`, de `luta.js` | quantas vezes mais rápido que com agilidade 1, de 1 a 2,5, já com as vantagens (menos que 1 com lentidão, 0 atordoado). Vale igual para golpe, tiro, soco e magia: o combate multiplica por ela o movimento e passa a mesma em `poderes.tocar(id, quem, alvos, aoAcertar, semEstado, velocidade)`, que encurta o efeito e os golpes juntos. O que dura com uma vantagem ou um estado fica no tempo normal |
+| `tempoDaAcao(lutador, agora)`, de `luta.js` | segundos do começo de uma ação ao da próxima; o jogador nunca fica ocupado além disso |
 | `recargaDaSkill(ficha, id)`, de `luta.js` | recarga de verdade, já com a agilidade, para a sombra do botão |
 | `usarItem(j, lutador, id, agora)`, de `itens.js` | `{ ok, texto, vida, sp, acao? }`; `acao` é `cidade`, `ao-acaso` ou `isca`, e o núcleo confere se cabe antes de chamar |
 | `usarAutomatico(j, lutador, agora)` | a cada quadro; devolve o id usado ou `null` |
@@ -179,6 +183,6 @@ O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/inter
 
 **Serviço**, tudo assíncrono: `entrar(login, senha)`, `criarConta({ login, email, senha })`, `esqueci(loginOuEmail)`, `sair()`, `personagens()`, `criarPersonagem({ nome, sexo, cabelo, cor })` (devolve o criado) e `apagarPersonagem(id)`. `criarConta` já deixa a pessoa dentro. Erro: `erro(codigo, texto)`, de `regras.js`; o texto aparece na tela, e os códigos `senha-errada`, `login-desconhecido`, `login-usado`, `email-usado` e `nome-usado` marcam o campo. As conferências de senha, login, e-mail e nome estão em `regras.js`; o serviço de verdade precisa repetir todas.
 
-**Sem conta:** `criarServicoLocal()`, de `servico-local.js`, tem `local: true` e troca o login por "Jogar neste aparelho". `servico.deposito(id)` é o depósito daquele personagem para `salvar(j, deposito)`, `recomecar(j, deposito)` e `abrir(deposito)`; nível e classe da lista vêm dali. O progresso antigo, de um jogador só, vira o primeiro personagem na primeira vez.
+**Sem conta:** `criarServicoLocal()`, de `servico-local.js`, tem `local: true` e troca o login por "Jogar neste aparelho". `servico.deposito(id)` é o depósito daquele personagem para `salvar(j, deposito)`, `recomecar(j, deposito)` e `abrir(deposito)`; nível e classe da lista vêm dali. O progresso antigo, de um jogador só, vira o primeiro personagem na primeira vez; o original fica onde estava. Se o navegador não deixa gravar, `temporario` é `true` e tudo fica na memória até fechar a página.
 
 **Nome do jogo:** `NOME_DO_JOGO`, em `regras.js`.

@@ -53,7 +53,7 @@ export default {
   },
   // Couraça azulada e capa pesada com gola de pele que passa dos ombros
   cavaleiro: {
-    cores: { ...COR, aco: ['#2c3850', '#56708c', '#84a0b8', '#acc4d4', '#d0e0e8', '#fafdfd'] },
+    cobre: '', cores: { ...COR, aco: ['#2c3850', '#56708c', '#84a0b8', '#acc4d4', '#d0e0e8', '#fafdfd'] },
     vestir(f) {
       f.capa({ mat: (u, v) => (v > 0.9 ? 'pelo' : v > 0.8 && v < 0.85 ? 'prata' : 'marinho'), comprimento: 50, barra: 16 });
       for (const i of [0, 1]) {
@@ -69,7 +69,7 @@ export default {
       joia(f, 0, 62.6, 2, 5, 'prata');
     },
     chapeu(f) {
-      f.chapeu([[0, 14, 3.6], [0.3, 15.2, 4], [0.7, 15.2, 6.6], [1, 14, 7]], { mat: 'marinho', tipo: 'manga', inclina: -0.1 }); // faixa de lã
+      f.chapeu([[0, 12.8, 2.6], [0.3, 13.8, 3], [0.7, 13.8, 5.6], [1, 12.8, 6]], { mat: 'marinho', tipo: 'manga', inclina: -0.1 }); // faixa de lã
     },
   },
   // Gorro de abas, casacão ocre de tão grosso que fica redondo e três cachecóis
@@ -118,7 +118,7 @@ export default {
   },
   // Bata branca até o chão, casaco azul de gola larga e gorro em cone com barra de pele
   sabio: {
-    cobre: 'capuz', cores: { ...COR, livro: '#8c3a40' },
+    cores: { ...COR, livro: '#8c3a40' },
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'branco', 'branco', 0.6, 0.2); f.bota(i, { mat: 'bota', sola: 'sola', alto: 0.3, folga: 1 });
@@ -160,7 +160,7 @@ export default {
   },
   // Bolinha de casaco azul, gorro de pompom e cachecol maior que ela
   aprendiz: {
-    cobre: 'capuz', cores: { ...COR, laco: COR.vermelho },
+    cobre: 'chapeu', cores: { ...COR, laco: COR.vermelho },
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'camurca', 'azul', 0.38, 1.2); botaDePele(f, i, { alto: 0.5, mat: 'vermelho' });
@@ -225,7 +225,7 @@ export default {
   },
   // Coroa de cristais de gelo, vestido azul que clareia na barra, gola e punhos de pele
   maga: {
-    cores: { ...COR, vestido: '#7fb0cc' },
+    cobre: '', cores: { ...COR, vestido: '#7fb0cc' },
     vestir(f) {
       f.capa({ mat: (u, v) => (v > 0.92 ? 'pelo' : losango(u, v, 6, 0.78, 0.09) ? 'cristal' : 'marinho'), comprimento: 52, barra: 16, nu: 60 });
       for (const i of [0, 1]) {

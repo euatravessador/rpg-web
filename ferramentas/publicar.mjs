@@ -8,12 +8,16 @@ fs.rmSync(S, { recursive: true, force: true }); fs.mkdirSync(S, { recursive: tru
 await build({ entryPoints: [J + '/nucleo/principal.js'], outfile: S + '/jogo.js', bundle: true, format: 'esm', target: 'safari16', minify: true, legalComments: 'none',
   alias: { three: J + '/vendor/three/three.module.js' },
   plugins: [{ name: 'addons', setup(b) { b.onResolve({ filter: /^three\/addons\// }, a => ({ path: J + '/vendor/three/addons/' + a.path.slice(13) })); } }] });
-const pacote = [], folhasDeEstilo = ['nucleo/estilo.css', 'interface/interface.css', 'interface/telas.css', 'interface/aprimorador.css'];
+const pacote = [], folhasDeEstilo = ['nucleo/estilo.css', 'interface/interface.css', 'interface/telas.css', 'interface/aprimorador.css', 'interface/entrada/entrada.css'];
 for (const [de, para] of [['personagem/corpo/folhas', 'folhas'], ['monstros/folhas', 'folhas'], ['mapas/capital/modelos', 'modelos']]) {
   fs.mkdirSync(`${S}/${para}`, { recursive: true });
   for (const f of fs.readdirSync(`${J}/${de}`)) {
     if (fs.existsSync(`${S}/${para}/${f}`) || pacote.some((p) => p.nome === `${para}/${f}`)) throw new Error(`dois arquivos com o mesmo nome: ${para}/${f}`);
-    if (/\.(webp|png)$/.test(f)) fs.copyFileSync(`${J}/${de}/${f}`, `${S}/${para}/${f}`);
+    if (/\.(webp|png)$/.test(f)) {
+      const b = fs.readFileSync(`${J}/${de}/${f}`); // arquivo sendo regravado por uma ferramenta sai cortado
+      if (f.endsWith('.webp') ? b.length < 12 || b.readUInt32LE(4) + 8 > b.length : b.subarray(-8, -4).toString('latin1') !== 'IEND') throw new Error(`imagem incompleta, rode de novo: ${de}/${f}`);
+      fs.writeFileSync(`${S}/${para}/${f}`, b);
+    }
     else if (/\.(json|gltf|bin)$/.test(f)) pacote.push({ nome: `${para}/${f}`, dados: fs.readFileSync(`${J}/${de}/${f}`).toString('base64') });
   }
 }

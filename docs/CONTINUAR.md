@@ -1,6 +1,6 @@
 # Continuar daqui
 
-Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo ao fim de cada rodada e apaga o que já passou. **Atualizado:** 26/12/2026, 1h40.
+Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo ao fim de cada rodada e apaga o que já passou. **Atualizado:** 26/12/2026, 10h20.
 
 ## Onde estamos
 - Ramo `etapa/classes`, que inclui `etapa/m1`. Nada disso foi para o `main`.
@@ -20,10 +20,10 @@ Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo a
 - Dano dado em branco, crítico maior e laranja, dano recebido sempre vermelho. Agilidade acelera ataque, magia e andar.
 
 - Poderes: ficam os antigos, em pixel e opacos. Effekseer não entra.
-- Rosto novo, homem e mulher, 64 cabelos e 10 cores: [conta e personagem](features/conta-e-personagem/design.md). A cabeça em forma de gota sai de todos, moradores também.
+- **No jogo:** entrada ("Jogar neste aparelho"), escolher e criar personagem (6 lugares, homem ou mulher, 66 cabelos, 10 cores), rosto novo em todos, moradores também, agilidade acelerando golpe e magia. [Conta e personagem](features/conta-e-personagem/design.md). Falta o login de verdade: Firebase escolhido.
 
 ## Falta o dono responder
-1. Aprova o equilíbrio final das classes e dos chefes? ([níveis](features/niveis-e-atributos/design.md))
+1. Aprova o equilíbrio final das classes e dos chefes? ([níveis](features/niveis-e-atributos/design.md); teste em `jogo/regras/equilibrio.mjs`)
 2. Aprova os 12 monstros do deserto? (vídeo enviado em 26/12)
 3. O jogo vai se chamar Shamangnarok? O dinheiro vai se chamar pataca?
 4. Conta e login pelo Firebase, no nome dele? Falta ele criar o projeto, com passo a passo nosso.

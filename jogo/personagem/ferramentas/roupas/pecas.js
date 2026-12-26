@@ -60,10 +60,10 @@ export const tufos = (f, { y, a, b, n = 24, mat = 'pelo', outro = mat, comp = 5,
 };
 // capuz fechado em volta do rosto, com roda de pelo na borda
 export const capuz = (f, { mat, forro = mat, pelo = 'pelo', volume = 1.26, pico = 3, grosso = 3, borda = 1 }) => {
-  f.touca((x) => 7.4 - 23 * Math.min(1, Math.max(0, (Math.abs(x) - 0.11) / 0.13)) ** 1.5, volume, { mat: (u, v) => (v > 0.93 ? forro : mat), tipo: 'dobra', tom: 0.06, pico });
+  f.touca((x) => 7.4 - 23 * Math.min(1, Math.max(0, (Math.abs(x) - 0.15) / 0.1)) ** 1.5, volume, { mat: (u, v) => (v > 0.93 ? forro : mat), tipo: 'dobra', tom: 0.06, pico });
   if (!pelo) return;
   f.m.grade(64, 12, (u, v, r) => { // roda de pelo
     const t = u * TAU, g = grosso * (1 + 0.16 * Math.sin(t * 13) + 0.08 * Math.sin(t * 29)), w = v * TAU, k = 12.6 * borda + Math.cos(w) * g;
-    r.set(Math.sin(t) * k, M.cranio - 0.6 + Math.cos(t) * (k + 0.6), 5.2 + 2.2 * Math.cos(t) + Math.sin(w) * g).applyMatrix4(f.Mc);
+    r.set(Math.sin(t) * k, M.cranio - 0.6 + Math.cos(t) * (k + 0.6), 3.4 + 4 * Math.cos(t) + Math.sin(w) * g).applyMatrix4(f.Mc);
   }, { mat: pelo, tipo: 'cabelo', nu: 64 });
 };

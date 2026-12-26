@@ -6,6 +6,7 @@
 // A roupa de outra região troca `vestir` e `chapeu` e herda corpo, barba e cabelo: ver trajes.js.
 import { M } from './figura.js';
 import { V, TAU, suave } from './malha.js';
+// A perna troca de cor na coxa (moradora, bárbaro, maga) para o joelho erguido virar dobra do pano de cima, e não mancha.
 const PELE = ['#4a2822', '#8a4a3a', '#ae5f48', '#da8666', '#eba47f', '#f6c6a2', '#fad3b3', '#ffe6cf']; // a mesma de cabelos/cabeca.py
 const PELE_MORENA = ['#4a2a22', '#8a5540', '#ae7254', '#c98e6b', '#dba683', '#f0c6a4'];
 const PELE_ESCURA = ['#3a221e', '#643f32', '#805341', '#9b6950', '#b38062', '#d0a180'];
@@ -42,6 +43,24 @@ const AVENTURA = {
   },
 };
 
+// Barba cheia em volta do queixo, de orelha a orelha, com mechas por cima: `comp` é quanto passa do queixo e `ponta` a largura que sobra embaixo.
+function barbaCheia(f, comp, ponta) {
+  const an = f.pose.andar ? Math.sin((f.pose.fase - 0.125) * TAU) : 0, cima = (a) => -7.2 + 5 * a ** 3, baixo = (a) => -8.6 + 4.2 * a ** 3 - (comp + 2.6) * (1 - a ** 1.8);
+  const ponto = (a, y, sai) => { // a de -1 (orelha) a 1; y a partir do meio do crânio
+    const t = Math.max(0, (-9 - y) / (comp + 3)), R = 12 - 2.4 * t + sai, fi = a * 1.45;
+    return [Math.sin(fi) * R * (1 - (1 - ponta) * suave(-0.1, 1, t)) + an * t * 0.8, y, Math.cos(fi) * R];
+  };
+  f.m.grade(44, 20, (u, v, r) => { const a = u * 2 - 1, c = cima(Math.abs(a)), [x, y, z] = ponto(a, c + (baixo(Math.abs(a)) - c) * v, 0); r.set(x, M.cranio + y, z).applyMatrix4(f.Mc); }, { mat: 'cabelo', tipo: 'cabelo', tom: -0.02 });
+  [-0.84, 0.84, -0.6, 0.6, -0.36, 0.36, -0.13, 0.13].forEach((a, k) => {
+    const c = cima(Math.abs(a)) - 0.6, b = baixo(Math.abs(a)) - 1.6 - (k % 3) * 0.5;
+    f.fio(ponto(a, c, 0.2), ponto(a, (c + b) / 2, 0.9), ponto(a * 0.9, b, 0.4), 2, { mat: 'cabelo', tom: k % 4 < 2 ? 0.2 : 0.34, solta: 0 });
+  });
+}
+// bigode: larg de cada lado do nariz, `cai` = quanto a ponta desce
+const bigode = (f, larg, grosso, cai, tom = 0.02, sai = 0) => { for (const s of [1, -1]) f.fio([0.1 * s, -6.5, 10 + sai], [larg * 0.55 * s, -6.6, 9.8 + sai], [larg * s, -6.6 - cai, 8.6 + sai], grosso, { solta: 0, tom }); };
+// faixa de pano na testa, por cima do cabelo
+export const faixaNaTesta = (f) => f.chapeu([[0, 12.8, 1.2], [0.3, 13.6, 1.6], [0.7, 13.6, 4], [1, 12.8, 4.4]], { mat: 'faixa', inclina: -0.14 });
+
 export const PERSONAGENS = [
   { ...AVENTURA, id: 'aventureiro', nome: 'Aventureiro' },
   { ...AVENTURA, id: 'aventureira', nome: 'Aventureira', feminino: true },
@@ -54,7 +73,7 @@ export const PERSONAGENS = [
     },
     vestir(f) {
       for (const i of [0, 1]) {
-        f.perna(i, 0.3, { mat: 'meia' });
+        f.perna(i, 0.3, { mat: (u, v) => (v < 0.6 && u > 0.06 && u < 0.44 ? 'avental' : 'meia') });
         f.bota(i, { mat: 'bota', sola: 'sola', punho: 'punho', alto: 0.5, folga: 0.7, laco: 'punho' });
         f.braco(i, 0, { mat: 'pele', tipo: 'pele', v0: 0.4 });
         f.braco(i, 0.9, { mat: (u, v) => (v > 0.88 ? 'barra' : 'blusa'), v1: 0.64, boca: 0.7 });
@@ -111,7 +130,7 @@ export const PERSONAGENS = [
     },
     vestir(f) {
       for (const i of [0, 1]) {
-        f.perna(i, 0.2, { mat: 'meia' });
+        f.perna(i, 0.2, { mat: (u, v) => (v < 0.5 && u > 0.06 && u < 0.44 ? 'vestido' : 'meia') });
         f.bota(i, { mat: 'bota', sola: 'sola', punho: 'barra', alto: 0.42, folga: 0.6 });
         f.braco(i, 0.8, { mat: (u, v) => (v > 0.93 ? 'barra' : v > 0.5 ? 'manto' : 'vestido'), v1: 0.96, boca: 2.2 });
         f.mao(i, { mat: 'pele' });
@@ -146,7 +165,7 @@ export const PERSONAGENS = [
         f.braco(i, 0.6, { mat: (u, v) => (v < 0.12 || v > 0.88 || Math.floor(v * 7) % 3 === 1 ? 'couroClaro' : 'couro'), v0: 0.62, v1: 1, tipo: 'couro' });
         f.mao(i, { mat: 'pele' });
       }
-      f.tronco(40, 66, 0.4, { mat: 'camisa' });
+      f.tronco(47, 66, 0.4, { mat: 'camisa' });
       f.saia(49, 32, 10.6, { mat: (u, v) => { const a = frente(u); return a > 0.045 && a < 0.09 ? null : v > 0.86 ? 'couroClaro' : 'verde'; }, tipo: 'dobra', aperta: 1.6 });
       f.tronco(47.5, 60.5, 1, { mat: (u, v) => (frente(u) < 0.03 && Math.floor(v * 9) % 2 ? 'camisa' : v < 0.1 ? 'couroClaro' : 'couro'), tipo: 'couro' });
       f.cinto(48, 2.6, { mat: 'couroClaro', folga: 1.8, cai: -1 });
@@ -161,7 +180,7 @@ export const PERSONAGENS = [
     },
   },
   {
-    id: 'guarda', nome: 'Guarda da cidade', escala: 1.03,
+    id: 'guarda', nome: 'Guarda da cidade',
     fio: ['curto-classico', 'castanho'],
     cores: {
       pele: PELE_MORENA,
@@ -187,7 +206,7 @@ export const PERSONAGENS = [
       f.cinto(48.2, 3.2, { mat: 'couro', folga: 2 }); f.enfeite(0, 48.2, 2, 1.9, 0.8, 2.3, { mat: 'ouro', tipo: 'metal' }); f.enfeite(-0.2, 44, 2.1, 2.6, 1.5, 3.4, { mat: 'couro', tipo: 'couro' });
     },
     barba(f) {
-      for (const s of [1, -1]) f.fio([0.2 * s, -7.2, 11], [2.6 * s, -6.8, 11], [5 * s, -8.6, 9.4], 1.15, { solta: 0 });
+      bigode(f, 6, 1.1, 1.4);
     },
     chapeu(f) {
       f.chapeu([[0, 17.4, 2.2], [0.3, 13.8, 4.6], [0.38, 13.6, 6], [0.5, 13.2, 9], [0.62, 12, 11.8], [0.74, 10, 14.2], [0.87, 6.4, 16.4], [1, 0.1, 17.4]], { mat: (u, v) => (v < 0.05 || (v > 0.33 && v < 0.41) ? 'ouro' : v > 0.41 && frente(u) < 0.022 ? 'ouro' : 'ferro'), tipo: 'metal', inclina: -0.1, tom: -0.1 });
@@ -196,7 +215,7 @@ export const PERSONAGENS = [
   },
   {
     id: 'andarilho', nome: 'Andarilho encapuzado',
-    fio: ['franja-longa', 'preto'], cobre: 'capuz',
+    fio: ['franja-desfiada', 'preto'], cobre: 'capuz',
     cores: {
       pele: PELE_MORENA,
       manto: '#7d6470', forro: '#5a4854', remendo: '#a08a78', cachecol: '#a9604e', roupa: '#8a8474', calca: '#6a625e', faixa: '#c2b190', bota: '#66503f', sola: '#3e322c', couro: '#7d5b42',
@@ -215,11 +234,11 @@ export const PERSONAGENS = [
       f.manto(15, 17.5, { mat: (u, v) => { const a = frente(u), fim = 0.93 + 0.07 * Math.sin(u * 61) * Math.sin(u * 23); return a < 0.05 + 0.085 * v || v > fim ? null : (u > 0.62 && u < 0.7 && v > 0.55 && v < 0.68) || (u > 0.3 && u < 0.35 && v > 0.7 && v < 0.82) ? 'remendo' : v > fim - 0.05 ? 'forro' : 'manto'; }, pregas: 9 });
       f.tronco(62, 69.5, 3.6, { mat: 'cachecol', tipo: 'dobra', e0: 0.5, e1: 0.5, nv: 12 });
       f.enfeite(0.07, 58, 2, 6, 1, 3.4, { mat: 'cachecol', tipo: 'pano' });
-      f.touca((x) => 6.6 - 22 * Math.min(1, Math.max(0, (Math.abs(x) - 0.09) / 0.13)) ** 1.5, 1.25, { mat: (u, v) => (v > 0.95 ? 'remendo' : v > 0.88 && frente(u) < 0.3 ? 'forro' : 'manto'), tipo: 'dobra', tom: 0.06, pico: 5 });
+      f.touca((x) => 6.6 - 22 * Math.min(1, Math.max(0, (Math.abs(x) - 0.14) / 0.1)) ** 1.5, 1.25, { mat: (u, v) => (v > 0.95 ? 'remendo' : v > 0.88 && frente(u) < 0.3 ? 'forro' : 'manto'), tipo: 'dobra', tom: 0.06, pico: 5 });
     },
   },
   {
-    id: 'barbaro', nome: 'Bárbaro', forte: true, escala: 1.05,
+    id: 'barbaro', nome: 'Bárbaro',
     fio: ['cabeludo-selvagem', 'castanho'],
     cores: {
       pele: PELE_MORENA,
@@ -227,7 +246,7 @@ export const PERSONAGENS = [
     },
     vestir(f) {
       for (const i of [0, 1]) {
-        f.perna(i, 0.6, { mat: 'calca', solta: 0.8 });
+        f.perna(i, 0.6, { mat: (u, v) => (v < 0.55 && u > 0.06 && u < 0.44 ? 'avental' : 'calca'), solta: 0.8 });
         f.bota(i, { mat: 'bota', sola: 'sola', punho: 'peloClaro', alto: 0.66, folga: 1.6, laco: 'costura' });
         f.braco(i, 0.2, { mat: 'pele', tipo: 'pele' });
         f.braco(i, 0.9, { mat: (u, v) => (v < 0.13 || v > 0.87 ? 'metal' : 'couro'), v0: 0.64, v1: 1, tipo: 'couro' });
@@ -244,12 +263,12 @@ export const PERSONAGENS = [
       for (let i = 0; i < 26; i++) { const u = i / 26, [a, b] = [16.2 * 1.12, 10 * 1.12], y = 61.5 - (i % 2) * 2.4, s = Math.sin(u * TAU), c = Math.cos(u * TAU), p = (k, d) => f.noTronco(s * a * k, y - d, c * b * k); f.cano([p(0.84, -3.4), p(1, 0), p(1.04, 5)], (x) => 2.5 * Math.max(0.05, 1 - x * x), { mat: i % 3 ? 'pelo' : 'peloClaro', tipo: 'cabelo', nu: 10, nv: 8, semente: i }); }
     },
     barba(f) {
-      f.chapeu([[0, 12.7, 2.4], [1, 12.6, 5.2]], { mat: 'faixa', inclina: -0.16 });
-      f.barba(9.5, 4.6);
+      barbaCheia(f, 9, 0.7); bigode(f, 9.4, 1.7, 1.8, 0.42, 2.2);
     },
+    cobre: '', chapeu: faixaNaTesta,
   },
   {
-    id: 'comerciante', nome: 'Comerciante', barriga: 3.4,
+    id: 'comerciante', nome: 'Comerciante',
     fio: ['cacheado-volumoso', 'castanho'],
     cores: {
       pele: PELE_ROSADA,
@@ -274,7 +293,7 @@ export const PERSONAGENS = [
       f.enfeite(0.25, 41, 4, 4.4, 2.2, 3.8, { mat: 'couro', tipo: 'couro' }); f.enfeite(0.25, 42.8, 4.1, 2.4, 2.4, 4, { mat: 'barra', tipo: 'couro' });
     },
     barba(f) {
-      for (const s of [1, -1]) f.fio([0.1 * s, -6.9, 11.3], [3.4 * s, -6.4, 11.4], [6.6 * s, -8, 8.8], 1.6, { solta: 0, tom: 0.05 });
+      bigode(f, 7, 1.5, -0.4);
     },
     chapeu(f) {
       f.chapeu([[0, 20.5, 1.6], [0.4, 15, 4.8], [0.46, 14.8, 6], [0.66, 13.6, 11.4], [0.84, 8.6, 14], [1, 0.1, 14.6]], { mat: (u, v) => (v > 0.44 && v < 0.56 ? 'fita' : 'palha'), tipo: 'manga', inclina: -0.17, tomba: -0.05, onda: 0.5 });
@@ -289,7 +308,7 @@ export const PERSONAGENS = [
     },
     vestir(f) {
       for (const i of [0, 1]) {
-        f.perna(i, 0.2, { mat: 'escuro' }); f.bota(i, { mat: 'bota', sola: 'sola', alto: 0.2, folga: 0.4 });
+        f.perna(i, 0.2, { mat: 'toga' }); f.bota(i, { mat: 'bota', sola: 'sola', alto: 0.2, folga: 0.4 });
         f.braco(i, 1, { mat: (u, v) => (v > 0.9 ? 'ouro' : v > 0.8 ? 'escuro' : 'toga'), v1: 0.98, boca: 2.8 });
         f.mao(i, { mat: 'pele' });
       }
@@ -303,13 +322,12 @@ export const PERSONAGENS = [
       f.enfeite(0.22, 42, 3, 3.9, 1.4, 5.4, { mat: 'livro', tipo: 'couro' }); f.enfeite(0.22, 42, 0.8, 4, 1.6, 5.5, { mat: 'ouro', tipo: 'metal' });
     },
     barba(f) {
-      for (const s of [1, -1]) f.fio([2.2 * s, 1.4, 11.6], [5.4 * s, 2.2, 11], [8.8 * s, -0.6, 9.4], 1, { solta: 0 });
-      f.barba(23, 4.2);
+      barbaCheia(f, 17, 0.2); bigode(f, 8, 1.4, 5, 0.42, 2.2);
     },
   },
   {
     id: 'aprendiz', nome: 'Aprendiz', feminino: true, escala: 0.9,
-    fio: ['cachos-em-camadas', 'preto'],
+    fio: ['cachos-em-camadas', 'preto'], cobre: '',
     cores: {
       pele: PELE_ESCURA,
       jaqueta: '#d2a650', barra: '#8d6238', camisa: '#efe6d2', calca: '#647d98', meia: '#ece0ca', bota: '#a2604c', sola: '#4a3430', laco: '#dcb256', couro: '#86593e', lenco: '#7d9c86',
@@ -329,8 +347,8 @@ export const PERSONAGENS = [
       f.enfeite(-0.25, 42.5, 3.6, 4, 2, 3.2, { mat: 'couro', tipo: 'couro' }); f.enfeite(-0.25, 44.2, 3.7, 2.2, 2.2, 3.4, { mat: 'barra', tipo: 'couro' });
     },
     chapeu(f) {
-      for (const s of [1, -1]) f.bola(f.Mc, 7.4 + 3.2 * s, 95.6 - 1.4 * s, 4, 3.4, 2.4, 1.7, { mat: 'laco' });
-      f.bola(f.Mc, 7.4, 95.6, 5, 1.4, 1.5, 1.4, { mat: 'barra' });
+      for (const s of [1, -1]) f.bola(f.Mc, 7.4 + 3.2 * s, 93.6 - 1.8 * s, 8.4, 3.4, 2.4, 1.7, { mat: 'laco' });
+      f.bola(f.Mc, 7.4, 93.6, 9.4, 1.4, 1.5, 1.4, { mat: 'barra' });
     },
   },
   {
@@ -360,6 +378,11 @@ export const PERSONAGENS = [
       f.enfeite(0, 62.8, 2.1, 2.5, 1.1, 3, { mat: 'luz', tipo: 'metal' }); f.enfeite(0, 62.8, 2.9, 3.3, 0.6, 2.6, { mat: 'prata', tipo: 'metal' });
       // bolsinha de cristais: dela sai a luz do teleporte
       f.enfeite(-0.23, 42, 2.4, 3, 1.7, 5, { mat: 'noite' }); f.enfeite(-0.23, 45, 1.5, 1.7, 1.2, 5.2, { mat: 'luz', tipo: 'metal' });
+    },
+    barba(f) { // travessa em arco com três cristais, presa atrás do coque: está nela em toda cidade
+      const arco = (a, r = 12) => [Math.sin(a) * r, 88.5 + Math.cos(a) * r, -7.6];
+      f.cano([-1.5, -0.8, 0, 0.8, 1.5].map((a) => V(...arco(a)).applyMatrix4(f.Mc)), () => 1.15, { mat: 'prata', tipo: 'metal', nv: 30, nu: 10 });
+      for (const a of [-0.8, 0, 0.8]) f.bola(f.Mc, ...arco(a, 13), a ? 1.7 : 2.2, a ? 2.1 : 2.8, 1.7, { mat: 'luz', tipo: 'metal' });
     },
   },
 ];
