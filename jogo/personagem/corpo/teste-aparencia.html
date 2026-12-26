@@ -1,0 +1,24 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teste de corpo, cabelo e cor</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#96b46e;touch-action:none;font:15px sans-serif}canvas{display:block}#m{position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px;background:#0006}select{flex:1 1 30%;min-height:44px;font-size:16px}</style>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.js","three/addons/":"../../vendor/three/addons/"}}</script>
+<body><div id="m"><select id="sexo"><option value="m">Homem<option value="f">Mulher</select><select id="cabelo"></select><select id="cor"></select><select id="acao"></select></div>
+<script type="module">
+// Troca corpo, cabelo, cor e movimento, com o boneco nas 8 direções. Nos testes: window.t = { bonecos, mostrar(dt), cena, cam, r }
+import * as THREE from 'three';
+import { CABELOS, CORES, carregarBonecos } from './bonecos.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); document.body.prepend(r.domElement);
+const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 100); cena.background = new THREE.Color('#96b46e');
+const { criar } = await carregarBonecos(THREE), bonecos = Array.from({ length: 8 }, (_, i) => { const b = criar('aventureiro'); b.dir = -i * Math.PI / 4; b.objeto.position.set((i % 4) * 1.5 - 2.25, 0, i < 4 ? -1.2 : 1.4); cena.add(b.objeto); return b; });
+const $ = (id) => document.getElementById(id), opcoes = (el, l) => { el.innerHTML = l.map(([v, n]) => `<option value="${v}">${n}`).join(''); };
+const cortes = () => opcoes($('cabelo'), CABELOS.filter((c) => c.sexo === $('sexo').value).map((c) => [c.id, c.nome])), vestir = () => bonecos.forEach((b) => b.vestir({ sexo: $('sexo').value, cabelo: $('cabelo').value, cor: $('cor').value }));
+cortes(); opcoes($('cor'), CORES.map((c) => [c.id, c.nome])); opcoes($('acao'), ['parado', 'andando', 'espada', 'adaga', 'soco', 'magia', 'tiro', 'flecha'].map((a) => [a, a]));
+$('sexo').onchange = () => { cortes(); vestir(); }; $('cabelo').onchange = $('cor').onchange = vestir;
+function mostrar(dt) {
+  const w = innerWidth, h = innerHeight; r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); const d = Math.max(12, 12 / cam.aspect); cam.position.set(0, d * 0.62 + 0.6, d * 0.78); cam.lookAt(0, 0.6, 0);
+  const a = $('acao').value;
+  for (const b of bonecos) { b.mostrar(a === 'andando' ? a : 'parado', b.dir, 0); if (a !== 'parado' && a !== 'andando' && !b.agindo) b.agir(a); b.atualizar(dt, cam); }
+  r.render(cena, cam);
+}
+window.t = { bonecos, mostrar, cena, cam, r, THREE };
+let ant = 0; if (!location.search.includes('parado')) r.setAnimationLoop((q) => { mostrar(Math.min(0.05, (q - ant) / 1000)); ant = q; });
+</script></body></html>

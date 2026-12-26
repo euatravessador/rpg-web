@@ -48,6 +48,18 @@ Tudo em JavaScript de navegador (ES modules, sem compilar), three.js r187 em `jo
 
 `anguloCamera` é a direção da câmera vista do boneco, na mesma medida.
 
+**Aparência do jogador.** `criar('aventureiro', { sexo: 'm' | 'f', cabelo: id, cor: id })`. O que faltar vem do padrão: homem, cabelo do dono, castanho; cabelo que não é do sexo escolhido também cai no padrão. O corpo de mulher é a folha `aventureira`, com encaixes próprios e os mesmos movimentos.
+
+| Peça | Uso |
+|---|---|
+| `CABELOS` `[{ id, nome, sexo }]` e `CORES` `[{ id, nome, amostra, tons }]` | de `corpo/aparencia.js`, sem three.js e sem imagem; `bonecos.js` também exporta |
+| `boneco.vestir({ sexo, cabelo, cor })` | muda só o que vier. Troca de uma vez, quando os arquivos chegam; devolve uma Promise |
+| `boneco.aparencia` | como ele está: `{ sexo, cabelo, cor }`, o mesmo formato que se salva |
+| `boneco.largar()` | solta a memória de um boneco que não volta mais |
+| `mostrarRetrato(canvas, { sexo, cabelo, cor }, direcao)` | de `corpo/retrato.js`, para tela sem 3D; canvas quadrado, de lado múltiplo de 192 |
+
+A folha do jogador é careca. O cabelo é `folhas/cabelo-<id>.webp`, colado na âncora `cabeca[estado][direcao][quadro]` do JSON (`[x, y]` em pontos da folha), por `GLSL_CABELO`, de `bonecos.js`. Quem desenha outra coisa com o corpo do jogador, como a silhueta de um poder, usa esse trecho com `figura.userData.cabelo` como `uniforms`; só com o `map`, sai careca. A folha do morador já vem com cabelo. Fazer cabelo: `personagem/ferramentas/CABELOS.md`.
+
 Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5 = pontos da folha por pixel do quadro (128 lógicos = 192 na folha; encaixes sempre em pixels lógicos); `pixel: true` = ponto nítido na tela; `estados.andando.passo` = unidades do mundo por volta dos 8 quadros (4) e `ritmo` = [mínimo, máximo] de voltas por segundo (1,1 a 1,9).
 
 ## Núcleo

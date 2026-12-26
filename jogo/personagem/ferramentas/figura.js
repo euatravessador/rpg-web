@@ -6,14 +6,14 @@ import { Malha, V, TAU, lerp, suave, tabela } from './malha.js';
 export const M = { quadril: 41, cintura: 49, pescoco: 67, cranio: 82, ombro: 9.1, ombroY: 63, coxa: 18.4, canela: 18.2, tornozelo: 5, braco: 11.8, antebraco: 10.8 };
 const TRONCO = { // y, largura, fundura
   homem: [[36, 7.4, 5.8], [41, 8.3, 6.3], [48.5, 6.3, 4.7], [57, 8.3, 5.8], [61.5, 9, 5.4], [64.8, 7.4, 4.3], [66.6, 3.6, 3.3], [70, 3, 3]],
-  mulher: [[36, 7.6, 6.1], [41, 8.4, 6.5], [49.5, 5.1, 4.2], [57.5, 7, 5.9], [61.5, 7.6, 4.9], [64.8, 6.2, 3.9], [66.6, 3, 2.9], [70, 2.6, 2.6]],
+  mulher: [[36, 8, 6.6], [41, 8.9, 7.1], [49, 4.5, 3.7], [57.5, 6.8, 5.5], [61.5, 7.3, 4.8], [64.8, 6.2, 3.9], [66.6, 3, 2.9], [70, 2.6, 2.6]],
 };
 const gira = (x, y, z, rx, ry, rz) => new THREE.Matrix4().makeTranslation(x, y, z).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ'))).multiply(new THREE.Matrix4().makeTranslation(-x, -y, -z));
 const ponta = (v, e0, e1) => { let k = 1; if (v < e0) k = Math.sqrt(Math.max(0, 1 - ((e0 - v) / e0) ** 2)); if (v > 1 - e1) k = Math.min(k, Math.sqrt(Math.max(0, 1 - ((v - 1 + e1) / e1) ** 2))); return k; };
 
 export class Figura {
   constructor(p, pose, id) {
-    this.m = new Malha(); this.m.id = id; this.p = p; this.pose = pose; this.fem = !!p.feminino; this.escala = p.escala || 1;
+    this.panos = new Set(); this.m = new Malha(); this.m.id = id; this.p = p; this.pose = pose; this.fem = !!p.feminino; this.escala = p.escala || 1;
     this.lT = p.forte ? 1.15 : 1; this.lB = p.forte ? 1.28 : this.fem ? 0.84 : 1; this.lP = p.forte ? 1.12 : this.fem ? 0.9 : 1; // largura de tronco, braço e perna
     const q = pose.quadril, c = pose.peito, h = pose.cabeca;
     this.Mq = new THREE.Matrix4().makeTranslation(q.x || 0, q.y || 0, q.z || 0).multiply(gira(0, M.quadril, 0, q.inclina || 0, q.gira || 0, q.tomba || 0));
@@ -68,8 +68,9 @@ export class Figura {
   tronco(y0, y1, folga, op) {
     return this.m.grade(op.nu || 40, op.nv || 24, (u, v, r) => {
       const y = lerp(y1, y0, v), [a, b] = this.raio(y), g = folga * (op.reto ? 1 : ponta(v, op.e0 ?? 0, op.e1 ?? 0)), s = Math.sin(u * TAU), c = Math.cos(u * TAU);
-      const busto = this.fem ? 1.1 * Math.exp(-(((y - 57.5) / 2.6) ** 2)) * Math.max(0, c) : 0;
-      this.dobrar(r.set(s * (a + g), y + (op.queda ? op.queda(u, v) : 0), c * (b + g) + busto));
+      const busto = this.fem ? 2.9 * Math.exp(-(((y - 57.8) / (y > 57.8 ? 4 : 2.9)) ** 2)) * Math.max(0, c) ** 0.8 : 0;
+      const atras = this.fem ? 1.1 * Math.exp(-(((y - 41) / 5) ** 2)) : 0; // quadril um pouco para trás
+      this.dobrar(r.set(s * (a + g), y + (op.queda ? op.queda(u, v) : 0), c * (b + g) + busto - atras));
     }, op);
   }
   // saia ou aba: elipse que abraça as pernas; a barra atrasa um quadro
@@ -84,7 +85,7 @@ export class Figura {
       const cx = k * (Math.max(...xs) + Math.min(...xs)) / 2, cz = k * (Math.max(...zs) + Math.min(...zs)) / 2, dob = 1 + 0.05 * v * Math.cos(u * TAU * (op.pregas || 7) + 1);
       r.set(cheio(Math.sin(u * TAU), k) * rx * dob, y, cheio(Math.cos(u * TAU), k) * rz * dob);
       if (this.pose.vento) { const w = this.pose.vento * v * v; r.x *= 1 + 0.45 * w; r.z *= 1 + 0.45 * w; r.y += w * (6 + 2 * Math.sin(u * TAU * 5)); } // magia levanta o pano
-      const q = r.clone().applyMatrix4(this.Mq); r.x += cx; r.z += cz; r.lerp(q, 1 - k); 
+      const q = r.clone().applyMatrix4(this.Mq); r.x += cx; r.z += cz - (this.fem ? 1.3 * suave(0, 0.35, v) * Math.max(0, -Math.cos(u * TAU)) : 0); r.lerp(q, 1 - k);
     }, op);
   }
   cinto(y, alt, op) { return this.tronco(y - alt / 2, y + alt / 2, op.folga ?? 1.5, { tipo: 'couro', nv: 4, queda: (u) => (op.cai || 0) * Math.sin(u * TAU), ...op }); }
@@ -138,44 +139,20 @@ export class Figura {
     const k = Math.min(1, Math.abs(y) / (y < 0 ? 11.8 : 12)), s = Math.sqrt(1 - k * k), q = y < 0 ? 1 - 0.2 * k * k : 1;
     return r.set(Math.sin(fi) * s * 11.7 * q * folga, M.cranio + y * folga, Math.cos(fi) * s * 11.2 * (y < 0 ? 1 - 0.06 * k : 1) * folga + 0.4);
   }
-  cabeca() {
-    const m = this.m;
-    this.rosto = m.grade(32, 24, (u, v, r) => { this.cranio(Math.cos(v * Math.PI) * 11.8, u * TAU, 1, r).applyMatrix4(this.Mc); }, { mat: 'pele', tipo: 'pele', tom: 0.05 });
-    for (const s of [1, -1]) this.bola(this.Mc, s * 11.3, M.cranio - 3.4, -0.6, 1.3, 2.5, 1.7, { mat: 'pele', tipo: 'pele' });
-    this.cano([V(0, 65, -0.4).applyMatrix4(this.Mp), V(0, 73, 0).applyMatrix4(this.Mc)], () => (this.fem ? 2.7 : 3.3), { mat: 'pele', tipo: 'pele', tom: -0.3, nv: 6 });
-  }
-  // Mecha deitada no crânio: sai do redemoinho (atrás do topo) e desce até `ate` (y local),
-  // no ângulo fi. abre = quanto a ponta foge da cabeça; torce = desvio de fi na ponta.
-  mecha({ fi, ate, larg = 4, volume = 1.14, abre = 0, torce = 0, de = 0, grosso = 0.5, tom = 0, solta = 1, mat = 'cabelo' }) {
-    if (this.p.coberto) { volume = Math.min(volume, 1.1); abre *= 0.4; grosso *= 0.4; } // cabelo achatado debaixo de turbante ou véu
-    const an = this.pose.andar ? 1 : 0, fa = (this.pose.fase - 0.125) * TAU, W = this.Mc, f = V(), t = V(), q = V(), la = V(), n = V();
-    const topo = V(0, 11.6 * volume, -3.2), C = V(0, M.cranio, 0), F = fi * TAU;
-    const pt = (v, r) => {
-      const k = lerp(de, 1, v), a = F + torce * TAU * k * k, s = Math.sin(Math.min(1, k * 1.25) * Math.PI / 2), y = k < 0.8 ? lerp(12, Math.max(ate, -1), 1 - Math.cos(k / 0.8 * Math.PI / 2)) : lerp(Math.max(ate, -1), ate, (k - 0.8) / 0.2);
-      const eq = Math.sqrt(Math.max(0.05, 1 - (Math.max(0, y) / 12) ** 2)), vol = volume + 0.05 * Math.sin(k * Math.PI);
-      r.set(Math.sin(a) * 11.7 * eq * vol, 0, Math.cos(a) * 11.4 * eq * vol); r.multiplyScalar(lerp(1, 0.92, Math.max(0, -y) / 14) );
-      r.y = y * (y > 0 ? vol : 1); r.lerp(topo, (1 - s) ** 1.6 * 0.9);
-      const fuga = abre * k ** 3; r.x += Math.sin(a) * fuga; r.z += Math.cos(a) * fuga;
-      const so = solta * suave(0.55, 1, k) * suave(4, -8, ate) * an; r.y += so * 1.1 * Math.sin(fa * 2 + 0.5); r.x += so * 1.1 * Math.sin(fa); r.z -= so * 1.4;
-      if (this.pose.leva) { const l = this.pose.leva, g = solta * suave(0.35, 1, k), w = this.pose.vento * g; r.x += l[0] * g + Math.sin(a) * w * 2.5; r.y += l[1] * g + w * (7 + 2 * Math.sin(fi * 40)); r.z += l[2] * g + Math.cos(a) * w * 2.5; }
-      return r.add(C);
-    };
-    return this.m.grade(10, 14, (u, v, r) => {
-      pt(v, r); pt(Math.min(1, v + 0.03), q); pt(Math.max(0, v - 0.03), t); f.subVectors(q, t).normalize(); n.subVectors(r, C).normalize(); la.crossVectors(f, n).normalize(); n.crossVectors(la, f);
-      const l = larg * Math.max(0.03, Math.min(1, 0.45 + v * 1.6) * Math.min(1, ((1 - v) * 2.1) ** 0.8));
-      r.addScaledVector(la, Math.cos(u * TAU) * l).addScaledVector(n, Math.sin(u * TAU) * l * grosso).applyMatrix4(W);
-    }, { mat, tipo: 'cabelo', tom, semente: fi * 7.3 });
-  }
-  // touca por baixo das mechas: fim(fi) = y local da borda
+  // o rosto e a cabeça são desenho pronto (cabelos/cabeca.py), posto por pintura.js; da figura sai o pescoço e a âncora
+  pescoco() { this.cano([V(0, 64, -0.6).applyMatrix4(this.Mp), V(0, 75, 0.2).applyMatrix4(this.Mc)], () => (this.fem ? 2.5 : 3), { mat: 'pele', tipo: 'pele', tom: -0.05, nv: 8 }); }
+  ancora() { return V(0, 80.7, 0).applyMatrix4(this.Mc); }
+  // capuz ou touca justa na cabeça: fim(fi) = y local da borda
   touca(fim, volume = 1.08, op = {}) {
-    return this.m.grade(48, 20, (u, v, r) => {
+    return this.pano(this.m.grade(48, 20, (u, v, r) => {
       const y1 = fim((u + 0.5) % 1 - 0.5), y = lerp(12, y1, 1 - Math.cos(v * Math.PI / 2)); this.cranio(Math.max(-9, y), u * TAU, volume, r); if (y < -9) r.y = M.cranio + y;
       if (op.pico) r.z -= op.pico * Math.max(0, -Math.cos(u * TAU)) * Math.exp(-(((y - 5) / 6) ** 2)); r.applyMatrix4(this.Mc);
-    }, { mat: 'cabelo', tipo: 'cabelo', tom: -0.2, ...op });
+    }, { mat: 'cabelo', tipo: 'cabelo', tom: -0.2, ...op }));
   }
+  pano(parte) { this.panos.add(parte); return parte; } // capuz, véu: cobre o crânio, que é desenho e passaria por cima
   // mecha solta (barba, trança, bigode): três pontos em volta do centro do crânio
   fio(a, b, c, larg, op = {}) {
-    const an = this.pose.andar ? 1 : 0, fa = (this.pose.fase - 0.125) * TAU, q = [a, b, c].map((p, i) => V(p[0] + i * 0.5 * an * Math.sin(fa) * (op.solta ?? 1), p[1] + M.cranio + i * 0.4 * an * Math.sin(fa * 2) * (op.solta ?? 1), p[2]).applyMatrix4(this.Mc));
+    const an = this.pose.andar ? 1 : 0, fa = (this.pose.fase - 0.125) * TAU, q = [a, b, c].map((p, i) => V(p[0] * (op.mat ? 1 : 0.7) + i * 0.5 * an * Math.sin(fa) * (op.solta ?? 1), p[1] + M.cranio + i * 0.4 * an * Math.sin(fa * 2) * (op.solta ?? 1), p[2]).applyMatrix4(this.Mc));
     return this.cano(q, (x) => { const l = larg * Math.max(0.05, Math.min(1, 0.6 + x * 1.5) * Math.min(1, ((1 - x) * 1.9) ** 0.8)); return [l, l * (op.grosso || 0.6)]; }, { mat: 'cabelo', tipo: 'cabelo', nu: 12, nv: 14, semente: a[0] + 0.7, ...op });
   }
   noTronco(x, y, z) { return this.dobrar(V(x, y, z)); } // ponto do tronco em repouso levado para a pose
@@ -191,7 +168,8 @@ export class Figura {
   // chapéu ou elmo torneado: perfil [t, raio, altura, recuo], de fora para o topo
   chapeu(perfil, op) {
     perfil = perfil.map(([t, r, y, z = 0]) => [t, r, y, z]);
-    const G = this.Mc.clone().multiply(gira(0, M.cranio + 4, 0, op.inclina || 0, 0, op.tomba || 0));
+    const G = this.Mc.clone().multiply(new THREE.Matrix4().makeTranslation(0, 2.8, 0)).multiply(gira(0, M.cranio + 4, 0, op.inclina || 0, 0, op.tomba || 0));
+    if (this.aba === undefined) this.aba = V(0, M.cranio + perfil[0][2], 0).applyMatrix4(G); // o cabelo acima da aba é cortado
     return this.m.grade(48, 36, (u, v, r) => {
       const [a, y, z] = tabela(perfil, v), o = op.onda ? op.onda * Math.sin(u * TAU * 3 + 1) * Math.max(0, 1 - v * 3) : 0;
       r.set(Math.sin(u * TAU) * a, M.cranio + y + o, Math.cos(u * TAU) * a + z).applyMatrix4(G);

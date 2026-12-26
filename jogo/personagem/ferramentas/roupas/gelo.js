@@ -31,7 +31,7 @@ const losango = (u, v, n, c, h) => Math.abs(((u * n) % 1) - 0.5) * 2 + Math.abs(
 export default {
   // Gorro alto de pele com chapa de prata, casaco comprido e capinha azul
   guarda: {
-    coberto: true, cores: COR,
+    cobre: 'capuz', cores: COR,
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'marinho', 'branco', 0.6); botaDePele(f, i);
@@ -74,7 +74,7 @@ export default {
   },
   // Gorro de abas, casacão ocre de tão grosso que fica redondo e três cachecóis
   comerciante: {
-    coberto: true, cores: COR,
+    cobre: 'capuz', cores: COR,
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'marinho', 'ocre', 0.45, 1); botaDePele(f, i, { alto: 0.4 });
@@ -97,7 +97,7 @@ export default {
   },
   // Casaco vermelho rodado com bordado branco, xale claro e touca redonda de pele por cima do lenço
   moradora: {
-    coberto: true, semMechas: true, cores: COR,
+    cobre: 'capuz', cores: COR,
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'branco', 'vermelho', 0.6, 0.4); botaDePele(f, i, { alto: 0.45 });
@@ -118,7 +118,7 @@ export default {
   },
   // Bata branca até o chão, casaco azul de gola larga e gorro em cone com barra de pele
   sabio: {
-    coberto: true, cores: { ...COR, livro: '#8c3a40' },
+    cobre: 'capuz', cores: { ...COR, livro: '#8c3a40' },
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'branco', 'branco', 0.6, 0.2); f.bota(i, { mat: 'bota', sola: 'sola', alto: 0.3, folga: 1 });
@@ -140,7 +140,7 @@ export default {
   },
   // Parca curta de capuz peludo, calça de camurça amarrada e aljava
   cacadora: {
-    coberto: true, cores: { ...COR, pena: '#bd4a45' },
+    cobre: 'capuz', cores: { ...COR, pena: '#bd4a45' },
     vestir(f) {
       for (const i of [0, 1]) {
         f.perna(i, 1.1, { mat: (u, v) => (Math.abs(((v * 6 + u) % 1) - 0.5) < 0.1 ? 'couro' : 'camurca') }); botaDePele(f, i, { alto: 0.62 });
@@ -160,7 +160,7 @@ export default {
   },
   // Bolinha de casaco azul, gorro de pompom e cachecol maior que ela
   aprendiz: {
-    coberto: true, cores: { ...COR, laco: COR.vermelho },
+    cobre: 'capuz', cores: { ...COR, laco: COR.vermelho },
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'camurca', 'azul', 0.38, 1.2); botaDePele(f, i, { alto: 0.5, mat: 'vermelho' });
@@ -180,7 +180,7 @@ export default {
   },
   // Pele inteira de urso branco nas costas, com a cabeça de capuz
   barbaro: {
-    coberto: true,
+    cobre: 'capuz',
     cores: { ...COR, faixa: COR.pelo, focinho: '#4e4a52' },
     vestir(f) {
       const s = { tipo: 'dobra', aperta: 2 };
@@ -205,7 +205,7 @@ export default {
   },
   // Parca comprida de caçador do gelo, em ponta arredondada na frente e atrás, com faixas bordadas
   andarilho: {
-    coberto: true, cores: { ...COR, parca: '#c9ae86' },
+    cobre: 'capuz', cores: { ...COR, parca: '#c9ae86' },
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'marinho', 'parca', 0.5); botaDePele(f, i, { alto: 0.66, mat: 'camurca' });

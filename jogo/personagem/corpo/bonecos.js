@@ -1,20 +1,44 @@
 // Bonecos 2D do RPG Web: figuras desenhadas em folhas de quadros, dentro do mundo 3D.
 // Interface combinada em docs/CONTRATOS.md, "Módulos da M1". As folhas nascem em ../ferramentas/.
 
+import { CABELOS, CORES, ENFEITES, SOMBRA, PADRAO, CABECA } from './aparencia.js';
+export { CABELOS, CORES };
+
 export const LISTA = [
-  'aventureiro', // o jogador
+  'aventureiro', // o jogador, corpo de homem
   'cavaleiro', 'maga', 'cacadora', 'guarda', 'moradora',
   'andarilho', 'barbaro', 'comerciante', 'sabio', 'aprendiz',
 ];
 // Só baixam quando alguém usa: a figura nova e a roupa de cada região, `<figura>-<regiao>`, que aproveita
 // os dados (.json) da figura de base e troca apenas a folha.
 export const SOB_DEMANDA = [
+  'aventureira', // o jogador, corpo de mulher: vem por `criar('aventureiro', { sexo: 'f' })`
   'teleporte',
   ...['deserto', 'lava', 'gelo'].flatMap((regiao) => ['guarda', 'cavaleiro', 'comerciante', 'moradora', 'sabio', 'cacadora', 'aprendiz', 'barbaro', 'andarilho', 'maga', 'teleporte'].map((f) => `${f}-${regiao}`)),
 ];
 
 const ALTURA = 1.8;        // unidades do mundo, do pé à cabeça
 const ADIANTE = 0.35;      // folga de profundidade para o pé não sumir no chão
+const GUARDADOS = 6;       // cabelos que ficam na memória além dos que estão em uso
+
+// Cabelo por cima do corpo. A folha do jogador é careca; o cabelo é um arquivo pequeno com 8 direções (r = tom da frente x 16,
+// g = tom da parte de trás x 16, b = sombra no rosto) preso à âncora da cabeça de cada quadro, e a cor sai de `tons`.
+// Na folha, alfa 230 marca o que passa na frente do cabelo (mão, braço). Quem desenha outra coisa com o corpo do jogador
+// (silhueta de poder, foto) usa este mesmo trecho e os `uniforms` de figura.userData.cabelo.
+export const GLSL_CABELO = `
+  uniform sampler2D fios; uniform vec3 tons[16]; uniform vec4 celula; uniform float comCabelo;
+  vec4 pontoVestido(sampler2D folha, ivec2 p) { // celula: canto do quadro na folha e âncora da cabeça, em pontos
+    vec4 c = texelFetch(folha, p, 0); if (comCabelo < .5) return c;
+    ivec2 q = p - ivec2(celula.xy); q.y = 191 - q.y; if (q.x < 0 || q.y < 0 || q.x > 191 || q.y > 191) return vec4(0.);
+    bool naFrente = c.a > .5 && c.a < .95; c.a = step(.5, c.a);
+    ivec2 h = q - ivec2(celula.zw) + ivec2(${CABECA.x}, ${CABECA.y}); int dir = 7 - p.y / 192;
+    if (naFrente || h.x < 0 || h.y < 0 || h.x >= ${CABECA.largura} || h.y >= ${CABECA.altura}) return c;
+    vec3 f = texelFetch(fios, ivec2(h.x + dir * ${CABECA.largura}, ${CABECA.altura - 1} - h.y), 0).rgb; ivec2 t = ivec2(f.rg * 15.9375 + .5);
+    if (t.x > 0) return vec4(tons[t.x], 1.);
+    if (c.a < .5) return t.y > 0 ? vec4(tons[t.y], 1.) : c;
+    if (f.b > .5) c.rgb *= vec3(${SOMBRA.map((v) => (v ** 2.2).toFixed(3))}); // a conta da folha é em sRGB, a daqui em luz linear
+    return c;
+  }`;
 
 // Direção do contrato (0 = S, 1 = SO, 2 = O ... 7 = SE), vista da câmera.
 export function direcaoVista(direcaoMundo, anguloCamera) {
@@ -30,10 +54,17 @@ export async function carregarBonecos(THREE) {
   // sobre os pés: assim ela não achata, não afunda no chão e não entra na parede de trás.
   // Folha de pixel art (`pixel`): cada ponto fica chapado e só a divisa entre dois pontos, com a
   // largura de um ponto da tela, é misturada. Fica nítido e não tremula quando o boneco anda.
-  function materialDaFolha(mapa, pixel) {
+  function materialDaFolha(mapa, pixel, cabelo) {
     const m = new THREE.MeshBasicMaterial({ map: mapa, transparent: true, alphaTest: 0.08, toneMapped: false, side: THREE.DoubleSide });
     m.onBeforeCompile = (s) => {
-      if (pixel) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `
+      if (cabelo) { // quatro pontos vizinhos, já com cabelo, misturados só na divisa
+        Object.assign(s.uniforms, cabelo);
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${GLSL_CABELO}`).replace('#include <map_fragment>', `
+        vec2 pt = vMapUv * vec2(textureSize(map, 0)), larg = max(fwidth(pt), 1e-4), meio = floor(pt - .5) + .5;
+        vec2 k = clamp((pt - meio - .5) / min(larg, 1.) + .5, 0., 1.); ivec2 i = ivec2(meio); vec4 c = vec4(0.);
+        for (int n = 0; n < 4; n++) { ivec2 d = ivec2(n & 1, n >> 1); vec4 v = pontoVestido(map, i + d); c += vec4(v.rgb * v.a, v.a) * (d.x == 1 ? k.x : 1. - k.x) * (d.y == 1 ? k.y : 1. - k.y); }
+        diffuseColor *= vec4(c.rgb / max(c.a, 1e-4), c.a);`);
+      } else if (pixel) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `
         vec2 tam = vec2(textureSize(map, 0)), pt = vMapUv * tam, larg = max(fwidth(pt), 1e-4), meio = floor(pt - .5) + .5;
         vec2 k = clamp((pt - meio - .5) / min(larg, 1.) + .5, 0., 1.);
         diffuseColor *= texture2D(map, (meio + k) / tam);`);
@@ -48,7 +79,7 @@ export async function carregarBonecos(THREE) {
           gl_Position.z = clamp(q.z / q.w, -1., 1.) * gl_Position.w;
         }`);
     };
-    m.customProgramCacheKey = () => (pixel ? 'boneco-pixel' : 'boneco');
+    m.customProgramCacheKey = () => (cabelo ? 'boneco-cabelo' : pixel ? 'boneco-pixel' : 'boneco');
     return m;
   }
 
@@ -62,7 +93,7 @@ export async function carregarBonecos(THREE) {
 
   const tipos = new Map();
   const novoTipo = (id, dados, material) => tipos.set(id, { id, dados, material, folhas: new Map(), pedidos: new Map() });
-  await Promise.all([...LISTA, 'teleporte'].map(async (id) => {
+  await Promise.all([...LISTA, 'teleporte', 'aventureira'].map(async (id) => {
     const [material, dados] = await Promise.all([
       LISTA.includes(id) ? carregarFolha(id, true) : null,
       fetch(url(`${id}.json`)).then((r) => { if (!r.ok) throw new Error(`Boneco sem dados: ${id}`); return r.json(); }),
@@ -72,9 +103,31 @@ export async function carregarBonecos(THREE) {
   for (const id of SOB_DEMANDA) if (!tipos.has(id)) novoTipo(id, tipos.get(id.slice(0, id.lastIndexOf('-'))).dados, null);
 
   // Folha principal de quem é sob demanda. Sem rede, tenta de novo até chegar.
-  const vestir = (tipo) => (tipo.vindo ??= (async () => {
+  const vestirFolha = (tipo) => (tipo.vindo ??= (async () => {
     while (!tipo.material) try { tipo.material = await carregarFolha(tipo.id, true); } catch { await new Promise((r) => setTimeout(r, 3000)); }
   })());
+
+  // Cabelos: um arquivo por corte, guardado enquanto alguém usa; dos que ninguém usa ficam só os últimos.
+  const cabelos = new Map();
+  async function pegarCabelo(id) {
+    let c = cabelos.get(id);
+    if (!c) {
+      const novo = c = { id, uso: 0, mapa: null }; cabelos.set(id, c);
+      c.vindo = (async () => {
+        while (!novo.mapa) try {
+          const t = await carregador.loadAsync(url(`cabelo-${id}.webp`)); t.colorSpace = THREE.NoColorSpace; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; novo.mapa = t;
+        } catch { await new Promise((r) => setTimeout(r, 3000)); }
+      })();
+    }
+    cabelos.delete(id); cabelos.set(id, c); // o mais recente fica no fim
+    c.uso++; await c.vindo; return c;
+  }
+  function soltarCabelo(c) {
+    c.uso--; const sobra = [...cabelos.values()].filter((o) => !o.uso && o.mapa);
+    for (const o of sobra.slice(0, Math.max(0, sobra.length - GUARDADOS))) { o.mapa.dispose(); cabelos.delete(o.id); }
+  }
+  const linear = (h) => { const c = new THREE.Color(h); return new THREE.Vector3(c.r, c.g, c.b); };
+  const nada = new THREE.DataTexture(new Uint8Array(4), 1, 1);
 
   // sombra oval cinza, única, repartida por todos
   const N = 64, px = new Uint8Array(N * N * 4);
@@ -105,17 +158,22 @@ export async function carregarBonecos(THREE) {
 
   const giroPai = new THREE.Quaternion(), onde = new THREE.Vector3();
 
-  function criar(id) {
-    const tipo = tipoDe(id), { dados } = tipo, lado = dados.quadro * ALTURA / dados.alturaPx;
+  // aparencia, só para 'aventureiro': { sexo: 'm' | 'f', cabelo, cor }, ids de aparencia.js; o que faltar vem do padrão.
+  function criar(id, aparencia) {
+    if (id === 'aventureira') { id = 'aventureiro'; aparencia = { ...aparencia, sexo: 'f' }; }
+    let tipo = tipoDe(id), { dados } = tipo; const lado = dados.quadro * ALTURA / dados.alturaPx;
 
     const objeto = new THREE.Group(); objeto.name = `boneco-${id}`;
     const geo = new THREE.PlaneGeometry(lado, lado);
     geo.translate((0.5 - dados.pes.x / dados.quadro) * lado, (dados.pes.y / dados.quadro - 0.5) * lado, 0);
-    const figura = new THREE.Mesh(geo, tipo.material ?? undefined); figura.renderOrder = 2; figura.name = 'figura';
+    const veste = id === 'aventureiro' && { fios: { value: nada }, tons: { value: Array.from({ length: 16 }, () => new THREE.Vector3()) }, celula: { value: new THREE.Vector4() }, comCabelo: { value: 1 } };
+    const figura = new THREE.Mesh(geo, veste ? materialDaFolha(tipo.material.map, true, veste) : tipo.material ?? undefined); if (veste) figura.userData.cabelo = veste; figura.renderOrder = 2; figura.name = 'figura';
     const sombra = new THREE.Mesh(geoSombra, matSombra); sombra.renderOrder = 1; sombra.position.y = 0.03; sombra.name = 'sombra';
     objeto.add(sombra, figura);
 
     let estado = 'parado', direcao = 0, fase = Math.random(), quadro = -1, coluna = -1, linha = -1;
+    let atual = null, usado = null, pedido = 0; // folha na tela, cabelo na cabeça, última troca pedida
+    const pedidas = new Set(); // movimentos já preparados, para baixar os mesmos se o corpo mudar
     let acao = null, tempo = 0, pressa = 1, visto = 'parado'; // movimento que toca uma vez, por cima do estado
     const antes = new THREE.Vector3(NaN, 0, 0); let ritmo = 1;
 
@@ -125,16 +183,29 @@ export async function carregarBonecos(THREE) {
       const e = dados.estados[visto], q = folha ? Math.min(e.quadros - 1, Math.floor(tempo * e.fps)) : Math.floor(fase * e.quadros) % e.quadros, c = e.coluna + q;
       quadro = q;
       const m = folha || tipo.material;
-      if (!(figura.visible = !!m)) return; // folha a caminho: por enquanto só a sombra
-      if (c === coluna && direcao === linha && figura.material === m) return;
-      coluna = c; linha = direcao; figura.material = m;
+      if (!(figura.visible = !!m && (!veste || !!usado))) return; // folha ou cabelo a caminho: por enquanto só a sombra
+      if (c === coluna && direcao === linha && atual === m) return;
+      coluna = c; linha = direcao; atual = m;
+      if (veste) { const [x, y] = dados.cabeca[visto][direcao][q]; figura.material.map = m.map; veste.celula.value.set(c * 192, (7 - direcao) * 192, x, y); } else figura.material = m;
       const colunas = folha ? e.quadros : dados.colunas;
       // meio ponto de folga para não puxar cor do quadro vizinho
       const f = 0.5 / (dados.quadro * dados.densidade);
       const u0 = (c + f) / colunas, u1 = (c + 1 - f) / colunas, v1 = 1 - (linha + f) / 8, v0 = 1 - (linha + 1 - f) / 8;
       const uv = geo.attributes.uv; uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0); uv.needsUpdate = true;
     }
-    desenhar(); vestir(tipo);
+    // Troca corpo, cabelo e cor de uma vez, quando tudo chegou: até lá fica como estava. Devolve uma Promise.
+    const aparente = { sexo: 'm', cabelo: null, cor: PADRAO.cor };
+    async function trocar(nova = {}) {
+      Object.assign(aparente, nova); const vez = ++pedido, sexo = aparente.sexo === 'f' ? 'f' : 'm';
+      const corte = CABELOS.find((c) => c.id === aparente.cabelo && c.sexo === sexo)?.id ?? PADRAO[sexo], cor = CORES.find((c) => c.id === aparente.cor) ?? CORES[0];
+      Object.assign(aparente, { sexo, cabelo: corte, cor: cor.id });
+      const corpo = tipoDe(sexo === 'f' ? 'aventureira' : 'aventureiro'), [novo] = await Promise.all([pegarCabelo(corte), vestirFolha(corpo), ...[...pedidas].map((e) => preparar(corpo, e))]);
+      if (vez !== pedido) return soltarCabelo(novo); // já pediram outra coisa
+      const velho = usado; usado = novo; tipo = corpo; dados = corpo.dados; coluna = -1;
+      veste.fios.value = novo.mapa; [null, ...cor.tons, ...ENFEITES].forEach((h, i) => h && veste.tons.value[i].copy(linear(h)));
+      if (velho) soltarCabelo(velho); desenhar();
+    }
+    desenhar(); if (veste) trocar(aparencia); else vestirFolha(tipo);
 
     return {
       objeto,
@@ -163,15 +234,18 @@ export async function carregarBonecos(THREE) {
         desenhar();
       },
       // Baixa antes a folha do movimento, para o primeiro golpe já sair desenhado.
-      preparar: (novo) => preparar(tipo, novo),
+      preparar: (novo) => (pedidas.add(novo), preparar(tipo, novo)),
+      // Só o jogador: vestir({ sexo, cabelo, cor }) muda o que vier e espera chegar; `aparencia` diz como ele está.
+      ...(veste && { vestir: trocar, largar() { pedido++; if (usado) soltarCabelo(usado); usado = null; figura.material.dispose(); } }),
       // Toca o movimento uma vez e volta ao estado. Devolve quando ele acerta e quanto dura, em segundos;
       // `null` se este boneco não tem o movimento. Chamar de novo no meio recomeça.
       agir(novo, velocidade = 1) {
         const a = dados.estados[novo];
         if (!a?.uma || !(velocidade > 0)) return null;
-        preparar(tipo, novo); acao = novo; tempo = 0; pressa = velocidade; desenhar();
+        pedidas.add(novo); preparar(tipo, novo); acao = novo; tempo = 0; pressa = velocidade; desenhar();
         return { acertos: a.acertos.map((q) => q / a.fps / velocidade), dura: a.quadros / a.fps / velocidade };
       },
+      get aparencia() { return veste ? { ...aparente } : null; },
       get agindo() { return acao; }, // nome do movimento, ou null
       get quadro() { return quadro; },
       // Mão direita ('mao'), mão esquerda ('mao2') ou 'costas', no quadro que está na tela.
@@ -179,5 +253,5 @@ export async function carregarBonecos(THREE) {
     };
   }
   // Espera as folhas destes ids, para a cidade já abrir com todo mundo vestido.
-  return { criar, preparar: (ids) => Promise.all(ids.map((id) => vestir(tipoDe(id)))) };
+  return { criar, preparar: (ids) => Promise.all(ids.map((id) => vestirFolha(tipoDe(id)))) };
 }

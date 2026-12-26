@@ -6,12 +6,12 @@ import { frente } from '../personagens.js';
 // Pano preso na cabeça que cai por trás e pelos lados. abre = quanto dá a volta (1 = até a orelha); y em pontos a partir do meio do crânio.
 export function veu(f, { mat, de = 9, ate = -30, abre = 1, folga = 1.2, barra = 0, ...op }) {
   const an = f.pose.andar ? 1 : 0, fa = (f.pose.fase - 0.125) * TAU, C = V(0, M.cranio, 0);
-  return f.m.grade(44, 26, (u, v, r) => {
+  return f.pano(f.m.grade(44, 26, (u, v, r) => {
     const a = Math.PI + (u - 0.5) * Math.PI * 1.12 * abre, y = lerp(de, ate, v), eq = Math.sqrt(Math.max(0.05, 1 - (Math.max(0, y) / 13.4) ** 2)), solto = suave(-6, ate, y);
     const R = 12.6 * eq * 1.08 + folga + barra * solto + 0.7 * solto * Math.sin(u * TAU * 5);
     r.set(Math.sin(a) * R, y, Math.cos(a) * R * 0.98 - an * solto * (2.6 + 1.2 * Math.sin(fa * 2 - v * 3))).add(C); r.x += an * solto * Math.sin(fa);
     const q = r.clone().applyMatrix4(f.Mp); r.applyMatrix4(f.Mc).lerp(q, suave(-8, -20, y)); // em cima segue a cabeça, embaixo as costas
-  }, { mat, tipo: 'dobra', ...op });
+  }, { mat, tipo: 'dobra', ...op }));
 }
 export function sandalia(f, i, tira = 'couro') { f.perna(i, 0, { mat: 'pele', tipo: 'pele', v0: 0.7 }); f.bota(i, { mat: 'pele', sola: 'sola', listra: tira, punho: tira, alto: 0.12, folga: -0.3, tipo: 'pele' }); }
 // calça larga que junta no tornozelo

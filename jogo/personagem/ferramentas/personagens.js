@@ -1,56 +1,55 @@
 // Receita de cada boneco: cores (contorno e tons saem de cada uma, ver rampa em pintura.js) e o que se desenha,
-// nesta ordem: `vestir` (roupa), `cabelo` (cabelo e barba) e `chapeu`. Os dois últimos são opcionais.
-// A roupa de outra região troca `vestir` e `chapeu` e herda corpo, rosto e cabelo: ver trajes.js.
+// nesta ordem: `vestir` (roupa), `barba` e `chapeu`. Os dois últimos são opcionais. O rosto é um só, de cabelos/cabeca.py.
+// `fio` é [cabelo, cor] da coleção de ../corpo/aparencia.js; morador usa só castanho, loiro, preto e às vezes branco.
+// `cobre`: o que a cobertura faz com o cabelo. 'chapeu' corta acima da aba (é o padrão de quem tem `chapeu` feito com f.chapeu);
+// 'capuz' deixa só a franja, dentro da cabeça.
+// A roupa de outra região troca `vestir` e `chapeu` e herda corpo, barba e cabelo: ver trajes.js.
 import { M } from './figura.js';
 import { V, TAU, suave } from './malha.js';
-const PELE = ['#5a2f2c', '#a8685a', '#d4937a', '#ecb798', '#f8d2b4', '#ffe6cd'];
+const PELE = ['#4a2822', '#8a4a3a', '#ae5f48', '#da8666', '#eba47f', '#f6c6a2', '#fad3b3', '#ffe6cf']; // a mesma de cabelos/cabeca.py
 const PELE_MORENA = ['#4a2a22', '#8a5540', '#ae7254', '#c98e6b', '#dba683', '#f0c6a4'];
 const PELE_ESCURA = ['#3a221e', '#643f32', '#805341', '#9b6950', '#b38062', '#d0a180'];
 const PELE_ROSADA = ['#5e302c', '#ad6c60', '#d6957f', '#edb89e', '#f8d0b8', '#ffe5d3'];
 export const frente = (u) => Math.abs((u + 0.5) % 1 - 0.5); // 0 na frente, 0,5 atrás
 
-export const PERSONAGENS = [
-  {
-    id: 'aventureiro', nome: 'Aventureiro', contorno: 0.74,
-    cores: {
-      pele: PELE, olhos: ['#2a1a22', '#33324a', '#3f4f70', '#5a7595', '#8fa9bd', '#f4f1ea'], cabelo: ['#351b1a', '#592e25', '#7a4230', '#9a5a3c', '#b8784d', '#e0ae7c'],
-      faixa: '#b8473e', camisa: '#e6dac0', colete: '#3f6d9e', barra: '#c9a861', calca: '#b8a07e', couro: '#8c5c3a', bota: '#7d5136', sola: '#4e362c', punho: '#b08656', metal: '#e0c070',
-    },
-    vestir(f) {
-      for (const i of [0, 1]) {
-        f.perna(i, 0.5, { mat: 'calca', solta: 1 });
-        f.bota(i, { mat: 'bota', sola: 'sola', punho: 'punho', alto: 0.62, folga: 1.2, laco: 'punho' });
-        f.braco(i, 0, { mat: 'pele', tipo: 'pele', v0: 0.4 });
-        f.braco(i, 0.9, { mat: (u, v) => (v > 0.88 ? 'barra' : 'camisa'), v1: 0.56, boca: 0.5 });
-        f.braco(i, 0.5, { mat: (u, v) => (v < 0.16 || v > 0.86 ? 'punho' : 'couro'), v0: 0.7, v1: 1, tipo: 'couro' });
-        f.mao(i, { mat: 'pele' });
+// O jogador: homem e mulher vestem a mesma roupa. Sem cabelo na folha; ver "Cabelo por cima" em corpo/bonecos.js.
+const AVENTURA = {
+  jogador: true, contorno: 0.8,
+  cores: { pele: PELE, faixa: '#c04444', camisa: '#efe2c8', colete: '#4468a8', barra: '#d6a260', calca: '#c49c82', couro: '#80503a', bota: '#9c6042', sola: '#55362c', punho: '#d09860', metal: '#ecc478' },
+  vestir(f) {
+    const fem = f.fem;
+    for (const i of [0, 1]) {
+      f.perna(i, fem ? 0.35 : 0.6, { mat: 'calca', tipo: 'pano', solta: fem ? 0 : 1 });
+      f.bota(i, { mat: 'bota', sola: 'sola', punho: 'punho', alto: 0.62, folga: fem ? 0.9 : 1.3 });
+      if (fem) { // tira com fivela na canela, do lado de fora
+        const p = f.pernas[i], c = (k) => p.t.clone().lerp(p.j, k), rumo = V(i ? -0.9 : 0.9, 0, 0.45).transformDirection(p.F), q = c(0.3);
+        f.cano([c(0.37), c(0.23)], () => 3.8, { ref: p.frente, mat: 'punho', tipo: 'couro', nv: 3 });
+        for (const [r, d, mat] of [[2.3, 2.6, 'metal'], [1.1, 4.3, 'couro']]) { const o = q.clone().addScaledVector(rumo, d); f.bola(new f.Mp.constructor(), o.x, o.y, o.z, r, r, r, { mat, tipo: 'pano', tom: mat === 'metal' ? 0.25 : -0.2 }); }
       }
-      f.tronco(38, 66, 0.4, { mat: 'camisa' });
-      // colete aberto no peito, com barra clara
-      f.saia(48, 34.5, 9.6, { mat: (u, v) => (Math.abs(u - 0.5) > 0.47 ? null : v > 0.84 || Math.abs(u - 0.5) > 0.44 ? 'barra' : 'colete'), aperta: 0.2, tipo: 'dobra' });
-      f.tronco(47, 65, 1.1, { mat: (u, v) => { const a = Math.abs((u + 0.5) % 1 - 0.5), g = 0.035 + 0.10 * (1 - v) ** 1.5; return a < g ? null : a < g + 0.03 ? 'barra' : 'colete'; } });
-      f.tronco(64.2, 67.6, 1.5, { mat: 'faixa', e0: 0.5, e1: 0.5, nv: 10 }); // lenço no pescoço
-      f.enfeite(0.03, 63, 2.1, 2.6, 1.2, 1.2, { mat: 'faixa' });
-      f.cinto(48, 3, { mat: 'couro', folga: 1.9 }); f.cinto(45, 2.2, { mat: 'punho', folga: 2.4, cai: 1.6 });
-      f.enfeite(0, 48, 1.7, 1.7, 0.8, 2, { mat: 'metal', tipo: 'metal' });
-      f.enfeite(0.24, 43, 2.6, 3, 1.7, 2.6, { mat: 'couro', tipo: 'couro' }); f.enfeite(0.24, 44.6, 2.7, 1.5, 1.9, 2.8, { mat: 'punho', tipo: 'couro' });
-      // cabelo curto e solto, repartido de lado, com a faixa na testa
-      f.touca((x) => (Math.abs(x) < 0.21 ? 5 : Math.abs(x) < 0.29 ? -2 : -8), 1.07);
-      const c = [];
-      for (let i = 0; i < 9; i++) { const x = 0.28 + i * 0.055; c.push({ fi: x, ate: -9.5 + 2.6 * Math.sin(i * 2.3), larg: 4, volume: 1.1, abre: 3.6 + 1.6 * Math.sin(i * 1.7), torce: 0.05 * Math.sin(i * 2.9) }); }
-      for (let i = 0; i < 7; i++) { const x = 0.29 + i * 0.07; c.push({ fi: x, ate: -2.5 + 2 * Math.cos(i * 2.1), larg: 4.2, volume: 1.2, abre: 4.4 + 1.4 * Math.cos(i * 1.3), torce: 0.05 * Math.cos(i * 2), tom: 0.1 }); }
-      c.push({ fi: 0.235, ate: -6, larg: 2.8, volume: 1.12, abre: 2.4 }, { fi: -0.235, ate: -6.5, larg: 2.8, volume: 1.12, abre: 2.4 });
-      c.push({ fi: 0.14, ate: 1.8, larg: 3.2, volume: 1.15, abre: 3, torce: 0.03 }, { fi: 0.06, ate: 2.8, larg: 2.9, volume: 1.17, abre: 1.8, torce: 0.015 }, { fi: -0.015, ate: 1.6, larg: 3, volume: 1.17, abre: 2, torce: -0.02, tom: 0.1 }, { fi: -0.08, ate: 2.6, larg: 2.9, volume: 1.16, abre: 1.8, torce: -0.03 }, { fi: -0.15, ate: 1.4, larg: 3, volume: 1.14, abre: 3, torce: -0.03 });
-      c.push({ fi: 0.61, ate: 5, larg: 3.8, volume: 1.24, abre: 5, tom: 0.1 }, { fi: 0.45, ate: 4, larg: 3.8, volume: 1.24, abre: 5, tom: 0.1 }, { fi: 0.76, ate: 6.5, larg: 3.4, volume: 1.24, abre: 4.4, tom: 0.1 }, { fi: 0.27, ate: 5, larg: 3.4, volume: 1.24, abre: 4, tom: 0.1 });
-      // tufos no alto, em redemoinho, para o topo não ficar liso
-      for (let i = 0; i < 8; i++) { const x = -0.3 + i * 0.115; c.push({ fi: x, ate: 7.4 + 1.2 * Math.sin(i * 2.7), larg: 3.1, volume: 1.25 + 0.03 * Math.cos(i * 1.9), abre: 3.2 + 1.2 * Math.sin(i * 1.4), torce: 0.09, grosso: 0.75, tom: i % 2 ? 0.14 : -0.02 }); }
-      for (const m of c) f.mecha(m);
-    },
+      f.braco(i, 0, { mat: 'pele', tipo: 'pele', v0: 0.4 });
+      f.braco(i, 0.7, { mat: 'camisa', tipo: 'pano', v1: fem ? 0.44 : 0.52, boca: fem ? 0.5 : 0.3, e1: fem ? 0.3 : 0.12 });
+      f.braco(i, 0.7, { mat: 'couro', v0: 0.72, v1: 0.98, tipo: 'couro' });
+      f.mao(i, { mat: 'pele' });
+    }
+    f.tronco(38, 66, fem ? 0.9 : 0.4, { mat: (u, v) => (v > 0.62 && (fem || frente(u) > 0.08) ? null : 'camisa') });
+    // colete aberto no peito, com barra clara
+    f.saia(48, 34.5, fem ? 9.9 : 9.4, { mat: (u, v) => (!fem && Math.abs(u - 0.5) > 0.48 ? null : v > 0.84 ? 'barra' : 'colete'), aperta: fem ? 1 : 0.6, tipo: 'pano' });
+    f.tronco(47, 65, 1.1, { mat: (u, v) => { const a = frente(u), g = fem ? 0.03 + 0.12 * (1 - suave(0.3, 0.66, v)) : 0.035 + 0.10 * (1 - v) ** 1.5; return a < g ? null : a < g + 0.022 ? 'barra' : 'colete'; } });
+    f.tronco(62.6, 68, 2.1, { mat: 'faixa', e0: 0.5, e1: 0.5, nv: 12, tom: -0.16 }); // lenço no pescoço
+    f.enfeite(0.02, 62.2, 2.6, 2.4, 1.4, 1.9, { mat: 'faixa', tom: -0.1 });
+    f.cinto(fem ? 48.6 : 47.8, 3.4, { mat: 'punho', folga: fem ? 1.3 : 1.9 });
+    f.enfeite(0, fem ? 48.6 : 47.8, 1.7, 1.7, 0.6, fem ? 1.3 : 1.8, { mat: 'metal', tipo: 'metal' });
   },
+};
+
+export const PERSONAGENS = [
+  { ...AVENTURA, id: 'aventureiro', nome: 'Aventureiro' },
+  { ...AVENTURA, id: 'aventureira', nome: 'Aventureira', feminino: true },
   {
     id: 'moradora', nome: 'Moradora', feminino: true,
+    fio: ['tranca-coroa', 'castanho'],
     cores: {
-      pele: PELE, olhos: ['#2c1818', '#4a2a24', '#6a4030', '#8f6040', '#b98a5e', '#f6f0e6'], cabelo: ['#2e1a1c', '#54302a', '#744636', '#956146', '#b4805a', '#ddb489'],
+      pele: PELE,
       blusa: '#efe3cb', vestido: '#ad5f5a', barra: '#d9b98c', avental: '#eadfc9', corpete: '#86564a', fita: '#c98a4a', bota: '#7a4d3a', sola: '#4a3029', meia: '#d8c7ac', punho: '#a67856', metal: '#d8b468',
     },
     vestir(f) {
@@ -72,23 +71,12 @@ export const PERSONAGENS = [
       f.enfeite(-0.23, 43.5, 2.2, 2.7, 1.5, 3, { mat: 'punho', tipo: 'couro' });
       f.enfeite(0, 62.6, 0.9, 1.1, 0.6, 0.6, { mat: 'metal', tipo: 'metal' });
     },
-    cabelo(f) {
-      // cabelo repartido, preso num nó baixo, com mechas soltas no rosto
-      f.touca((x) => (Math.abs(x) < 0.2 ? 5.5 : Math.abs(x) < 0.28 ? -3 : -8.5), 1.07);
-      const c = [];
-      for (let i = 0; i < 12; i++) { const x = 0.23 + i * 0.049; c.push({ fi: x, ate: -7.2, larg: 3.3, volume: 1.11, abre: -1.4, torce: (0.5 - x) * 0.45, tom: i % 2 ? 0.08 : 0 }); }
-      for (const s of [1, -1]) c.push({ fi: 0.24 * s, ate: -14.5, larg: 2.5, volume: 1.12, abre: 0.6, torce: -0.02 * s, tom: 0.08, fina: 1 }, { fi: 0.17 * s, ate: 0.4, larg: 3, volume: 1.13, abre: 1.4, torce: 0.03 * s }, { fi: 0.10 * s, ate: 2, larg: 3.1, volume: 1.14, abre: 1, torce: 0.045 * s, tom: 0.05 }, { fi: 0.035 * s, ate: 3.2, larg: 2.9, volume: 1.14, abre: 1, torce: 0.045 * s });
-      for (const m of c) if (!m.fina || !f.p.semMechas) f.mecha(m); // debaixo de lenço curto, da mecha fina só sobraria a ponta solta
-      if (f.p.coberto) return; // o nó fica por baixo do véu
-      f.bola(f.Mc, 0, 76.5, -14, 5.4, 5, 4.6, { mat: 'cabelo', tipo: 'cabelo' });
-      f.bola(f.Mc, 1.8, 77.5, -15.6, 3.6, 3.8, 3.6, { mat: 'cabelo', tipo: 'cabelo', semente: 2, tom: 0.1 });
-      for (const s of [1, -1]) f.bola(f.Mc, 3.6 * s, 81.5, -13.2, 2.9, 1.7, 1.4, { mat: 'fita' });
-    },
   },
   {
     id: 'cavaleiro', nome: 'Cavaleiro',
+    fio: ['longo-ondulado', 'loiro'],
     cores: {
-      pele: PELE, olhos: ['#241c22', '#2f4038', '#446050', '#648870', '#9fb8a0', '#f3f1ea'], cabelo: ['#4a2f1c', '#8a5e34', '#b58645', '#d6ab61', '#ecca86', '#fbebbf'],
+      pele: PELE,
       aco: ['#2c2d3e', '#555a74', '#838ba3', '#abb4c4', '#d0d6dc', '#f7f5ea'], ouro: '#d2a652', capa: '#ab4a4c', forro: '#6d2c3a', tabardo: '#dccdb0', malha: '#6d7080', calca: '#5d5a70', couro: '#7a5038', sola: '#3f3034',
     },
     vestir(f) {
@@ -113,21 +101,12 @@ export const PERSONAGENS = [
       f.enfeite(0.2, 44, 2.1, 2.7, 1.5, 3, { mat: 'couro', tipo: 'couro' });
       for (const u of [0.13, -0.13]) f.enfeite(u, 62.8, 1.5, 1.5, 0.8, 2, { mat: 'ouro', tipo: 'metal' }); // presilhas da capa
     },
-    cabelo(f) {
-      // cabelo até a nuca, jogado para trás, com topete para o lado
-      f.touca((x) => (Math.abs(x) < 0.21 ? 6 : Math.abs(x) < 0.29 ? -3 : -10), 1.07);
-      const c = [];
-      for (let i = 0; i < 8; i++) { const x = 0.265 + i * 0.067; c.push({ fi: x, ate: -12.5 + 2.4 * Math.sin(i * 2), larg: 4.9, volume: 1.12, abre: 2.4 + 2 * Math.abs(Math.sin(i * 1.3)), torce: (0.5 - x) * 0.12 }); }
-      for (let i = 0; i < 7; i++) { const x = 0.29 + i * 0.07; c.push({ fi: x, ate: -6 + 1.2 * Math.cos(i * 2.4), larg: 3.6, volume: 1.17, abre: 2.4, torce: (0.5 - x) * 0.15, tom: 0.1 }); }
-      for (const s of [1, -1]) c.push({ fi: 0.245 * s, ate: -9.5, larg: 2.9, volume: 1.14, abre: 2.2, torce: 0.02 * s });
-      c.push({ fi: 0.16, ate: 1.2, larg: 3.2, volume: 1.17, abre: 3.4, torce: 0.03 }, { fi: 0.075, ate: 3.6, larg: 3, volume: 1.19, abre: 2.2, torce: 0.05, tom: 0.08 }, { fi: 0.02, ate: 3, larg: 3, volume: 1.2, abre: 2, torce: -0.05, tom: 0.08 }, { fi: -0.045, ate: 3, larg: 3.2, volume: 1.19, abre: 2.4, torce: -0.06 }, { fi: -0.12, ate: 1.8, larg: 3.2, volume: 1.17, abre: 3.2, torce: -0.05 });
-      for (const m of c) f.mecha(m);
-    },
   },
   {
     id: 'maga', nome: 'Maga', feminino: true,
+    fio: ['ondulado-com-franja', 'loiro'],
     cores: {
-      pele: PELE_ROSADA, olhos: ['#2a1a2a', '#4a3558', '#664a76', '#87689a', '#b59cc4', '#f6f0f2'], cabelo: ['#4a2a34', '#84525c', '#a87078', '#c68f92', '#dcaea9', '#f4d6c8'],
+      pele: PELE_ROSADA,
       manto: '#776a9c', escuro: '#574d74', barra: '#d8b878', vestido: '#d9cbd6', meia: '#efe4d4', bota: '#6d5068', sola: '#43323e', gema: '#7fb0b4', couro: '#8c6248',
     },
     vestir(f) {
@@ -146,13 +125,6 @@ export const PERSONAGENS = [
       f.manto(55.5, 14, { mat: (u, v) => (v > 0.84 ? 'barra' : 'manto'), pregas: 6 });
       f.enfeite(0, 63.6, 1.5, 1.6, 1, 2.6, { mat: 'gema', tipo: 'metal' });
     },
-    cabelo(f) {
-      // cabelo comprido e ondulado que desce pelas costas
-      f.touca((x) => (Math.abs(x) < 0.2 ? 5 : Math.abs(x) < 0.28 ? -4 : -13), 1.07);
-      for (let i = 0; i < 9; i++) { const x = 0.27 + i * 0.0575; f.mecha({ fi: x, ate: -25 + 3 * Math.sin(i * 2.2), larg: 4.4, volume: 1.12, abre: 3.6 + 1.4 * Math.sin(i * 1.9), torce: 0.05 * Math.sin(i * 2.6), tom: i % 2 ? 0.1 : 0 }); }
-      for (const s of [1, -1]) { f.mecha({ fi: 0.235 * s, ate: -19, larg: 3.1, volume: 1.13, abre: 1.6, torce: -0.025 * s, tom: 0.08 }); f.mecha({ fi: 0.17 * s, ate: -1.2, larg: 3, volume: 1.12, abre: 1.8, torce: 0.03 * s }); f.mecha({ fi: 0.09 * s, ate: 1.2, larg: 3.2, volume: 1.12, abre: 1.4, torce: 0.03 * s, tom: 0.06 }); }
-      f.mecha({ fi: 0.01, ate: 0.6, larg: 2.8, volume: 1.13, abre: 1.4, torce: -0.03 });
-    },
     chapeu(f) {
       f.chapeu([[0, 20.5, 3.4], [0.3, 15, 6.2], [0.45, 14.2, 9], [0.62, 10.8, 14], [0.8, 6.4, 18.6, -2], [0.92, 3.4, 20.6, -6], [1, 0.1, 18.6, -11.5]], { mat: (u, v) => (v < 0.05 || (v > 0.31 && v < 0.41) ? 'barra' : 'manto'), inclina: -0.13, tomba: 0.05, onda: 0.9 });
       f.bola(f.Mc, 8, 92.6, 12.6, 2, 2, 1.3, { mat: 'gema', tipo: 'metal' });
@@ -160,8 +132,9 @@ export const PERSONAGENS = [
   },
   {
     id: 'cacadora', nome: 'Caçadora', feminino: true,
+    fio: ['tranca-lateral', 'castanho'],
     cores: {
-      pele: PELE_MORENA, olhos: ['#241c1a', '#36452e', '#4c6040', '#6c8256', '#a5b488', '#f3f0e4'], cabelo: ['#38201a', '#5c2e22', '#7a3f2c', '#97563c', '#b37252', '#d8a47c'],
+      pele: PELE_MORENA,
       verde: '#6f8a5c', verdeEscuro: '#52694a', camisa: '#e4d8bc', couro: '#8a5d40', couroClaro: '#b48a5e', calca: '#75604e', bota: '#6e4a36', sola: '#42302a', pelo: '#d9ccb4', pena: '#b9604a',
     },
     vestir(f) {
@@ -186,20 +159,12 @@ export const PERSONAGENS = [
       f.cano([A(-6, 47, -8.4), A(4.6, 66, -9.2)], () => 2.9, { mat: (u, v) => (v < 0.12 || v > 0.86 ? 'couroClaro' : 'couro'), tipo: 'couro', e0: 0.12, nv: 14 });
       for (const [x, z] of [[4.8, -11.4], [7.4, -9.4], [9.6, -11]]) f.cano([A(x - 0.6, 65, z), A(x + 4.5, 75.5, z)], () => 1.25, { mat: (u, v) => (v > 0.4 ? 'pena' : 'camisa'), nv: 6, nu: 8, e1: 0.3 });
     },
-    cabelo(f) {
-      // franja para o lado e trança que cai na frente do ombro
-      f.touca((x) => (Math.abs(x) < 0.2 ? 5 : Math.abs(x) < 0.28 ? -3 : -8.5), 1.07);
-      for (let i = 0; i < 11; i++) { const x = 0.25 + i * 0.05; f.mecha({ fi: x, ate: -8.4, larg: 3.5, volume: 1.12, abre: 0.4, torce: (0.3 - x) * 0.35, tom: i % 2 ? 0.1 : 0 }); }
-      for (const [fi, ate, torce] of [[0.17, 0, 0.03], [0.1, 2.4, 0.06], [0.03, 3.2, 0.07], [-0.03, 3, -0.05], [-0.1, 1, -0.07], [-0.17, -1.5, -0.03], [-0.24, -7, 0]]) f.mecha({ fi, ate, larg: 3.1, volume: 1.15, abre: 2, torce, tom: fi === 0.03 ? 0.08 : 0 });
-      const an = f.pose.andar ? Math.sin((f.pose.fase - 0.125) * TAU) : 0;
-      for (let i = 0; i < 6; i++) { const t = i / 5; f.bola(f.Mc, 11.6 - 1.2 * t + an * t, 72.5 - i * 4.1, 1 + 6.4 * Math.sin(t * 1.6), 3.1 - t * 0.9, 2.9, 2.7 - t * 0.6, { mat: 'cabelo', tipo: 'cabelo', tom: i % 2 ? 0.12 : -0.05, semente: i }); }
-      f.bola(f.Mc, 10.4 + an, 49.5, 7.6, 1.7, 1.3, 1.7, { mat: 'pena' }); f.fio([10.4 + an, -34, 7.4], [10.6 + an, -37, 7.8], [10 + an, -40, 7.2], 1.8);
-    },
   },
   {
     id: 'guarda', nome: 'Guarda da cidade', escala: 1.03,
+    fio: ['curto-classico', 'castanho'],
     cores: {
-      pele: PELE_MORENA, olhos: ['#241a18', '#3c2c24', '#574036', '#79604e', '#a89078', '#f3eee4'], cabelo: ['#2e201e', '#4a342c', '#62463a', '#7c5c4a', '#98765e', '#c0a084'],
+      pele: PELE_MORENA,
       aco: ['#33343c', '#62666f', '#8a8f96', '#aeb3b6', '#cfd2d0', '#f4f3ea'], ferro: '#a3a8ac', azul: '#5c7596', azulEscuro: '#465a78', creme: '#e6dcc4', ouro: '#c9a55c', malha: '#858a92', couro: '#7c573e', bota: '#5e4638', sola: '#3a2e2a', calca: '#6b6470',
     },
     vestir(f) {
@@ -221,9 +186,7 @@ export const PERSONAGENS = [
       f.tronco(63.4, 68.4, 1.9, { mat: 'aco', tipo: 'metal', e1: 0.4, nv: 10 });
       f.cinto(48.2, 3.2, { mat: 'couro', folga: 2 }); f.enfeite(0, 48.2, 2, 1.9, 0.8, 2.3, { mat: 'ouro', tipo: 'metal' }); f.enfeite(-0.2, 44, 2.1, 2.6, 1.5, 3.4, { mat: 'couro', tipo: 'couro' });
     },
-    cabelo(f) {
-      // cabelo curto e bigode
-      f.touca((x) => (Math.abs(x) < 0.21 ? 4 : Math.abs(x) < 0.29 ? -4 : -8), 1.05);
+    barba(f) {
       for (const s of [1, -1]) f.fio([0.2 * s, -7.2, 11], [2.6 * s, -6.8, 11], [5 * s, -8.6, 9.4], 1.15, { solta: 0 });
     },
     chapeu(f) {
@@ -233,8 +196,9 @@ export const PERSONAGENS = [
   },
   {
     id: 'andarilho', nome: 'Andarilho encapuzado',
+    fio: ['franja-longa', 'preto'], cobre: 'capuz',
     cores: {
-      pele: PELE_MORENA, olhos: ['#2a1c18', '#6a4a24', '#8e6630', '#b48a48', '#d6b880', '#f4efe2'], cabelo: ['#4c464e', '#84808a', '#a5a2a8', '#c2bfc0', '#dad7d2', '#f3f0e8'],
+      pele: PELE_MORENA,
       manto: '#7d6470', forro: '#5a4854', remendo: '#a08a78', cachecol: '#a9604e', roupa: '#8a8474', calca: '#6a625e', faixa: '#c2b190', bota: '#66503f', sola: '#3e322c', couro: '#7d5b42',
     },
     vestir(f) {
@@ -253,15 +217,12 @@ export const PERSONAGENS = [
       f.enfeite(0.07, 58, 2, 6, 1, 3.4, { mat: 'cachecol', tipo: 'pano' });
       f.touca((x) => 6.6 - 22 * Math.min(1, Math.max(0, (Math.abs(x) - 0.09) / 0.13)) ** 1.5, 1.25, { mat: (u, v) => (v > 0.95 ? 'remendo' : v > 0.88 && frente(u) < 0.3 ? 'forro' : 'manto'), tipo: 'dobra', tom: 0.06, pico: 5 });
     },
-    cabelo(f) {
-      f.touca((x) => (Math.abs(x) < 0.2 ? 5 : -4), 1.05);
-      for (const [fi, ate, torce] of [[0.14, -2.4, 0.02], [0.08, 0, 0.03], [0.015, 0.8, -0.04], [-0.05, -0.4, -0.05], [-0.12, -3.4, -0.04]]) f.mecha({ fi, ate, larg: 2.9, volume: 1.11, abre: 1.6, torce });
-    },
   },
   {
     id: 'barbaro', nome: 'Bárbaro', forte: true, escala: 1.05,
+    fio: ['cabeludo-selvagem', 'castanho'],
     cores: {
-      pele: PELE_MORENA, olhos: ['#241c1e', '#34444e', '#4a6070', '#6c8696', '#a2b4bc', '#f3f0e8'], cabelo: ['#4a2018', '#833c28', '#a65238', '#c36e4a', '#d88f66', '#f0bf94'],
+      pele: PELE_MORENA,
       pelo: '#8f7460', peloClaro: '#b89c80', avental: '#8d5c42', costura: '#d0a874', calca: '#77705f', couro: '#6c4a38', bota: '#6a4b3a', sola: '#3e2f2a', metal: '#b9b4a8', faixa: '#5f7f94',
     },
     vestir(f) {
@@ -282,20 +243,16 @@ export const PERSONAGENS = [
       f.manto(58.5, 14, { mat: 'pelo', tipo: 'cabelo', largo: 1.02 });
       for (let i = 0; i < 26; i++) { const u = i / 26, [a, b] = [16.2 * 1.12, 10 * 1.12], y = 61.5 - (i % 2) * 2.4, s = Math.sin(u * TAU), c = Math.cos(u * TAU), p = (k, d) => f.noTronco(s * a * k, y - d, c * b * k); f.cano([p(0.84, -3.4), p(1, 0), p(1.04, 5)], (x) => 2.5 * Math.max(0.05, 1 - x * x), { mat: i % 3 ? 'pelo' : 'peloClaro', tipo: 'cabelo', nu: 10, nv: 8, semente: i }); }
     },
-    cabelo(f) {
-      // juba e barba
-      f.touca((x) => (Math.abs(x) < 0.2 ? 6.5 : Math.abs(x) < 0.27 ? -3 : -12), 1.08);
-      for (let i = 0; i < 9; i++) { const x = 0.27 + i * 0.0575; f.mecha({ fi: x, ate: -16 + 3 * Math.sin(i * 2.4), larg: 4.6, volume: 1.14, abre: 6 + 2 * Math.sin(i * 1.7), torce: 0.05 * Math.sin(i * 2.9) }); }
-      for (let i = 0; i < 8; i++) { const x = 0.27 + i * 0.066; f.mecha({ fi: x, ate: -5 + 2 * Math.cos(i * 2), larg: 4.4, volume: 1.23, abre: 5.5, torce: 0.04 * Math.cos(i * 2.3), tom: 0.1 }); }
-      for (const [fi, ate, torce] of [[0.22, -4, 0.04], [0.14, 4, 0.07], [0.05, 6, 0.08], [-0.04, 6, -0.08], [-0.13, 4, -0.07], [-0.22, -4, -0.04]]) f.mecha({ fi, ate, larg: 3.6, volume: 1.2, abre: 3.6, torce });
+    barba(f) {
       f.chapeu([[0, 12.7, 2.4], [1, 12.6, 5.2]], { mat: 'faixa', inclina: -0.16 });
       f.barba(9.5, 4.6);
     },
   },
   {
     id: 'comerciante', nome: 'Comerciante', barriga: 3.4,
+    fio: ['cacheado-volumoso', 'castanho'],
     cores: {
-      pele: PELE_ROSADA, olhos: ['#241a18', '#40302a', '#5c463a', '#7e6652', '#ac947a', '#f5efe4'], cabelo: ['#33221c', '#573b2c', '#74523c', '#90694e', '#ab8464', '#d2ae8a'],
+      pele: PELE_ROSADA,
       palha: '#dcc288', fita: '#a9574a', camisa: '#efe4cc', colete: '#c08a4c', barra: '#8e5b3a', avental: '#8fa07c', listra: '#dfd6bc', calca: '#7a7f68', couro: '#85583c', bota: '#7a553e', sola: '#453229', metal: '#d8bc78',
     },
     vestir(f) {
@@ -316,10 +273,7 @@ export const PERSONAGENS = [
       f.tronco(44, 65, 1.9, { mat: (u, v) => { const x = (u + 0.5) % 1 - 0.5; return Math.abs(v - 0.42 - x * 2.1) < 0.06 && Math.abs(x) < 0.27 ? 'barra' : null; }, tipo: 'couro' });
       f.enfeite(0.25, 41, 4, 4.4, 2.2, 3.8, { mat: 'couro', tipo: 'couro' }); f.enfeite(0.25, 42.8, 4.1, 2.4, 2.4, 4, { mat: 'barra', tipo: 'couro' });
     },
-    cabelo(f) {
-      // cabelo curto, costeleta, bigode cheio
-      f.touca((x) => (Math.abs(x) < 0.2 ? 4 : Math.abs(x) < 0.29 ? -5 : -9), 1.06);
-      for (let i = 0; i < 9; i++) { const x = 0.26 + i * 0.06; f.mecha({ fi: x, ate: -8.5 + Math.sin(i * 2), larg: 3.6, volume: 1.09, abre: 1.8 }); }
+    barba(f) {
       for (const s of [1, -1]) f.fio([0.1 * s, -6.9, 11.3], [3.4 * s, -6.4, 11.4], [6.6 * s, -8, 8.8], 1.6, { solta: 0, tom: 0.05 });
     },
     chapeu(f) {
@@ -328,8 +282,9 @@ export const PERSONAGENS = [
   },
   {
     id: 'sabio', nome: 'Sábio',
+    fio: ['longo-liso', 'branco'],
     cores: {
-      pele: PELE_ROSADA, olhos: ['#2a2426', '#3e4654', '#566274', '#788798', '#a9b4bd', '#f5f1e8'], cabelo: ['#6b6464', '#a29a98', '#c0b9b4', '#d8d2ca', '#ebe6db', '#faf7ee'],
+      pele: PELE_ROSADA,
       toga: '#6f9490', escuro: '#50706f', estola: '#e6dcc0', ouro: '#c8a55e', sobre: '#8a6a58', bota: '#75563f', sola: '#43342c', couro: '#7e5a42', livro: '#9c5248',
     },
     vestir(f) {
@@ -347,17 +302,16 @@ export const PERSONAGENS = [
       f.manto(58, 14, { mat: (u, v) => (frente(u) < 0.1 ? null : v > 0.8 ? 'ouro' : 'escuro'), pregas: 6 });
       f.enfeite(0.22, 42, 3, 3.9, 1.4, 5.4, { mat: 'livro', tipo: 'couro' }); f.enfeite(0.22, 42, 0.8, 4, 1.6, 5.5, { mat: 'ouro', tipo: 'metal' });
     },
-    cabelo(f) {
-      // calvo em cima, cabelo branco dos lados, sobrancelhas e barba comprida
-      for (let i = 0; i < 11; i++) { const x = 0.235 + i * 0.053, s = Math.sin(x * TAU), c = Math.cos(x * TAU); f.fio([s * 10.9, 3.6, c * 10.6], [s * 14.4, -3.6, c * 13.6], [s * 15, -14 + 1.6 * Math.sin(i * 2), c * 14.4], 3.6, { tom: i % 2 ? 0.08 : 0 }); }
+    barba(f) {
       for (const s of [1, -1]) f.fio([2.2 * s, 1.4, 11.6], [5.4 * s, 2.2, 11], [8.8 * s, -0.6, 9.4], 1, { solta: 0 });
       f.barba(23, 4.2);
     },
   },
   {
     id: 'aprendiz', nome: 'Aprendiz', feminino: true, escala: 0.9,
+    fio: ['cachos-em-camadas', 'preto'],
     cores: {
-      pele: PELE_ESCURA, olhos: ['#201616', '#38241e', '#553a2c', '#7a5840', '#ab8764', '#f7f1e6'], cabelo: ['#241c24', '#352a34', '#463945', '#594a56', '#74626c', '#a08c8e'],
+      pele: PELE_ESCURA,
       jaqueta: '#d2a650', barra: '#8d6238', camisa: '#efe6d2', calca: '#647d98', meia: '#ece0ca', bota: '#a2604c', sola: '#4a3430', laco: '#dcb256', couro: '#86593e', lenco: '#7d9c86',
     },
     vestir(f) {
@@ -374,13 +328,6 @@ export const PERSONAGENS = [
       f.tronco(63.6, 67.6, 1.7, { mat: 'lenco', e0: 0.5, e1: 0.5, nv: 10 }); f.enfeite(0, 61.6, 1.8, 2.6, 1, 1.8, { mat: 'lenco' });
       f.enfeite(-0.25, 42.5, 3.6, 4, 2, 3.2, { mat: 'couro', tipo: 'couro' }); f.enfeite(-0.25, 44.2, 3.7, 2.2, 2.2, 3.4, { mat: 'barra', tipo: 'couro' });
     },
-    cabelo(f) {
-      // cabelo cheio e redondo na altura do queixo, com cachos na ponta e laço
-      f.touca((x) => (Math.abs(x) < 0.2 ? 5 : Math.abs(x) < 0.27 ? -4 : -9), 1.1);
-      for (let i = 0; i < 12; i++) { const x = 0.235 + i * 0.0482; f.mecha({ fi: x, ate: -10.5 + 0.8 * Math.sin(i * 2), larg: 3.9, volume: 1.2, abre: 1.8, torce: 0.02 * Math.sin(i * 3), tom: i % 2 ? 0.1 : 0, grosso: 0.8 }); }
-      for (let i = 0; i < 13; i++) { const x = (0.215 + i * 0.0475) * TAU; f.bola(f.Mc, Math.sin(x) * 14.2, 71.6 + (i % 2) * 1.6, Math.cos(x) * 13.8, 3.1, 3, 3, { mat: 'cabelo', tipo: 'cabelo', semente: i, tom: i % 2 ? 0.1 : -0.02, nu: 10, nv: 8 }); }
-      for (const [fi, ate, torce] of [[0.17, 0.6, 0.02], [0.105, 1.6, 0.02], [0.04, 2, 0.015], [-0.03, 2, -0.015], [-0.1, 1.6, -0.02], [-0.165, 0.6, -0.02]]) f.mecha({ fi, ate, larg: 3.3, volume: 1.17, abre: 1.4, torce, grosso: 0.7 });
-    },
     chapeu(f) {
       for (const s of [1, -1]) f.bola(f.Mc, 7.4 + 3.2 * s, 95.6 - 1.4 * s, 4, 3.4, 2.4, 1.7, { mat: 'laco' });
       f.bola(f.Mc, 7.4, 95.6, 5, 1.4, 1.5, 1.4, { mat: 'barra' });
@@ -388,8 +335,9 @@ export const PERSONAGENS = [
   },
   {
     id: 'teleporte', nome: 'Mulher do teleporte', feminino: true,
+    fio: ['coque-alto', 'preto'],
     cores: {
-      pele: PELE_MORENA, olhos: ['#1c2238', '#2f5478', '#3f78a4', '#5fa4cc', '#a6d6ea', '#f6f6f2'], cabelo: ['#1c1a2c', '#2c2c48', '#3c4060', '#50587c', '#6c789c', '#a0b0cc'],
+      pele: PELE_MORENA,
       azul: '#46608f', noite: '#34406a', creme: '#ece2d0', bruma: '#a9bcd6', prata: ['#3c4258', '#6a748c', '#98a4b6', '#bcc6d2', '#dce2e6', '#fbf9f0'], bota: '#4c4664', sola: '#322c40',
       luz: ['#2a6a9c', '#46a0d0', '#62c0e4', '#86d8f0', '#b4ecf8', '#f0fdff'], // brilho azul: não perde a cor como os panos
     },
@@ -412,17 +360,6 @@ export const PERSONAGENS = [
       f.enfeite(0, 62.8, 2.1, 2.5, 1.1, 3, { mat: 'luz', tipo: 'metal' }); f.enfeite(0, 62.8, 2.9, 3.3, 0.6, 2.6, { mat: 'prata', tipo: 'metal' });
       // bolsinha de cristais: dela sai a luz do teleporte
       f.enfeite(-0.23, 42, 2.4, 3, 1.7, 5, { mat: 'noite' }); f.enfeite(-0.23, 45, 1.5, 1.7, 1.2, 5.2, { mat: 'luz', tipo: 'metal' });
-    },
-    cabelo(f) {
-      // franja repartida, mechas longas na frente e coque alto preso por uma travessa em arco com três cristais
-      f.touca((x) => (Math.abs(x) < 0.2 ? 5.5 : Math.abs(x) < 0.28 ? -3 : -8), 1.07);
-      for (let i = 0; i < 12; i++) { const x = 0.23 + i * 0.049; f.mecha({ fi: x, ate: -6.4, larg: 3.3, volume: 1.11, abre: -1, torce: (0.5 - x) * 0.3, tom: i % 2 ? 0.08 : 0 }); }
-      for (const s of [1, -1]) for (const [fi, ate, larg, abre, torce] of [[0.235, -21, 2.7, 1.2, -0.03], [0.18, -4, 2.8, 1.8, 0.03], [0.11, 0.8, 3.1, 1.4, 0.045], [0.04, 2.6, 2.9, 1, 0.05]]) f.mecha({ fi: fi * s, ate, larg, volume: 1.13, abre, torce: torce * s });
-      f.bola(f.Mc, 0, 96.6, -7, 6.4, 5.4, 6, { mat: 'cabelo', tipo: 'cabelo' }); f.bola(f.Mc, 1.6, 99.6, -8, 4, 3.4, 4, { mat: 'cabelo', tipo: 'cabelo', semente: 2, tom: 0.1 });
-      const arco = (a, r = 12.4) => [Math.sin(a) * r, 92.4 - M.cranio + Math.cos(a) * r, -7.6]; // encostado no coque
-      const p = [-1.75, -0.9, 0, 0.9, 1.75].map((a) => { const [x, y, z] = arco(a); return V(x, y + M.cranio, z).applyMatrix4(f.Mc); });
-      f.cano(p, () => 1.15, { mat: 'prata', tipo: 'metal', nv: 30, nu: 10 });
-      for (const a of [-0.8, 0, 0.8]) { const [x, y, z] = arco(a, 13); f.bola(f.Mc, x, y + M.cranio, z, a ? 1.7 : 2.2, a ? 2.1 : 2.8, 1.7, { mat: 'luz', tipo: 'metal' }); }
     },
   },
 ];

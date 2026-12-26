@@ -14,7 +14,7 @@ function turbante(f, { mat, volta = mat, raio = 15, alto = 16, base = 3.4, cruza
 export default {
   // Couraça de escamas, capa clara e turbante em volta de um elmo de ponta
   guarda: {
-    coberto: true,
+    cobre: 'capuz',
     cores: { linho: LINHO, turquesa: TURQUESA, petroleo: PETROLEO, latao: LATAO, aco: '#b98d50', malha: '#86602f', calca: AREIA, couro: COURO, sola: SOLA, elmo: '#c3b189' },
     vestir(f) {
       f.capa({ mat: (u, v) => (v > 0.95 ? 'latao' : v > 0.87 && v < 0.91 ? 'turquesa' : 'linho'), comprimento: 46, barra: 14 });
@@ -42,7 +42,7 @@ export default {
   },
   // Nobre do deserto: pano de cabeça com cordão, manto num ombro só e peitoral de latão
   cavaleiro: {
-    coberto: true,
+    cobre: 'capuz',
     cores: { linho: LINHO, terracota: TERRACOTA, tijolo: TIJOLO, latao: LATAO, metal: ['#5a3a1c', '#8a6430', '#b48a44', '#d0a85c', '#e6c988', '#fbf0c8'], calca: '#e2d3b2', couro: COURO, sola: SOLA, turquesa: TURQUESA },
     vestir(f) {
       larga(f, 'calca', 'terracota', 0.66, 0.35);
@@ -72,7 +72,7 @@ export default {
   },
   // Turbante enorme listrado com pena, colete bordado e calça bufante
   comerciante: {
-    coberto: true,
+    cobre: 'capuz',
     cores: { linho: LINHO, turquesa: TURQUESA, petroleo: PETROLEO, terracota: TERRACOTA, latao: LATAO, calca: '#e4cfa0', couro: COURO, sola: SOLA, pena: '#e9dcc0' },
     vestir(f) {
       larga(f, 'calca', 'latao', 0.84, 0.3);
@@ -98,7 +98,7 @@ export default {
   },
   // Vestido de terracota, xale e lenço leve com moedas na testa
   moradora: {
-    coberto: true,
+    cobre: 'capuz',
     cores: { linho: LINHO, turquesa: TURQUESA, petroleo: PETROLEO, terracota: TERRACOTA, tijolo: TIJOLO, latao: LATAO, couro: COURO, sola: SOLA, fita: LATAO },
     vestir(f) {
       for (const i of [0, 1]) {
@@ -124,7 +124,7 @@ export default {
   },
   // Túnica comprida de linho, sobretudo sem manga e turbante baixo com ponta no ombro
   sabio: {
-    coberto: true,
+    cobre: 'capuz',
     cores: { linho: LINHO, areia: AREIA, turquesa: TURQUESA, petroleo: PETROLEO, latao: LATAO, terracota: TERRACOTA, couro: COURO, sola: SOLA, livro: '#9c5248' },
     vestir(f) {
       for (const i of [0, 1]) {
@@ -149,7 +149,7 @@ export default {
   },
   // Batedora: lenço amarrado na cabeça, poncho curto de um lado, saiote de couro e faixas nas pernas
   cacadora: {
-    coberto: true,
+    cobre: 'capuz',
     cores: { linho: LINHO, areia: AREIA, turquesa: TURQUESA, terracota: TERRACOTA, tijolo: TIJOLO, latao: LATAO, couro: COURO, couroClaro: '#b98d5c', sola: SOLA, pena: TURQUESA },
     vestir(f) {
       for (const i of [0, 1]) {
@@ -224,7 +224,7 @@ export default {
   },
   // Viajante das dunas: manto em ponta, largo, e pano enrolado na cabeça e no pescoço
   andarilho: {
-    coberto: true,
+    cobre: 'capuz',
     cores: { linho: LINHO, areia: AREIA, anil: '#46708a', anilClaro: '#6b94a6', terracota: TERRACOTA, tijolo: TIJOLO, latao: LATAO, calca: '#c4ac84', couro: COURO, sola: SOLA },
     vestir(f) {
       larga(f, 'calca', 'couro', 0.8, 0.35, 'linho', 0.56);

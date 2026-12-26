@@ -19,7 +19,7 @@ const queimada = (u) => 0.92 + 0.08 * Math.sin(u * 61) * Math.sin(u * 23); // ba
 export default {
   // Placas inteiras e elmo de crista acesa com protetor de nuca
   guarda: {
-    coberto: true, cores: COR,
+    cobre: 'capuz', cores: COR,
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'grafite', 'ferro', 0.5); joelheira(f, i); botaDeFerro(f, i, 0.7);
@@ -61,7 +61,7 @@ export default {
   },
   // Avental de couro com frascos de brasa e chapéu largo de cobre contra cinza que cai
   comerciante: {
-    coberto: true, cores: { ...COR, camisa: COR.cinzaClaro, calca: '#7d7470', lenco: '#dc9550' },
+    cobre: 'capuz', cores: { ...COR, camisa: COR.cinzaClaro, calca: '#7d7470', lenco: '#dc9550' },
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'calca', 'couro', 0.56, 1.2); f.bota(i, { mat: 'bota', sola: 'sola', punho: 'cobre', alto: 0.5, folga: 1.4 });
@@ -83,7 +83,7 @@ export default {
   },
   // Vestido cinza, corpete de cobre, avental curto de couro, lenço na cabeça e máscara no pescoço
   moradora: {
-    coberto: true, semMechas: true, cores: { ...COR, vestido: '#b3a6a2', lenco: COR.ferrugem },
+    cobre: 'capuz', cores: { ...COR, vestido: '#b3a6a2', lenco: COR.ferrugem },
     vestir(f) {
       for (const i of [0, 1]) {
         f.perna(i, 0.2, { mat: 'couro' }); f.bota(i, { mat: 'bota', sola: 'sola', punho: 'cobre', alto: 0.5, folga: 0.9 });
@@ -177,7 +177,7 @@ export default {
   },
   // Capuz à prova de fagulha, casaco comprido com a barra em brasa, máscara no pescoço e tubo de ar nas costas
   andarilho: {
-    coberto: true, cores: { ...COR, manto: '#8c7f86', forro: COR.ferrugem },
+    cobre: 'capuz', cores: { ...COR, manto: '#8c7f86', forro: COR.ferrugem },
     vestir(f) {
       for (const i of [0, 1]) {
         perna(f, i, 'couro'); f.bota(i, { mat: 'bota', sola: 'sola', punho: 'couroClaro', alto: 0.55, folga: 1.2, laco: 'couroClaro' });

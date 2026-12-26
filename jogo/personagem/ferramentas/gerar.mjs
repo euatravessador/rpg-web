@@ -1,4 +1,4 @@
-// Uso: node jogo/personagem/ferramentas/gerar.mjs [--so=id,id] [--saida=pasta]
+// Uso: node jogo/personagem/ferramentas/gerar.mjs [--so=id,id] [--saida=pasta] [--rapido]   (rapido: jogador sem os movimentos de ação, para olhar)
 // Precisa de playwright-core (PLAYWRIGHT=pasta com node_modules), Chrome (CHROME=caminho) e Python com Pillow (para o WebP).
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -21,7 +21,7 @@ await pg.waitForFunction('window.ok');
 fs.mkdirSync(saida, { recursive: true });
 let total = 0;
 for (const id of arg.so ? arg.so.split(',') : await pg.evaluate('IDS')) {
-  const r = await pg.evaluate((i) => window.gerar(i), id);
+  const r = await pg.evaluate((i) => window.gerar(...i), [id, 'rapido' in arg]);
   const tmp = path.join(os.tmpdir(), `boneco-${process.pid}.png`), json = path.join(saida, id + '.json'), webps = []; let t = 0;
   for (const [nome, png] of Object.entries(r.folhas)) {
   const webp = path.join(saida, nome + '.webp'); webps.push(webp);

@@ -1,0 +1,162 @@
+[
+{
+"id": "castanho",
+"nome": "Castanho Natural",
+"amostra": "#c57d5d",
+"tons": [
+"#582c24",
+"#5d2e26",
+"#623129",
+"#70392e",
+"#904e3d",
+"#ae664d",
+"#c57d5d",
+"#d28b68",
+"#e1a078"
+]
+},
+{
+"id": "loiro",
+"nome": "Loiro Dourado",
+"amostra": "#eebe86",
+"tons": [
+"#864f34",
+"#8d5336",
+"#965a3b",
+"#a66642",
+"#c8895a",
+"#e0a772",
+"#eebe86",
+"#f2ca94",
+"#f6d6a4"
+]
+},
+{
+"id": "preto",
+"nome": "Preto Azulado",
+"amostra": "#605460",
+"tons": [
+"#241b21",
+"#261d24",
+"#281f27",
+"#2d242c",
+"#3a2f39",
+"#4d414e",
+"#605460",
+"#6c606c",
+"#7e707a"
+]
+},
+{
+"id": "cinza-claro",
+"nome": "Cinza Claro",
+"amostra": "#cabebd",
+"tons": [
+"#5f4e58",
+"#62525c",
+"#685762",
+"#766570",
+"#95868c",
+"#b4a6a8",
+"#cabebd",
+"#d8ccc8",
+"#e2d8d1"
+]
+},
+{
+"id": "rosa",
+"nome": "Rosa Lavanda",
+"amostra": "#d98e9b",
+"tons": [
+"#6e3447",
+"#73364b",
+"#78394f",
+"#803e54",
+"#9f5268",
+"#bf7084",
+"#d98e9b",
+"#e09ba2",
+"#e6a6aa"
+]
+},
+{
+"id": "roxo",
+"nome": "Roxo Acinzentado",
+"amostra": "#ac81a3",
+"tons": [
+"#482d44",
+"#4b3047",
+"#4e324c",
+"#5a3a57",
+"#765072",
+"#946a8e",
+"#ac81a3",
+"#bc91af",
+"#cea4b9"
+]
+},
+{
+"id": "verde",
+"nome": "Verde Esmeralda",
+"amostra": "#8caa78",
+"tons": [
+"#343b2d",
+"#373f31",
+"#394334",
+"#414e3a",
+"#586c4e",
+"#748e64",
+"#8caa78",
+"#99b682",
+"#aac48f"
+]
+},
+{
+"id": "ruivo",
+"nome": "Ruivo Intenso",
+"amostra": "#d6583e",
+"tons": [
+"#671e1d",
+"#6c201e",
+"#72211f",
+"#802522",
+"#9e322a",
+"#c04634",
+"#d6583e",
+"#de6244",
+"#e9734d"
+]
+},
+{
+"id": "branco",
+"nome": "Branco",
+"amostra": "#dac7bc",
+"tons": [
+"#755c5f",
+"#7a6063",
+"#80676a",
+"#917778",
+"#ac9390",
+"#cab4ac",
+"#dac7bc",
+"#e2d1c4",
+"#e8d8cb"
+]
+},
+{
+"id": "cinza-escuro",
+"nome": "Cinza Escuro",
+"amostra": "#8c7c83",
+"tons": [
+"#392b32",
+"#3b2c35",
+"#3e2f38",
+"#44343e",
+"#584953",
+"#72636c",
+"#8c7c83",
+"#98888e",
+"#a6989a"
+]
+}
+]

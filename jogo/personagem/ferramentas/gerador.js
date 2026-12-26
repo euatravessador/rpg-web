@@ -5,7 +5,8 @@ import { Figura, M } from './figura.js';
 import { parado, andando } from './poses.js';
 import { ACOES, poseDeAcao } from './acoes.js';
 import { V } from './malha.js';
-import { Q, PES, PX, D, L, pintar, rampa, naFolha, distancia } from './pintura.js';
+import { CORES, PADRAO } from '../corpo/aparencia.js';
+import { Q, PES, PX, D, L, pintar, rampa, naFolha, distancia, lerCabelo, paletaDoCabelo } from './pintura.js';
 
 const PARADO = 6, ANDANDO = 8, ALTURA_PX = 97;
 // Ciclo da caminhada: unidades do mundo por volta dos 8 quadros e limites de voltas por segundo.
@@ -34,57 +35,66 @@ function semPiscar(votos, troca) {
   for (let i = votos.length - 1; i >= 0; i--) { saida[i] = k === 1; k = de[i][k]; }
   return saida;
 }
-function olhos(f, giro, dir, mat) {
-  const R = new THREE.Matrix4().makeRotationY(giro).scale(V(f.escala, f.escala, f.escala)), saida = [];
-  for (const s of [1, -1]) {
-    const p = f.cranio(-3.2, s * 0.43).applyMatrix4(f.Mc).applyMatrix4(R), n = f.cranio(-3.2, s * 0.43).sub(V(0, M.cranio - 3.2, 0)).transformDirection(f.Mc).transformDirection(R);
-    if (n.z < 0.12) continue; const [x, y] = naFolha(p);
-    const lado = n.z < 0.62; // de perfil o olho entra um pouco, para o contorno não comer
-    saida.push({ x: (lado ? x - 1.2 * Math.sign(n.x) : x) * D, y: y * D, parte: f.rosto, mat, tipo: lado ? 'lado' : f.fem ? 'femFrente' : 'frente', espelha: s > 0 });
-  }
-  return saida;
+// Monta a figura na pose e devolve a malha e o que a pintura precisa saber da cabeça em cada direção.
+function montar(p, pose, num) {
+  const f = new Figura(p, pose, num); f.pescoco(); p.vestir(f); p.barba?.(f); const antes = f.m.partes; p.chapeu?.(f);
+  const geo = f.m.geometria(); geo.scale(f.escala, f.escala, f.escala);
+  const cabeca = (dir, giro) => {
+    const R = new THREE.Matrix4().makeRotationY(giro).scale(V(f.escala, f.escala, f.escala)), c = f.ancora().applyMatrix4(R), [x, y] = naFolha(c);
+    const cobre = p.cobre ?? (p.chapeu && f.aba ? 'chapeu' : null), aba = f.aba ? naFolha(f.aba.clone().applyMatrix4(R))[1] * D : 0;
+    return { dir, jogador: p.jogador, x: Math.round(x * D), y: Math.round(y * D), z: distancia(c), volume: p.volume, cabelo: p.fios, paleta: p.paleta, cobre, aba, chapeu: (q) => q > antes && !f.panos.has(q), pano: (q) => f.panos.has(q) };
+  };
+  return { f, geo, cabeca };
 }
 
 // Uma folha por movimento de ação: quadros na horizontal, direções na vertical.
 function acoes(id, p, num, rampas, dados) {
   const folhas = {};
   for (const [nome, a] of Object.entries(ACOES)) {
-    const n = a.quadros.length, cv = document.createElement('canvas'), enc = Array.from({ length: 8 }, () => []), votos = { mao: [], mao2: [], costas: [] }; cv.width = L * n; cv.height = L * 8; const cx = cv.getContext('2d');
+    const n = a.quadros.length, cv = document.createElement('canvas'), enc = Array.from({ length: 8 }, () => []), cabs = [], votos = { mao: [], mao2: [], costas: [] }; cv.width = L * n; cv.height = L * 8; const cx = cv.getContext('2d');
     for (let i = 0; i < n; i++) {
-      const f = new Figura(p, poseDeAcao(a, i), num); f.cabeca(); p.vestir(f); p.cabelo?.(f); p.chapeu?.(f); const geo = f.m.geometria(); geo.scale(f.escala, f.escala, f.escala);
+      const { f, geo, cabeca } = montar(p, poseDeAcao(a, i), num);
       for (const q of f.pernas) if (q.t.distanceTo(V(0, 5, 0).applyMatrix4(q.F)) > 0.6) console.log(`${nome} quadro ${i}: perna ${q.s > 0 ? 'esquerda' : 'direita'} não alcança o pé`);
       for (let dir = 0; dir < 8; dir++) {
-        const giro = -dir * Math.PI / 4, im = pintar(geo, rampas, giro, olhos(f, giro, dir, num('olhos'))); cx.putImageData(new ImageData(im, L, L), i * L, dir * L);
-        const e = encaixes(f, giro); enc[dir].push(e.pontos);
+        const giro = -dir * Math.PI / 4, c = cabeca(dir, giro), im = pintar(geo, rampas, giro, c); cx.putImageData(new ImageData(im, L, L), i * L, dir * L);
+        const e = encaixes(f, giro); enc[dir].push(e.pontos); (cabs[dir] ??= []).push([c.x, c.y]);
         for (const m of ['mao', 'mao2']) (votos[m][dir] ??= []).push(naFrente(e.linhas[m], a.arma[m], im, a.folga)); (votos.costas[dir] ??= []).push(e.atras);
       }
       geo.dispose();
     }
     for (const m in votos) votos[m].forEach((v, dir) => semPiscar(v, m === 'costas' ? 4 : 1 + 0.2 * (a.arma[m][1] - a.arma[m][0])).forEach((fr, i) => { enc[dir][i][m].frente = fr; }));
     dados.estados[nome] = { folha: `${id}-${nome}`, coluna: 0, quadros: n, fps: a.fps, uma: true, acerto: a.acertos[0], acertos: a.acertos, ...(a.corda && { corda: a.corda }) };
-    dados.encaixes[nome] = enc; folhas[`${id}-${nome}`] = cv.toDataURL('image/png').slice(22);
+    dados.encaixes[nome] = enc; dados.cabeca[nome] = cabs; folhas[`${id}-${nome}`] = cv.toDataURL('image/png').slice(22);
   }
   return folhas;
 }
 
-window.gerar = async (id) => {
-  const p = TODOS.find((x) => x.id === id), cols = PARADO + ANDANDO, nomes = Object.keys(p.cores), rampas = nomes.map((n) => rampa(p.cores[n], n === 'olhos' || n === 'luz', p.contorno));
+window.gerar = async (id, rapido) => {
+  const p = { ...TODOS.find((x) => x.id === id) };
+  if (p.fio) { // cabelo da coleção já pintado na folha; a barba usa a mesma cor
+    p.fios = await lerCabelo(p.fio[0]); p.paleta = paletaDoCabelo(p.fio[1]);
+    const t = CORES.find((c) => c.id === p.fio[1]).tons; p.cores = { ...p.cores, cabelo: t.slice(0, 8) };
+  }
+  if (p.jogador) p.volume = await lerCabelo(p.feminino ? PADRAO.f : PADRAO.m);
+  const cols = PARADO + ANDANDO, nomes = Object.keys(p.cores), rampas = nomes.map((n) => rampa(p.cores[n], p.jogador || n === 'luz', p.contorno));
   nomes.forEach((n, i) => { if (/cabelo/.test(n)) rampas[i].cabelo = true; }); rampas.pele = nomes.indexOf('pele');
   const num = (n) => { const i = nomes.indexOf(n); if (i < 0) throw new Error(`${id}: cor ${n} não existe`); return i; };
   const cv = document.createElement('canvas'); cv.width = L * cols; cv.height = L * 8; const cx = cv.getContext('2d');
-  const enc = { parado: Array.from({ length: 8 }, () => []), andando: Array.from({ length: 8 }, () => []) }, ordem = []; let topo = Q, fundo = 0, larg = 0;
+  const enc = { parado: Array.from({ length: 8 }, () => []), andando: Array.from({ length: 8 }, () => []) }, ordem = [], cabs = { parado: [], andando: [] }; let topo = Q, fundo = 0, larg = 0;
   for (const [est, qtd, c0, pose] of [['parado', PARADO, 0, parado], ['andando', ANDANDO, PARADO, andando]]) for (let i = 0; i < qtd; i++) {
-    const f = new Figura(p, pose(i / qtd), num); f.cabeca(); p.vestir(f); p.cabelo?.(f); p.chapeu?.(f); const geo = f.m.geometria(); geo.scale(f.escala, f.escala, f.escala);
+    const { f, geo, cabeca } = montar(p, pose(i / qtd), num);
     for (let dir = 0; dir < 8; dir++) {
-      const giro = -dir * Math.PI / 4, im = pintar(geo, rampas, giro, olhos(f, giro, dir, num('olhos')));
+      const giro = -dir * Math.PI / 4, c = cabeca(dir, giro), im = pintar(geo, rampas, giro, c);
       for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) if (im[(y * L + x) * 4 + 3]) { topo = Math.min(topo, y / D); fundo = Math.max(fundo, y / D); larg = Math.max(larg, Math.abs(x / D - 63.5)); }
       cx.putImageData(new ImageData(im, L, L), (c0 + i) * L, dir * L);
-      const e = encaixes(f, giro).pontos; ordem[dir] ??= [e.mao.frente, e.mao2.frente]; [e.mao.frente, e.mao2.frente] = ordem[dir]; enc[est][dir].push(e); // fixo por direção, para a arma não piscar
+      const e = encaixes(f, giro).pontos; ordem[dir] ??= [e.mao.frente, e.mao2.frente]; [e.mao.frente, e.mao2.frente] = ordem[dir]; enc[est][dir].push(e); (cabs[est][dir] ??= []).push([c.x, c.y]); // fixo por direção, para a arma não piscar
     }
     geo.dispose();
   }
-  const dados = { id, nome: p.nome, quadro: Q, densidade: D, pixel: true, pes: { x: Q / 2, y: PES }, alturaPx: ALTURA_PX, colunas: cols, estados: { parado: { coluna: 0, quadros: PARADO, fps: 5 }, andando: { coluna: PARADO, quadros: ANDANDO, passo: PASSO, ritmo: RITMO } }, encaixes: enc };
-  return { traje: !!p.traje, folhas: { [id]: cv.toDataURL('image/png').slice(22), ...(id === 'aventureiro' && acoes(id, p, num, rampas, dados)) }, dados, medida: { topo, fundo, meiaLargura: larg } };
+  const dados = { id, nome: p.nome, quadro: Q, densidade: D, pixel: true, pes: { x: Q / 2, y: PES }, alturaPx: ALTURA_PX, colunas: cols, estados: { parado: { coluna: 0, quadros: PARADO, fps: 5 }, andando: { coluna: PARADO, quadros: ANDANDO, passo: PASSO, ritmo: RITMO } }, encaixes: enc, cabeca: cabs };
+  let retrato = {};
+  if (p.jogador) { const r = document.createElement('canvas'); r.width = L * 8; r.height = L; const x = r.getContext('2d'); for (let d = 0; d < 8; d++) x.drawImage(cv, 0, d * L, L, L, d * L, 0, L, L); retrato = { [`${id}-retrato`]: r.toDataURL('image/png').slice(22) }; }
+  return { traje: !!p.traje, folhas: { [id]: cv.toDataURL('image/png').slice(22), ...retrato, ...(p.jogador && !rapido && acoes(id, p, num, rampas, dados)) }, dados, medida: { topo, fundo, meiaLargura: larg } };
 };
 window.IDS = TODOS.map((p) => p.id);
 window.ok = 1;
