@@ -114,6 +114,7 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
   function depois() { sujo ||= tempo + SALVA; } // salva daqui a pouco
   async function guardar() { // devolve false só quando tentou e não deu
     sujo = 0; if (naoSalva || !deposito) return true;
+    if (lugar && !eu.caido) j.onde = { mapa: lugar.mapa.id, x: eu.x, z: eu.z }; // para voltar onde parou
     const r = await salvar(j, deposito); if (!r.ok && !reclamou) { reclamou = true; avisos.avisar(r.texto, 'risco', 6); }
     return r.ok;
   }
@@ -257,12 +258,22 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
       j = novo; deposito = d; naoSalva = SEM_PROGRESSO[salvo.motivo]; sujo = 0; reclamou = testando = false; criarRecomeco(p);
       Object.assign(eu, { rumo: 0, estado: 'parado' }); naPorta = null; combate.levantar(); combate.mudou();
       entrar(onde, onde.mapa.inicio);
+      await voltarAOnde(novo.onde);
       aviso.progresso(0.92, 'Acendendo as luzes'); await new Promise((r) => setTimeout(r, 30)); // deixa a barra aparecer antes do trabalho pesado
       await renderer.compileAsync(cena, camera);
     } finally { abrirCortina(); }
     passo(1 / 60); renderer.render(cena, camera); aviso.progresso(1); teste.pronto = true; ligar();
     const recado = naoSalva ?? (servico.temporario && SEM_PROGRESSO['sem-acesso']);
     if (recado) avisos.avisar(recado, 'risco', 12); else if (salvo.motivo === 'copia') avisos.avisar('Abri a cópia anterior do seu progresso.', 'recado', 6);
+  }
+  // Reabre no mapa e no ponto onde parou. Se não der, fica na entrada da cidade.
+  async function voltarAOnde(p) {
+    if (!(typeof p?.mapa === 'string' && Number.isFinite(p.x) && Number.isFinite(p.z))) return;
+    try {
+      if (p.mapa !== lugar.mapa.id) { const outro = await abrirLugar(p.mapa); entrar(outro, outro.mapa.inicio); }
+      const livre = lugar.caminho.livreMaisProximo(p.x, p.z, lugar.mapa.inicio);
+      if (livre) { Object.assign(eu, { x: livre.x, z: livre.z }); lugar.assentar(heroi.objeto, eu.x, eu.z); vista.ir(heroi.objeto.position); }
+    } catch (e) { console.error(e); }
   }
   async function trocarDePersonagem() {
     if (trocando) return;
@@ -478,7 +489,9 @@ function criarMundo({ renderer, qualidade, bonecos, servico, entrada, aparencia 
     antes = 0; quadros = soma = 0; qualidade.recomecar();
     renderer.setAnimationLoop(document.hidden || travado ? null : quadro);
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden && sujo) guardar(); ligar(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) guardar(); ligar(); });
+  addEventListener('pagehide', () => guardar()); // fechou a aba
+  setInterval(() => { if (deposito && !trocando && !document.hidden) guardar(); }, 3000); // guarda o ponto onde está
   addEventListener('pageshow', ligar);
   renderer.domElement.addEventListener('webglcontextrestored', () => cena.traverse((o) => { if (o.isLight && o.shadow) o.shadow.needsUpdate = true; }));
 
