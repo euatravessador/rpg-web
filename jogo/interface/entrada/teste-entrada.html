@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Teste da entrada</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../nucleo/estilo.css"><link rel="stylesheet" href="../interface.css"><link rel="stylesheet" href="../telas.css"><link rel="stylesheet" href="./entrada.css"></head><body>
+<script type="module">
+// Página de teste, fora do jogo. ?servico=teste usa a conta de mentira; sem nada, joga neste aparelho. ?tela=escolher&cheio abre direto.
+import { CLASSES } from '../../regras/classes.js';
+import { criarEntrada } from './entrada.js';
+import { criarServicoLocal } from './servico-local.js';
+import { criarServicoTeste } from './servico-teste.js';
+const p = new URLSearchParams(location.search);
+
+// Substitutos até o agente personagem entregar CABELOS, CORES e o boneco novo: usa as folhas de hoje e pinta só a cabeça.
+const FIGURAS = { m: ['aventureiro', 'cavaleiro', 'guarda', 'andarilho', 'barbaro', 'comerciante', 'sabio', 'aprendiz'], f: ['maga', 'cacadora', 'moradora', 'teleporte'] };
+const cabelos = ['m', 'f'].flatMap((sexo) => Array.from({ length: 32 }, (_, i) => ({ id: `${sexo}-${i + 1}`, nome: `Modelo ${i + 1}`, sexo })));
+const cores = [['castanho-natural', 'Castanho Natural', '#a5603f'], ['loiro-dourado', 'Loiro Dourado', '#dcae68'], ['preto-azulado', 'Preto Azulado', '#45414f'], ['cinza-claro', 'Cinza Claro', '#b4b3ba'], ['rosa-lavanda', 'Rosa Lavanda', '#d27592'], ['roxo-acinzentado', 'Roxo Acinzentado', '#85628f'], ['verde-esmeralda', 'Verde Esmeralda', '#5b9060'], ['ruivo-intenso', 'Ruivo Intenso', '#c9432f'], ['branco', 'Branco', '#ddd6d0'], ['cinza-escuro', 'Cinza Escuro', '#6d6872']].map(([id, nome, amostra]) => ({ id, nome, amostra }));
+const folhas = new Map(), folha = (id) => { if (!folhas.has(id)) folhas.set(id, new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = `../../personagem/corpo/folhas/${id}.webp`; })); return folhas.get(id); };
+const pedidos = new WeakMap(), cont = window.__desenhos = { total: 0 };
+async function mostrar(canvas, { sexo, cabelo, cor }, direcao) {
+  const vez = (pedidos.get(canvas) ?? 0) + 1; pedidos.set(canvas, vez); cont.total++;
+  const n = +cabelo.split('-')[1] - 1, img = await folha(FIGURAS[sexo][n % FIGURAS[sexo].length]);
+  if (pedidos.get(canvas) !== vez || !canvas.width) return;
+  const g = canvas.getContext('2d'), L = canvas.width; g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, L, L); g.drawImage(img, 0, direcao * 192, 192, 192, 0, 0, L, L);
+  if (cor !== 'castanho-natural') { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.55; g.fillStyle = cores.find((c) => c.id === cor).amostra; g.fillRect(0, 0, L, L * 0.27); g.globalAlpha = 1; }
+}
+const turma = [['Aroeira', 'm', 1, 0, 'montante', 34], ['Lis', 'f', 1, 3, 'tempestario', 27], ['Tomé', 'm', 4, 6, 'peregrino', 8], ['Jurema', 'f', 2, 2, 'ventaneiro', 41], ['Bento', 'm', 5, 7, 'bacamarteiro', 22], ['Maximilianoss', 'm', 3, 5, 'ferrabras', 99]]
+  .map(([nome, sexo, c, k, classe, nivel], i) => ({ id: `p${i}`, nome, sexo, cabelo: `${sexo}-${c}`, cor: cores[k].id, classe, nivel }));
+const servico = p.get('servico') === 'teste' ? criarServicoTeste({ personagens: turma.slice(0, p.has('cheio') ? 6 : +(p.get('quantos') ?? 4)), quebrar: (o) => p.get('quebrar') === o }) : criarServicoLocal();
+const entrada = window.__entrada = criarEntrada({ servico, cabelos, cores, classes: CLASSES, mostrar, aoJogar: async (quem) => { window.__jogou = quem; } });
+window.__servico = servico; entrada.abrir(p.get('tela') ?? 'entrar');
+</script></body></html>

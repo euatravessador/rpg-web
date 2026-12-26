@@ -1,7 +1,8 @@
-// Seis monstros do mato e a Boiúna de Gelo; os outros da região do mato estão em bichos-mato.js. Cada `montar(c, estado, i, t)` desenha um quadro; i = quadro, t = i / quadros.
+// Seis monstros do mato e a Boiúna de Gelo; os outros da região do mato estão em bichos-mato.js e os da areia em bichos-areia.js. Cada `montar(c, estado, i, t)` desenha um quadro; i = quadro, t = i / quadros.
 import * as THREE from 'three';
 import { V, TAU, mt, em, tomba, sen, LADOS, pata, CONTORNO } from './bicho.js';
 import { NOVOS } from './bichos-mato.js';
+import { AREIA } from './bichos-areia.js';
 
 // ---------------------------------------------------------------- Tatu-Bolota: a casca é uma bolota, com o cabinho no rabo
 const tatu = {
@@ -269,4 +270,4 @@ const boiuna = {
   },
 };
 
-export const BICHOS = [tatu, sapo, carcara, lobo, capim, calango, boiuna, ...NOVOS];
+export const BICHOS = [tatu, sapo, carcara, lobo, capim, calango, boiuna, ...NOVOS, ...AREIA];

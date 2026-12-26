@@ -152,3 +152,21 @@ O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/inter
 | `icones.js` | `iconeSkill(id)`; no ataque, `iconeSkill('ataque', tipoDaArma)` |
 
 **Itens:** `jogo/itens/itens.js` tem `ITENS` (`{ id, nome, tipo, descricao }`), `TIPOS` e `icone(id, lado)`, que devolve canvas. Os números de efeito ficam nas regras.
+
+## Entrada
+
+`jogo/interface/entrada/entrada.js` exporta `criarEntrada({ servico, cabelos, cores, classes, mostrar, aoJogar })`, que devolve `{ abrir(tela), fechar(), aberto }`. `abrir()` começa em `'entrar'`; `abrir('escolher')` vai direto aos personagens, para quem já entrou ou saiu do jogo. Precisa de `interface.css`, `telas.css` e depois `entrada.css`. Exemplo ligado: `teste-entrada.html`.
+
+| Peça | Formato |
+|---|---|
+| `cabelos` | `[{ id, nome, sexo }]`, com `sexo` `'m'` ou `'f'` (`SEXOS`, em `regras.js`) |
+| `cores` | `[{ id, nome, amostra }]`, com `amostra` em cor do CSS |
+| `classes` | `CLASSES`; os lugares são todas menos `peregrino` |
+| `mostrar(canvas, { sexo, cabelo, cor }, direcao)` | apaga e desenha o quadro inteiro do boneco (128 x 128, pés na linha 112) do tamanho do canvas, que é quadrado e múltiplo de 192. `direcao` de 0 a 7. Pode demorar, mas vale só o último pedido de cada canvas, e canvas de largura 0 é para ignorar |
+| `aoJogar(personagem)` | recebe `{ id, nome, sexo, cabelo, cor, classe, nivel }`; pode devolver promessa: a entrada fecha quando ela termina e mostra `texto` se falhar |
+
+**Serviço**, tudo assíncrono: `entrar(login, senha)`, `criarConta({ login, email, senha })`, `esqueci(loginOuEmail)`, `sair()`, `personagens()`, `criarPersonagem({ nome, sexo, cabelo, cor })` (devolve o criado) e `apagarPersonagem(id)`. `criarConta` já deixa a pessoa dentro. Erro: `erro(codigo, texto)`, de `regras.js`; o texto aparece na tela, e os códigos `senha-errada`, `login-desconhecido`, `login-usado`, `email-usado` e `nome-usado` marcam o campo. As conferências de senha, login, e-mail e nome estão em `regras.js`; o serviço de verdade precisa repetir todas.
+
+**Sem conta:** `criarServicoLocal()`, de `servico-local.js`, tem `local: true` e troca o login por "Jogar neste aparelho". `servico.deposito(id)` é o depósito daquele personagem para `salvar(j, deposito)`, `recomecar(j, deposito)` e `abrir(deposito)`; nível e classe da lista vêm dali. O progresso antigo, de um jogador só, vira o primeiro personagem na primeira vez.
+
+**Nome do jogo:** `NOME_DO_JOGO`, em `regras.js`.

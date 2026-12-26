@@ -19,7 +19,7 @@ try {
   await pg.goto(`http://127.0.0.1:${srv.address().port}/jogo/monstros/ferramentas/gerador.html`); await pg.waitForFunction('window.ok', null, { timeout: 20000 });
   if (arg.prova) {
     const linhas = (arg.linhas || 'parado:0,andando:1,andando:2,ataque:1,cai:1,parado:3').split(',').map((l) => { const [e, d] = l.split(':'); return [e, +d]; });
-    for (const id of arg.prova.split(',')) fs.writeFileSync((arg.png || '/tmp/prova') + `-${id}.png`, Buffer.from(await pg.evaluate(([i, l, c, h]) => window.prova(i, l, c, h), [id, linhas, +arg.cel || 200, +arg.chao || 40]), 'base64'));
+    for (const id of arg.prova.split(',')) fs.writeFileSync((arg.png || '/tmp/prova') + `-${id}.png`, Buffer.from(await pg.evaluate(([i, l, c, h, f]) => window.prova(i, l, c, h, f), [id, linhas, +arg.cel || 200, +arg.chao || 40, arg.fundo]), 'base64'));
   } else {
     let total = 0; fs.mkdirSync(saida, { recursive: true });
     for (const id of arg.so ? arg.so.split(',') : await pg.evaluate('IDS')) {

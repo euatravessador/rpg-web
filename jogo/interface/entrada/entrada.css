@@ -1,0 +1,117 @@
+/* Entrar, criar conta, escolher e criar personagem. Cores em interface.css; folha, botões e lista que rola em telas.css. */
+.entrada { display: block; padding: 0; z-index: 7; background: #8dc3e4; container: entrada / size; --ouro-1: #ffd768; --ouro-2: #eda92c; }
+.entrada .cena, .entrada .nuvens { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.entrada .nuvens { animation: nuvens 70s linear infinite alternate; } @keyframes nuvens { to { transform: translateX(-80px); } }
+.entrada .tela {
+  position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none;
+  padding: calc(var(--rc) + 10px) calc(var(--rd) + 14px) calc(max(var(--rb), 12px) + 8px) calc(var(--re) + 14px);
+}
+.entrada.com-teclado .tela { padding-bottom: calc(var(--teclado) + 14px); overflow: hidden auto; } .entrada :is(.tela, .certeza) { scroll-padding-bottom: var(--teclado, 0px); }
+.entrada .folha { box-sizing: border-box; width: 100%; max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; background: linear-gradient(#faf4e4, #ece1c8); box-shadow: 0 0 0 1.5px #b99b62, 0 0 0 5px #4b6079, 0 0 0 6px #f7efdb80, 0 8px 26px 8px #141c3040; }
+.entrada .folha header { justify-content: flex-start; gap: 4px; height: 40px; margin: -4px 0 -2px; }
+.entrada .seta { flex: none; width: 44px; height: 44px; padding: 10px; box-sizing: border-box; color: var(--ardosia-2); } .entrada header .seta:not(.botao) { margin-left: -10px; }
+.entrada .botao { height: 48px; font-size: 16px; } .entrada .botao[hidden] { display: none; }
+.entrada .principal { width: 100%; height: 52px; font-size: 18px; color: #4a2c08; background: linear-gradient(var(--ouro-1), var(--ouro-2)); box-shadow: inset 0 1.5px 0 #fff3c4, 0 0 0 1.5px #a26f1c, 0 3px 0 1px #8a5a14; }
+.entrada .principal:active { box-shadow: inset 0 1.5px 0 #fff3c4, 0 0 0 1.5px #a26f1c; } .entrada .esperando { filter: saturate(.55); }
+.entrada .perigo { background: linear-gradient(#c2503f, #97301f); } .entrada .perigo:disabled { color: #6c6458; background: #d3cbb6; }
+.entrada .explica { font-size: 14px; line-height: 1.4; font-weight: 500; color: #465067; }
+.entrada .recado { font-size: 15px; line-height: 1.3; font-weight: 600; color: #8f2a1c; } .entrada .recado.bom { padding: 9px 10px; border-radius: 12px; text-align: left; color: #1d5a3a; background: #dcebd5; }
+.entrada .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- Campos ---- */
+.entrada .dados { display: flex; flex-direction: column; gap: 10px; }
+.entrada .campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .entrada label { font-size: 14px; color: var(--ardosia-2); }
+.entrada .caixa { position: relative; } .entrada .falha { font-size: 14px; line-height: 1.25; color: #a5281c; } .entrada .falha:empty { display: none; }
+.entrada input { /* 16px ou mais: menos que isso o iPhone dá zoom na página */
+  box-sizing: border-box; width: 100%; height: 48px; margin: 0; padding: 0 13px; border: 0; border-radius: 13px; outline: none; font: 600 17px/1.2 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: #26304f; background: #fffdf6; box-shadow: inset 0 0 0 1.5px #a98e5b, inset 0 2px 3px #6b532220;
+  -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; touch-action: manipulation;
+}
+.entrada input::placeholder { color: #756f66; font-weight: 500; font-size: 16px; opacity: 1; } .entrada input:focus { box-shadow: inset 0 0 0 2.5px #35799a; }
+.entrada input[aria-invalid="true"] { box-shadow: inset 0 0 0 2.5px #b3392b; } .entrada input:-webkit-autofill { -webkit-text-fill-color: #26304f; box-shadow: inset 0 0 0 1.5px #a98e5b, inset 0 0 0 60px #fff3cf; }
+.entrada .caixa:has(.olho) input { padding-right: 52px; } .entrada .olho { position: absolute; right: 2px; top: 0; width: 48px; height: 48px; box-sizing: border-box; padding: 12px; color: var(--ardosia); }
+
+/* ---- Entrar ---- */
+.entrada .marca { isolation: isolate; flex: 1 0 auto; margin: 0; min-height: 64px; padding-top: 2.5cqh; text-align: center; font-size: 54px; line-height: 1.05; font-weight: 900; letter-spacing: -.5px; }
+.entrada .marca span { position: relative; display: inline-block; color: transparent; background: linear-gradient(#fffbe6 25%, #ffd860 58%, #e8952a); -webkit-background-clip: text; background-clip: text; }
+.entrada .marca span::before { content: attr(data-nome); position: absolute; inset: 0; z-index: -1; color: #26304f; -webkit-text-stroke: 11px #26304f; paint-order: stroke fill; text-shadow: 0 4px 0 #26304f; }
+.entrada .sozinha { flex: none; } .entrada .outras { display: flex; gap: 9px; } .entrada .outras .botao { flex: 1; padding: 0 6px; font-size: 15px; }
+
+/* ---- Criar conta e esqueci ---- */
+.entrada .conta .folha, .entrada .esqueci .folha { margin: auto; }
+.entrada .exigencias { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin: 0; padding: 9px 10px; list-style: none; border-radius: 13px; background: #fffaf0b0; box-shadow: inset 0 0 0 1px #b99b6280; }
+.entrada .exigencias li { position: relative; display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13.5px; line-height: 1.15; font-weight: 500; color: #4d566c; } .entrada .exigencias li.ok { color: #1d5a3a; font-weight: 700; }
+.entrada .marca-certa { flex: none; box-sizing: border-box; width: 20px; height: 20px; padding: 3px; border-radius: 50%; color: transparent; box-shadow: inset 0 0 0 2px #8d8674; } .entrada .ok .marca-certa { color: #fffaf0; background: #2d7d51; box-shadow: none; }
+
+/* ---- Alto das telas de personagem ---- */
+.entrada .topo { position: relative; z-index: 1; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 46px; }
+.entrada .topo h1 { order: 1; flex: 1; margin: 0; font-size: 21px; line-height: 1.1; color: #fffaf0; -webkit-text-stroke: 5px #26304f; paint-order: stroke fill; } .entrada .topo .botao { flex: none; order: 2; height: 44px; font-size: 15px; } .entrada .topo .seta { order: 0; width: 44px; padding: 11px; } .entrada .sobra { display: none; }
+.entrada .sortear, .entrada .lixo { display: flex; align-items: center; justify-content: center; gap: 7px; } .entrada :is(.sortear, .lixo) svg { flex: none; width: 23px; height: 23px; color: var(--ardosia); }
+
+/* ---- Escolher ---- */
+.entrada .escolher { gap: 12px; overflow: hidden; }
+.entrada .lugares { flex: 1; min-height: 0; max-height: 620px; margin: 0 -7px; padding: 7px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(146px, 1fr); gap: 10px; }
+.entrada .lugar { min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 5px 4px 8px; border-radius: 17px; background: linear-gradient(#faf4e4, #ece1c8); box-shadow: 0 0 0 1.5px #b99b62, 0 0 0 4px #4b6079; overflow: hidden; }
+.entrada .palco-pequeno { position: relative; flex: 1; min-height: 0; align-self: stretch; margin-bottom: 6px; border-radius: 13px; overflow: hidden; container-type: size; background: linear-gradient(#a9d6ea, #d9ecdf 62%, #a9ca78 62%, #8bb75c); }
+.entrada .lugar .nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; line-height: 1.25; font-weight: 700; } .entrada .lugar .classe { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 1.25; font-weight: 600; letter-spacing: -.2px; color: #465067; }
+.entrada .lugar[aria-pressed="true"] { background: linear-gradient(#fffdf4, #ffeab4); box-shadow: 0 0 0 3px #f2b233, 0 0 0 6px #6d4511, 0 0 16px 6px #ffd76a90; }
+.entrada .grau { position: absolute; left: 5px; bottom: 5px; padding: 2px 7px; border-radius: 8px; font-size: 12px; line-height: 1.3; font-weight: 700; color: #fff6df; background: #34455ce0; }
+.entrada .vago { background: linear-gradient(#f4eedfd9, #e4dac2d9); } .entrada .vago .palco-pequeno { background: #4b607933; box-shadow: inset 0 0 0 2px #4b607955; } .entrada .vago .pedestal { opacity: .4; }
+.entrada .mais { position: absolute; left: 50%; top: 42%; width: 48px; height: 48px; margin: -24px; box-sizing: border-box; padding: 9px; border-radius: 50%; color: #fffaf0; background: linear-gradient(#5f7994, #41566f); box-shadow: 0 0 0 2px #fff6df, 0 0 0 3.5px #b99b62; }
+/* O quadro do boneco tem 128 por 128 e os pés na linha 112: é por essa linha que ele encosta no meio do pedestal. */
+.entrada .boneco { position: absolute; left: 50%; bottom: var(--chao); width: var(--lado) !important; height: var(--lado) !important; margin: 0 0 calc(var(--lado) * -.125) calc(var(--lado) / -2); image-rendering: pixelated; }
+.entrada .pedestal { position: absolute; left: 50%; bottom: calc(var(--chao) - var(--base) * .22); width: var(--base) !important; height: auto !important; margin-left: calc(var(--base) / -2); image-rendering: pixelated; }
+.entrada .palco-pequeno > * { --lado: min(102cqh, 170cqw); --base: min(88cqw, 78cqh); --chao: 13cqh; }
+.entrada .ficha { flex: none; box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 12px 14px 15px; border-radius: 20px; background: linear-gradient(#faf4e4, #ece1c8); box-shadow: 0 0 0 1.5px #b99b62, 0 0 0 5px #4b6079, 0 0 0 6px #f7efdb80; } .entrada .ficha:empty { display: none; }
+.entrada .quem { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .entrada .quem .nomes { order: -1; min-width: 0; } .entrada .quem .nome { font-size: 22px; line-height: 1.15; font-weight: 800; } .entrada .quem .classe { font-size: 15px; color: #465067; } .entrada .quem .nivel { flex: none; padding: 5px 12px; border-radius: 10px; font-size: 15px; color: #fff6df; background: var(--ardosia); }
+.entrada .acoes { display: flex; gap: 11px; } .entrada .acoes .principal { flex: 1; } .entrada .acoes .lixo { height: 52px; font-size: 15px; color: #7c2a1d; } .entrada .lixo svg { color: #97301f !important; }
+.entrada .convite { text-align: center; font-size: 16px; } .entrada .buscando { grid-column: 1 / -1; align-self: center; justify-self: center; padding: 14px 20px; border-radius: 14px; text-align: center; font-size: 16px; background: #faf4e4; box-shadow: 0 0 0 1.5px #b99b62; }
+.entrada .certeza { position: absolute; inset: 0; z-index: 3; display: flex; overflow: hidden auto; box-sizing: border-box; padding: 14px 14px calc(var(--teclado, 0px) + 14px); background: #1d2745b3; } .entrada.com-teclado .certeza { padding-bottom: calc(var(--teclado) + 50px); } .entrada .certeza .folha { margin: auto; align-items: stretch; max-height: none; } .entrada .certeza label { font-size: 15px; -webkit-user-select: text; user-select: text; }
+.entrada .dupla { display: flex; gap: 11px; margin-top: 3px; } .entrada .dupla .botao { flex: 1; }
+
+/* Em tela baixa a folha rola e o botão continua à mão. */
+.entrada:not(.com-teclado) :is(.fecho, .conta .principal) { position: sticky; bottom: 4px; z-index: 1; }
+
+/* ---- Criar personagem ---- */
+.entrada .criar { gap: 0; padding-bottom: calc(max(var(--rb), 6px) + 7px); padding-left: calc(var(--re) + 11px); padding-right: calc(var(--rd) + 11px); }
+.entrada .palco { position: relative; flex: 1 0 150px; max-height: 460px; margin: auto 0; align-self: stretch; container-type: size; touch-action: none; cursor: grab; }
+.entrada .palco > * { --lado: min(112cqh, 100cqw, 400px); --base: calc(var(--lado) * .62); --chao: calc(var(--lado) * .125 + 4px); }
+.entrada .redondo { position: absolute; top: 50%; width: 50px; height: 50px; margin-top: -25px; box-sizing: border-box; padding: 11px; border-radius: 50%; color: var(--ardosia-2); background: linear-gradient(#fffaf0f2, #e9dcbdf2); box-shadow: 0 0 0 1.5px #b99b62, 0 0 0 4px #4b6079c0, 0 3px 9px 3px #26304f33; } .entrada .redondo:active { transform: scale(.93); }
+.entrada .gira-e { left: 6px; } .entrada .gira-d { right: 6px; }
+.entrada .criar .folha { flex: 0 0 auto; gap: 8px; padding: 10px 11px 13px; } .entrada .linha-nome { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 6px 9px; } .entrada .linha-nome .campo { flex: 1 1 130px; } .entrada .linha-nome .falha { font-size: 13px; }
+.entrada .linha-nome .abas { flex: 0 0 158px; align-self: flex-start; margin-top: 23px; padding: 2px; border-radius: 14px; background: #4b607926; } .entrada .linha-nome .aba { height: 44px; padding: 0; } .entrada .aba[aria-pressed="true"] { color: #fff6df; background: linear-gradient(#5f7994, #41566f); box-shadow: 0 0 0 1.5px #b99b62; }
+.entrada .rotulo { font-size: 14px; line-height: 1.2; font-weight: 500; color: var(--ardosia-2); } .entrada .rotulo b { font-weight: 700; color: var(--tinta); }
+.entrada .fecho { display: flex; flex-direction: column; gap: 7px; margin: 0 -8px; padding: 2px 8px 0; background: linear-gradient(#efe5ce00, #efe5ce 5px); }
+.entrada .definitivo { text-align: center; font-size: 13.5px; line-height: 1.25; font-weight: 600; color: #7a3d12; }
+.entrada .cabelos { flex: 0 1 auto; height: 164px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 64px; gap: 8px; margin: 0 -3px; padding: 3px; position: relative; }
+.entrada .mecha { position: relative; overflow: hidden; border-radius: 12px; background: linear-gradient(#fffdf6, #dfe6dc); box-shadow: inset 0 0 0 1px #b99b6299; } .entrada .mecha canvas { position: absolute; left: 50%; top: -7px; width: 150px; height: 150px; margin-left: -75px; image-rendering: pixelated; } /* só a cabeça do quadro */
+.entrada .mecha[aria-pressed="true"] { background: linear-gradient(#fffdf4, #ffe5a0); box-shadow: 0 0 0 3px #c98a1c; } .entrada .mecha[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border-radius: 12px; box-shadow: inset 0 0 0 1.5px #fff6df; }
+.entrada .cores { display: grid; grid-template-columns: repeat(5, 1fr); margin: -4px 0; } .entrada .cor { height: 44px; display: grid; place-items: center; touch-action: manipulation; }
+.entrada .cor i { width: 86%; max-width: 74px; height: 32px; border-radius: 11px; background: radial-gradient(ellipse at 40% 10%, #ffffff80, #fff0 60%), linear-gradient(#0000 55%, #00000038), var(--amostra); box-shadow: 0 0 0 1.5px #6b5a3c; } .entrada .cor[aria-pressed="true"] i { box-shadow: 0 0 0 2.5px #fffaf0, 0 0 0 5.5px #c98a1c; }
+@container entrada (max-width: 380px) { .entrada .criar .topo h1 { font-size: 19px; } }
+@container entrada (max-height: 700px) and (orientation: portrait) { .entrada .cabelos { height: 94px; } }
+@container entrada (max-height: 620px) and (orientation: portrait) { .entrada .marca { padding-top: 0; } .entrada .palco { flex-basis: 112px; } .entrada .lugares { grid-auto-rows: minmax(132px, 1fr); } }
+
+/* Pouca altura, em pé ou deitado: cabelo e cor dividem a linha do nome, e o rótulo "Nome" fica só no campo. */
+@container entrada (max-height: 620px) {
+  .entrada .criar .folha { display: grid; gap: 4px 10px; grid-template: "nome nome" auto "rc rk" auto "cabelos cabelos" minmax(66px, 1fr) "cores cores" auto "fecho fecho" auto / minmax(0, 1fr) auto; }
+  .entrada .linha-nome { grid-area: nome; } .entrada .rotulo { grid-area: rc; min-height: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .entrada .cabelos ~ .rotulo { grid-area: rk; } .entrada .cabelos { grid-area: cabelos; } .entrada .cores { grid-area: cores; } .entrada .fecho { grid-area: fecho; gap: 4px; }
+  .entrada .criar .campo label { display: none; } .entrada .linha-nome .abas { margin-top: 0; }
+}
+@container entrada (max-width: 720px) and (orientation: landscape) { .entrada .criar .topo h1 { visibility: hidden; } .entrada .sortear span:last-child { display: none; } }
+
+/* ---- Deitado: o cenário fica à esquerda e a folha à direita ---- */
+@container entrada (orientation: landscape) {
+  .entrada .tela { padding-left: calc(max(var(--re), 6px) + 12px); padding-right: calc(max(var(--rd), 6px) + 12px); padding-bottom: calc(max(var(--rb), 4px) + 9px); }
+  .entrada .entrar { align-items: flex-end; } .entrada .entrar > * { width: 100%; max-width: 372px; margin: 0; } .entrada .entrar .folha { margin: auto 0; padding: 12px 14px 14px; } .entrada .entrar .marca { flex: none; min-height: 0; padding: 0 0 8px; font-size: 44px; }
+  .entrada .entrar .dados { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-items: start; } .entrada .entrar .dados > :nth-child(n+3) { grid-column: 1 / -1; }
+  .entrada .conta .folha { max-width: 720px; gap: 6px; } .entrada .conta .dados { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; align-items: start; } .entrada .conta .dados > :nth-child(n+5) { grid-column: 1 / -1; } .entrada .exigencias { grid-template-columns: repeat(3, auto); }
+  .entrada .escolher { display: grid; grid-template: 46px minmax(0, 1fr) / minmax(0, 1fr) 250px; gap: 10px 18px; } .entrada .escolher .topo { grid-column: 1 / -1; } .entrada .lugares { max-height: none; grid-auto-rows: minmax(128px, 1fr); gap: 11px; }
+  .entrada .escolher .ficha { align-self: stretch; margin: 4px 0; } .entrada .quem { flex-direction: column; align-items: flex-start; } .entrada .escolher .acoes { flex-direction: column-reverse; } .entrada .escolher .acoes > * { flex: none; }
+  .entrada .criar { display: grid; grid-template: 46px minmax(0, 1fr) / minmax(0, 1fr) min(400px, 54%); gap: 0 16px; } .entrada .criar .topo { grid-area: 1 / 1; } .entrada .criar .palco { grid-area: 2 / 1; min-height: 0; max-height: none; margin: 0; }
+  .entrada .criar .folha { grid-area: 1 / 2 / 3 / 3; align-self: stretch; margin: 0; min-height: 0; padding: 7px 11px 9px; }
+  .entrada .criar .cabelos { height: auto; min-height: 0; } .entrada .criar .principal { height: 44px; }
+  .entrada .dupla { margin-top: 0; }
+}
+/* Teclado aberto deitado: sobra pouca altura, então a tela rola em vez de espremer. */
+@container entrada (orientation: landscape) { .entrada.com-teclado .criar .folha { max-height: none; align-self: start; } .entrada.com-teclado .cabelos { max-height: 100px; } }
+@media (prefers-reduced-motion: reduce) { .entrada .nuvens { animation: none; } }

@@ -80,7 +80,7 @@ export function pensar(b, { jogador, dt, agora, anda, outros = [] }) {
   if (b.estado === 'persegue') {
     const f = folga(b, outros), forca = Math.hypot(f.x, f.z), alcance = l.ficha.alcance, perto = dj <= alcance * 0.92;
     if (agora >= b.plantado && dj > 1e-3) b.rumo = Math.atan2(jogador.x - b.x, jogador.z - b.z);
-    if (dj <= alcance && podeAgir(l, agora)) { b.plantado = agora + GOLPE; b.travado = 0; b.menor = Infinity; return quer({ atacar: true }); }
+    if (dj <= alcance && podeAgir(l, agora)) { b.plantado = agora + (e.chefe ? GOLPE * 2 : GOLPE); b.travado = 0; b.menor = Infinity; return quer({ atacar: true }); }
     if (agora < b.plantado || !(vel > 0)) return quer();
     if (!perto) { // corre para o jogador, abrindo espaço dos vizinhos
       const ux = (jogador.x - b.x) / dj, uz = (jogador.z - b.z) / dj;

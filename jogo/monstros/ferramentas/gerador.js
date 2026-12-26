@@ -40,9 +40,9 @@ function aparar({ w, h, px, pe }) {
 const por = (cx, q, x, y) => cx.putImageData(q.im, x - q.x0, y - q.y0, q.x0, q.y0, q.w, q.h);
 
 // Prova rápida: linhas = [estado, direção], um bicho; devolve png
-window.prova = (id, linhas, cel = 200, chao = 40) => {
+window.prova = (id, linhas, cel = 200, chao = 40, fundo = '#c9cfa4') => {
   const b = BICHOS.find((x) => x.id === id), cv = document.createElement('canvas'); cv.width = cel * 6; cv.height = cel * linhas.length; const cx = cv.getContext('2d'), t = document.createElement('canvas').getContext('2d');
-  cx.fillStyle = '#c9cfa4'; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.fillStyle = fundo; cx.fillRect(0, 0, cv.width, cv.height);
   linhas.forEach(([est, dir], j) => { for (let i = 0; i < ESTADOS[est].quadros; i++) { const q = aparar(quadro(b, est, i, dir)); t.canvas.width = q.w; t.canvas.height = q.h; por(t, q, 0, 0); cx.drawImage(t.canvas, i * cel + cel / 2 + q.ox, (j + 1) * cel - chao + q.oy); } });
   return cv.toDataURL('image/png').slice(22);
 };
@@ -59,7 +59,7 @@ window.gerar = (id) => {
   const png = {}, nomes = [], tam = [];
   folhas.forEach((f, i) => { const n = folhas.length > 1 ? `${id}-${i + 1}` : id, cv = document.createElement('canvas'); cv.width = f.w; cv.height = f.h; cv.getContext('2d').drawImage(f.cx.canvas, 0, 0); png[n] = cv.toDataURL('image/png').slice(22); nomes.push(n); tam.push([f.w, f.h]); });
   const alturaPx = Math.round(Math.max(...quadros.parado[0].map((q) => -q.oy)) / D);
-  const estados = Object.fromEntries(Object.entries(ESTADOS).map(([k, e]) => [k, { ...e, ...(k === 'andando' && { passo: b.passo, ritmo: b.ritmo }) }]));
+  const estados = Object.fromEntries(Object.entries(ESTADOS).map(([k, e]) => [k, { ...e, ...(k === 'andando' && { passo: b.passo, ritmo: b.ritmo }), ...(k === 'ataque' && b.fpsAtaque && { fps: b.fpsAtaque }) }]));
   for (const e in quadros) quadros[e] = quadros[e].map((l) => l.map((q) => q.em));
   return { junta: b.junta || 0, folhas: png, dados: { id, densidade: D, alturaPx, sombra: b.sombra, folhas: nomes, tamanhos: tam, estados, quadros } };
 };
