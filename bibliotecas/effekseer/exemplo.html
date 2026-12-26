@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}</style><script src="./eff/effekseer.min.js"></script><script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script><script type="module">
+import * as THREE from 'three';import {criarCampo} from './mapas/campo/campo.js';import {carregarBonecos} from './personagem/corpo/bonecos.js';
+await new Promise((ok,no)=>effekseer.initRuntime('./eff/effekseer.wasm',ok,no));
+const L=await criarCampo(THREE),r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(400,400);const c=new THREE.Scene();c.background=new THREE.Color('#c6d3d9');c.add(L.grupo);const cam=new THREE.PerspectiveCamera(30,1,1,400);
+const X=40.5,Z=36.5,Y=L.altura(X,Z)+.08,B=await carregarBonecos(THREE),eu=B.criar('aventureiro');c.add(eu.objeto);eu.objeto.position.set(X,Y,Z);
+cam.position.set(X,Y+.9+Math.sin(.87)*20,Z+Math.cos(.87)*20);cam.lookAt(X,Y+.9,Z);cam.updateMatrixWorld();eu.mostrar('parado',0,0);eu.atualizar(.1,cam);
+const e=effekseer.createContext();e.init(r.getContext(),{instanceMaxCount:4000,squareMaxCount:8000});e.setRestorationOfStatesFlag(false);let fx,h;
+window.abre=(u,s)=>new Promise(ok=>{const t=setTimeout(()=>ok('tempo'),8000);h?.stop();e.stopAll();fx=e.loadEffect('./eff/fx/'+u,s,()=>{clearTimeout(t);h=e.play(fx,X,Y,Z);ok('ok')},(m,p)=>{clearTimeout(t);ok('erro '+m+' '+p)})});
+window.anda=(n)=>{e.update(n)};window.foto=()=>{r.render(c,cam);e.setProjectionMatrix(cam.projectionMatrix.elements);e.setCameraMatrix(cam.matrixWorldInverse.elements);e.draw();r.resetState();return r.domElement.toDataURL('image/jpeg',.88)};window.ok=1;
+</script>

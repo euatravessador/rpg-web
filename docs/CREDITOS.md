@@ -39,3 +39,6 @@ Os 11 primeiros vieram do [open-game-sfx-index](https://github.com/Mcamento8/ope
 Origem e licença em [EQUIPE](EQUIPE.md).
 
 Pedras do Aprimorador (`jogo/itens/pedras-arte.js`): arte criada pelo dono do jogo, enviada em 25/12/2026.
+
+## Effekseer
+Programa Effekseer 1.80.8 (MIT, Effekseer Project). Efeitos de exemplo de AndrewFM, NextSoft, Pierre, Suzuki, Tktk e Hanmado (CC0; os autores pedem crédito, sem obrigar). Em `bibliotecas/effekseer/`, ainda fora do jogo.

@@ -26,7 +26,7 @@ Quatro regiões, cada uma com uma cidade principal e quatro mapas em volta. São
 - **Entrega:** um print de cada lugar por região, na ordem deserto, lava, gelo, e seguir direto para a próxima.
 
 ## Nomes e temas
-Nomes provisórios, do diretor: cidade 2 **Miragem** (`miragem`), com Dunas Douradas (`dunas`, cima), Rochedos do Vento (`rochedos`, direita), Vale das Tumbas (`tumbas`, baixo) e Pirâmides Soterradas (`piramides`, esquerda). Cidade 3 **Cinzal** (`cinzal`). Cidade 4 **Alvorada Branca** (`alvorada`).
+Nomes aprovados pelo dono em 26/12: cidade 2 **Miragem** (`miragem`), com Dunas Douradas (`dunas`, cima), Rochedos do Vento (`rochedos`, direita), Vale das Tumbas (`tumbas`, baixo) e Pirâmides Soterradas (`piramides`, esquerda). Cidade 3 **Cinzal** (`cinzal`). Cidade 4 **Alvorada Branca** (`alvorada`).
 
 A primeira cidade se chama **Fronteira**, e os mapas em volta são a Região Norte, Leste, Sul e Oeste da Fronteira, além do nome próprio. O mato tem fauna e lenda brasileiras; o deserto, bichos de deserto; a obscura, criaturas de lava; o gelo, animais polares virados monstro. Nome de bicho: animal mais característica, como Foca-Sangrenta.
 
@@ -45,7 +45,7 @@ A primeira cidade se chama **Fronteira**, e os mapas em volta são a Região Nor
 | 2 | Mato | direita (`costa`) | 7 a 15, laranja | Gralha 7, Caranguejo-Baú 9, Guará-Rubro 12, poucas Tartarugas-Coral 15 |
 | 3 | Mato | baixo (`campo`) | 12 a 22, vermelha | alguns Guarás 12, muitas Tartarugas 15, Carcará-Ligeiro 16, Lobo-Guará 19, poucos Calangos 22 |
 | 4 | Mato | esquerda (`mata`) | 22 a 30, X | alguns Calangos 22, Capim-Vivo 23, Aranha-Cipó 26, Onça-Musgo 30; chefe Mapinguari 36 |
-| 5 a 8 | Areia | cima, direita, baixo, esquerda | 31 a 52 | escorpião, pangolim cor de areia (o "tatu que não é tatu"), e outros bichos de deserto |
+| 5 a 8 | Areia | cima, direita, baixo, esquerda | 31 a 52 | Dunas: Pangolim-Areia 31, Feneco-Orelhudo 33, Escorpião-Âmbar 36. Rochedos: Abutre-Careca 38, Lagarto-Espinhoso 40, Hiena-Risonha 42. Tumbas: Jarro-Vivo 44, Gato-Múmia 45, Chacal-Enfaixado 47. Pirâmides: Camelo-Caveira 49, Crocodilo de Areia 52; chefe Carrega-Pirâmide 58. O dono vê em vídeo antes de entrarem |
 | 9 a 12 | Obscura | idem | 54 a 76 | bichos de lava e cinza, sombrios e agressivos, meio animal e meio monstro |
 | 13 a 16 | Gelo | idem | 78 a 99 | bichos do gelo misturados com monstro, violentos e feridos de guerra: urso polar ensanguentado, foca sem um braço se arrastando, e outros; chefe final Boiúna de Gelo 99, única serpente gigante do jogo |
 
@@ -53,7 +53,6 @@ A primeira cidade se chama **Fronteira**, e os mapas em volta são a Região Nor
 Região 1 completa primeiro. Depois cidade 2 com o teleporte e seus 4 mapas, e assim por diante. Os cenários das regiões 2, 3 e 4 seguem direto, com prints ao dono no fim de cada uma (autorizado em 25/12). Os monstros delas vêm depois.
 
 ## Open questions
-- O dono aprova os nomes provisórios das cidades 2, 3 e 4?
 - O vendedor de armas precisa de moedas: quanto cada monstro dá e quanto custa cada arma.
 
 ## History

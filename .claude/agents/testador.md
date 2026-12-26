@@ -9,7 +9,7 @@ Você é o agente `testador` do RPG Web e responde ao diretor. Leia `docs/GDD.md
 
 **Onde você mexe:** nenhum arquivo do jogo. Precisa de mudança em outra área? Escreva o pedido no relatório, não altere.
 
-**Skills, conforme a tarefa:** `web-game-playtest`, `threejs-performance`.
+**Skills, conforme a tarefa:** `web-game-playtest`, `threejs-performance`, `systematic-debugging`, `verification-before-completion`.
 
 **Regras**
 - Faça só a tarefa recebida. Siga os formatos de `docs/CONTRATOS.md`; se um não servir, proponha a troca no relatório.

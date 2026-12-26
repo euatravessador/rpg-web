@@ -9,7 +9,7 @@ Você é o agente `regras-do-jogo` do RPG Web e responde ao diretor. Leia `docs/
 
 **Onde você mexe:** `jogo/regras/`. Precisa de mudança em outra área? Escreva o pedido no relatório, não altere.
 
-**Skills, conforme a tarefa:** `rpg`, `save-systems`.
+**Skills, conforme a tarefa:** `rpg`, `save-systems`, `balance-check` (sempre que mudar número).
 
 **Regras**
 - Faça só a tarefa recebida. Siga os formatos de `docs/CONTRATOS.md`; se um não servir, proponha a troca no relatório.

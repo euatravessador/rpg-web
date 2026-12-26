@@ -20,14 +20,14 @@ Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo a
 - Dano dado em branco, crítico maior e laranja, dano recebido sempre vermelho. Agilidade acelera ataque, magia e andar.
 
 ## Falta o dono responder
-1. Aprova a tabela de dano e o que cada atributo faz? ([níveis](features/niveis-e-atributos/design.md))
-2. Aprova os cenários e os nomes das cidades 2, 3 e 4? (prints enviados em 25 e 26/12)
+1. Aprova o equilíbrio final das classes e dos chefes? ([níveis](features/niveis-e-atributos/design.md))
+2. Aprova os 12 monstros do deserto e quais efeitos do Effekseer usar? (vídeos)
 3. O jogo vai se chamar Shamangnarok? O dinheiro vai se chamar pataca?
 4. Conta e login por Firebase ou Supabase, no nome dele?
 
 ## Próximo passo
 - **Tarefa 22 parada no meio.** As regras (`jogo/regras/`) estão prontas e testadas em `teste.mjs`. As telas (`jogo/interface/`) foram interrompidas pelo dono: mochila em abas, loja, bancada e uso automático estão escritos, mas ninguém conferiu. Só retomar se ele pedir. Falta depois ligar tudo em `jogo/nucleo/` (`sortearQuedas`, nível do monstro em `ganharXp`, `usarAutomatico`).
-- Skill mais forte passa do combinado a partir do nível 50 (10.500 no 99, alvo 6.000).
+- Dano aprovado em 26/12: golpe 2.435 no 99, skills em média 5 a 7 mil. Monstro e chefe dos últimos mapas nunca caem na hora. Agilidade acelera golpe, magia e recarga. As 6 classes equilibradas.
 - Depois: monstros da região 2 (`covas` com `especie: null` nos 12 mapas novos) e bichinhos no jogo.
 
 ## Página do jogo

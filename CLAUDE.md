@@ -5,7 +5,7 @@ Jogo RPG que roda no navegador. O dono trabalha só pelo celular: fale em portug
 - Para qualquer tarefa do jogo, carregue primeiro a skill `router` e siga a skill que ela indicar.
 - Código e arquivos do jogo ficam em `jogo/`. Ideias e decisões ficam em `docs/`.
 - Skills ativas: `.claude/skills/`. Skills de outras engines (Godot, Unity, Unreal, Roblox etc.): `biblioteca-skills/`, só para consulta.
-- Material pronto em `bibliotecas/`: efeitos visuais (`pixelfx`) e sons (`sons`). Não edite lá; copie para `jogo/` só o que usar. Créditos em `docs/CREDITOS.md`.
+- Material pronto em `bibliotecas/`: efeitos visuais (`pixelfx`, `effekseer`) e sons (`sons`). Não edite lá; copie para `jogo/` só o que usar. Créditos em `docs/CREDITOS.md`.
 - Ao começar uma conversa, leia `docs/CONTINUAR.md`; ao fim de cada rodada, atualize-o.
 - Salve cada avanço no GitHub com commit.
 - O plano está em `docs/GDD.md`. Não comece uma etapa sem o dono aprovar a anterior.
