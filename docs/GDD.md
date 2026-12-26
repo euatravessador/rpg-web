@@ -42,6 +42,7 @@ caçar → ganhar XP e itens → distribuir pontos → evoluir arma → mapa mai
 | Bichinhos | designed | depois da região 2 | um companheiro por classe, de +0 a +15 | [design](features/bichinhos/design.md) |
 | Itens, dinheiro e quedas | designed | MVP | 44 itens úteis, uso automático, bancada, loja | [design](features/itens/design.md) |
 | Conta e personagem | designed | MVP | login, nome, cabelo e progresso salvo | [design](features/conta-e-personagem/design.md) |
+| Tela e ajustes | designed | MVP | mochila, skills e personagem na borda; som e gráficos no menu | [design](features/tela-e-ajustes/design.md) |
 | Itens, mochila e loja | idea | MVP | equipar, vender, comprar poções | — |
 | Visual | idea | depois | chapéus, asas, capas, roupas e cores | — |
 | Cartas | idea | depois | monstro solta carta que encaixa no equipamento | — |

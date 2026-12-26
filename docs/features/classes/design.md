@@ -13,6 +13,27 @@ Todo mundo começa igual: o mesmo boneco, só com a espada e a pancada simples. 
 6. **Cada classe tem 8 skills de três tipos:** dano, vantagem própria (cura, proteção, velocidade) e enfraquecimento do inimigo. Vantagem forte dura de 9 a 19 segundos e leva de 28 a 79 para voltar.
 7. Skill em área acerta até 4 monstros, salvo quando a tabela diz outra coisa.
 
+## Evolução de classe e pontos de skill (pedido do dono em 26/12)
+Vale no lugar do que as outras partes deste documento dizem sobre o nível em que as skills abrem.
+
+1. **Primeira classe no nível 10,** com o **Mestre das Classes** (Mestre Tibério), que fica em toda cidade. O jogo avisa quando dá para ir. Não se escolhe mais pelo menu.
+2. Ao escolher, **7 das 8 skills abrem de uma vez**, no nível 1 de skill.
+3. **Classe avançada no nível 70,** com o mesmo Mestre: é a continuação da classe, com nome novo. Abre 2 skills: a mais forte de antes, que fica guardada até lá, e uma **nova, a mais bonita e mais forte da classe**.
+4. **Cada skill vai do nível 1 ao 10.** Subir aumenta o dano, a cura, a duração ou o efeito. A tela mostra o que muda antes de gastar.
+5. **Pontos de skill: 81 no total,** o bastante para deixar as 9 skills no 10 ao chegar no 99. Vêm mais devagar no começo e mais rápido no fim, quando cada nível demora: 1 a cada 2 níveis do 11 ao 40 (15), 1 por nível do 41 ao 70 (30), e 36 do 71 ao 99.
+6. Com tudo no máximo no 99 valem os danos já aprovados: skills entre 5 e 7 mil. A nova passa um pouco disso e tem recarga longa.
+
+| Classe | Avançada | Skill guardada para o 70 | Skill nova | O que se vê |
+|---|---|---|---|---|
+| Espadeiro | **Marechal** | Racha-Chão | `sentenca-do-rei` Sentença do Rei | espada gigante de luz cai do céu, crava no chão e racha tudo em volta |
+| Feiticeiro | **Arquimago** | Queda do Céu | `quatro-elementos` Quatro Elementos | fogo, gelo, pedra e raio giram juntos sobre o alvo e desabam |
+| Pistoleiro | **Xerife** | Boca de Canhão | `navio-fantasma` Navio Fantasma | navio transparente surge da névoa e dispara uma salva de canhões |
+| Arqueiro | **Sentinela** | Flecha-Furacão | `ipe-gigante` Ipê Gigante | a flecha crava, um ipê enorme brota e solta um redemoinho de folhas verdes e laranja |
+| Socador | **Titã** | Mil Murros | `punho-da-montanha` Punho da Montanha | punho colossal de pedra sobe do chão e esmaga |
+| Lâmina | **Espectro** | Dança do Vulto | `noite-sem-lua` Noite Sem Lua | o chão escurece e dezenas de lâminas de sombra cortam de todos os lados |
+
+O visual segue os poderes antigos, aprovados: pixel, cores opacas, no tom do mapa.
+
 ## Classes
 Nomes escolhidos pelo dono em 25/12/2026. O `id` é interno, o jogador nunca vê.
 
@@ -123,10 +144,11 @@ As exceções aceitas por enquanto estão em `ACEITAS`, em `equilibrio.mjs`.
 O brilho de +5 a +15 vale para todas: ver [evolução de arma](../evolucao-de-arma/design.md).
 
 ## Open questions
-- Segunda troca de classe, mais forte, como no Ragnarok: em que nível.
+- O dono aprova os nomes das classes avançadas e das 6 skills novas?
 
 ## History
 - 2026-12-25: criado a partir do pedido do dono.
 - 2026-12-25: mais 10 skills de vantagem e enfraquecimento, a pedido do dono; são 48.
 - 2026-12-25: nomes das classes trocados pela lista do dono.
 - 2026-12-26: dano das skills entre 5 e 7 mil no nível 99 e classes equilibradas contra monstro e em duelo, a pedido do dono. Vendaval e Flecha-Raiz abrem no 30, Passo de Brisa no 33.
+- 2026-12-26: primeira classe no 10, avançada no 70 com 2 skills, nível e pontos de skill, Mestre das Classes nas cidades.

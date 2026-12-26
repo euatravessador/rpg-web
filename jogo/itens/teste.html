@@ -1,10 +1,14 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teste dos itens</title>
+<!-- .r: 11,3% da largura = 44 px num celular de 390 -->
 <style>body{margin:0;background:#f3ead6;color:#33405a;font:600 min(2.7vw,29px)/1.1 system-ui,sans-serif}h2{margin:0;padding:.3em .6em;background:#3a4a66;color:#fff;font-size:1.25em}
-.f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 0}.f div{text-align:center;padding:4px 4px 12px}canvas{image-rendering:pixelated;display:block;margin:0 auto 6px;width:17.8vw}.p canvas{width:44px;display:inline-block;margin:3px}</style>
+.f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 0}.f div{text-align:center;padding:4px 4px 12px}canvas{image-rendering:pixelated;display:block;margin:0 auto 6px;width:17.8vw}.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;padding:14px 10px;font-weight:500;font-size:.86em}.g>div{text-align:center;line-height:1.25}.g canvas{width:23.7vw}.g b{display:block;font-size:1.2em;margin-bottom:.2em}.g em{display:block;font-style:normal;font-weight:700;color:#8a5a2c;margin-top:.2em}.r{text-align:center;padding:12px 0}.p.r canvas{width:11.3vw}.p canvas{width:44px;display:inline-block;margin:3px}</style>
 <body><script type="module">
-import { ITENS, TIPOS, icone } from './itens.js'; // ?p mostra em 44 px, como na mochila
-const t0 = performance.now(), p = new URLSearchParams(location.search).has('p');
-if (p) { const d = document.createElement('div'); d.className = 'p'; for (const i of ITENS) d.append(icone(i.id, 44)); document.body.append(d); }
-else for (const t in TIPOS) { const f = document.createElement('div'); f.className = 'f'; for (const i of ITENS.filter((i) => i.tipo === t)) { const d = document.createElement('div'); d.append(icone(i.id, 64), i.nome); d.title = i.descricao; f.append(d); } document.body.insertAdjacentHTML('beforeend', `<h2>${TIPOS[t]}</h2>`); document.body.append(f); }
+import { ITENS, TIPOS, REGIOES, icone } from './itens.js'; // ?p: todos em 44 px, como na mochila. ?regiao=areia: ampliados e em tamanho real, com o uso
+import { RECEITAS } from '../regras/itens.js';
+const t0 = performance.now(), op = new URLSearchParams(location.search), novo = (tag, classe, ...dentro) => { const e = document.createElement(tag); e.className = classe; e.append(...dentro); return e; }, quadro = (titulo, lista) => { const f = novo('div', 'f', ...lista.map((i) => novo('div', '', icone(i.id, 64), i.nome))); document.body.append(novo('h2', '', titulo), f); };
+if (op.has('p')) document.body.append(novo('div', 'p', ...ITENS.map((i) => icone(i.id, 44))));
+else if (op.has('regiao')) { const meus = ITENS.filter((i) => i.regiao === op.get('regiao')), nome = (id) => ITENS.find((i) => i.id === id).nome;
+  document.body.append(novo('h2', '', REGIOES[op.get('regiao')]), novo('div', 'g', ...meus.map((i) => { const usos = Object.values(RECEITAS).filter((r) => r.gasta[i.id]).map((r) => `Faz: ${nome(r.faz)}`); return novo('div', '', icone(i.id, 64), novo('b', '', i.nome), i.descricao, novo('em', '', usos.join('; '))); })), novo('h2', '', 'Tamanho na mochila'), novo('div', 'p r', ...meus.map((i) => icone(i.id, 44)))); }
+else for (const t in TIPOS) { const l = ITENS.filter((i) => i.tipo === t); if (t === 'material') for (const r in REGIOES) quadro(REGIOES[r], l.filter((i) => i.regiao === r)); else quadro(TIPOS[t], l); }
 console.log(ITENS.length, 'itens em', Math.round(performance.now() - t0), 'ms', new Set(ITENS.map((i) => i.id)).size); window.ok = 1;
 </script></body></html>

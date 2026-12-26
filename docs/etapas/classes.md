@@ -51,6 +51,12 @@ Pedido do dono em 25/12/2026. Plano em [classes](../features/classes/design.md).
 | 36 | Ligar criação, aparência e vários personagens no jogo | integrador | 32, 33, 35 | cria, joga, sai e volta | pronta |
 | 37 | Conta de verdade (Firebase) e hospedagem | integrador | o dono criar o projeto | entra de outro aparelho | a fazer |
 | 38 | Monstros do deserto nos 4 mapas e itens caindo | integrador | 31 | lutar com todos, apanhar e salvar | fazendo |
-| 39 | Desenho dos 12 materiais do deserto | armas | 31 | mesmo estilo dos 44 | fazendo |
+| 39 | Desenho dos 12 materiais do deserto | armas | 31 | mesmo estilo dos 44 | pronta |
 | 40 | Terminar mochila, atalhos com poção, automático, loja, bancada e atributos | interface | nada | toque no iPhone | fazendo |
 | 41 | Ligar as telas, a loja e a bancada nas 4 cidades | integrador | 38, 39, 40 | comprar, vender, fabricar, usar | a fazer |
+| 42 | Classe no 10, avançada no 70, nível e pontos de skill, equilíbrio refeito | regras-do-jogo | nada | metas de luta e duelo, 81 pontos no 99 | fazendo |
+| 43 | 6 skills novas, uma por classe avançada | poderes | nada | estilo antigo, a mais bonita de cada classe | fazendo |
+| 44 | Mestre das Classes, nas 4 roupas | roupas-e-asas | nada | rosto novo, reconhecível de longe | fazendo |
+| 45 | Botões na borda direita, tela de skills, tela do Mestre e configurações | interface | 42 | toque no iPhone, em pé e deitado | fazendo |
+| 46 | Ligar tudo: Mestre nas cidades, pontos, skills novas, som e gráficos | integrador | 38 a 45 | do nível 1 ao 99 sem erro | a fazer |
+| 47 | Sons do jogo: bichos, ambiente, golpes, magias e música | sons | 46 | cada categoria no seu volume | a fazer |
