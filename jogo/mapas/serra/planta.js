@@ -5,7 +5,7 @@ export const LAGO = { x: 48, z: 35, rx: 12, rz: 7.5 };
 const naAgua = (x, z) => (Math.hypot((x - LAGO.x) / LAGO.rx, (z - LAGO.z) / LAGO.rz) - 1) * 8 + (ruido(x / 3, z / 3) - 0.5) * 2;
 
 export default criarPlanta({
-  id: 'serra', nome: 'Serra dos Pinhões', lado: 'sul', placa: [38.5, 8.5], placaCidade: [38.5, 5.5], muro: 6, muroL: 48, VOLTA: { x: 38, z: 3 }, semente: 5519, naAgua, borda: 1.7, mata: 0.24,
+  id: 'serra', nome: 'Serra dos Pinhões', lado: 'sul', vagas: [[38, 8], [38, 5]], muro: 6, muroL: 48, VOLTA: { x: 38, z: 3 }, semente: 5519, naAgua, borda: 1.7, mata: 0.24,
   base: { tom: [0.9, 1.06, 0.92], terra: 0.04, capim: [1, 0.38] }, arvores: ['araucaria', 'araucaria', 'pinheirinho', 'penedo'], miudos: ['pedrinha', 'pinhao', 'arbusto', 'florido'], arvoredo: [0.18, 0.045],
   ZONAS: [
     { id: 'pinhal', nome: 'Pinhal', x: 25, z: 60, rx: 24, rz: 15, tom: [0.8, 0.98, 0.78], terra: 0.1, capim: [1, 0.42], flor: 0.66, arvores: ['araucaria', 'araucaria', 'pinheirinho', 'esguia'], marcos: [['araucaria', 14, 0.45, 2.8], ['toca', 4, 0.8, 4]] },

@@ -4,7 +4,7 @@ import * as Tex from './texturas.js';
 import { grama } from '../capital/texturas.js';
 import { criarPredios, C, lin, mist, vezes, NEVE, PEDRA, MADEIRA, LISO, LUZ } from './predios.js';
 import { criarPortal } from '../portal.js';
-import { criarPlaca } from '../comum/placas.js';
+import { criarPlaca } from '../placa.js';
 
 export async function criarAlvorada(THREE) {
   const grupo = new THREE.Group(), tempo = { value: 0 }, rnd = P.sorteio(77), A = criarPredios(THREE);
@@ -43,7 +43,7 @@ export async function criarAlvorada(THREE) {
       if (deitado) { trecho(`alto:muro-${g.nome}-0`, a + 2, g.z, g.x - 6, g.z); trecho(`alto:muro-${g.nome}-1`, g.x + 6, g.z, fim, g.z); } else { trecho(`alto:muro-${g.nome}-0`, g.x, a + 2, g.x, g.z - 6); trecho(`alto:muro-${g.nome}-1`, g.x, g.z + 6, g.x, fim); }
       for (const s of [-1, 1]) torre(id, g.x + (deitado ? s * 4.5 : 0), g.z + (deitado ? 0 : s * 4.5), 3.7, 4.9, g.r);
       em(id, g.x, 0, g.z, g.r, () => { // toras, escudo e duas presas gigantes cruzadas sobre a passagem
-        for (const y of [4.1, 4.6]) for (const q of [-0.6, 0.6]) vara([-3, y, q], [3, y, q], 0.27, C.madeira[1], MADEIRA, 7); bloco(0, 4.8, 0, 6, 0.36, 2.1, (p, y) => neve(0, y * 2), NEVE, 0.16, 0.08); pingentes(-2.4, 2.4, 3.95, 0.86, 1); pingentes(-2.4, 2.4, 3.95, -0.86, 4);
+        for (const y of [4.1, 4.6]) for (const q of [-0.6, 0.6]) vara([-3, y, q], [3, y, q], 0.27, C.madeira[1], MADEIRA, 7); if (!deitado) caixa(0, 4.4, -1.25, 0.22, 2.2, 0.55, C.madeira[1], MADEIRA); /* sustenta o braço da placa */ bloco(0, 4.8, 0, 6, 0.36, 2.1, (p, y) => neve(0, y * 2), NEVE, 0.16, 0.08); pingentes(-2.4, 2.4, 3.95, 0.86, 1); pingentes(-2.4, 2.4, 3.95, -0.86, 4);
         for (const f of [0, S]) local(0, 0, 0, f, () => { for (const s of [-1, 1]) { let p = [s * 2.5, 0.1, 1.5]; for (let k = 1; k <= 7; k++) { const t = k / 7, q = [s * (2.5 + 0.75 * Math.sin(t * 3) - 3.1 * t * t), 0.1 + 6.1 * Math.sin(t * 1.62), 1.5 + 0.25 * t]; vara(p, q, 0.3 * (1.04 - t * 0.86), mist(C.pele[3], C.osso, t * 2), LISO, 7, 0.88); p = q; } } forma(tubo(12), matriz(0, 4.45, 1, 0, 0.6, 0.14, 0.6, S / 2), C.azul, LISO); forma(tubo(12), matriz(0, 4.45, 1.05, 0, 0.42, 0.14, 0.42, S / 2), C.neve, LISO); for (let k = 0; k < 3; k++) forma(chapa, matriz(0, 4.45, 1.2, 0, 0.62, 0.09, 1, 0, k * S / 3), C.azul, LISO); });
         for (const s of [-1, 1]) local(s * 2.45, 0, 1, s * 1.2, () => { bloco(-s * 1.05, 0, 0, 2.1, 3.5, 0.2, C.madeira[0], MADEIRA, 0.03); for (const h of [0.5, 1.7, 2.9]) caixa(-s * 1.05, h, 0, 2.14, 0.2, 0.28, C.ferro, LISO); });
       });
@@ -259,7 +259,7 @@ export async function criarAlvorada(THREE) {
 
   // ---- Portais, placas e luz ----
   const luzes = P.portais.map((p) => { const l = criarPortal(THREE, p.x + 0.5, P.altura(p.x + 0.5, p.z + 0.5) + 0.06, p.z + 0.5); grupo.add(l.objeto); return l; });
-  for (const p of P.PLACAS) { const m = criarPlaca(THREE, p.id, p.x + 0.5, P.altura(p.x + 0.5, p.z + 0.5), p.z + 0.5); grupo.add(m); obstrui.push(m); }
+  P.PORTOES.forEach((g, i) => { /* portões de lado: mais alto, para a torre não tapar a placa nem a placa tapar o guarda */ const m = criarPlaca(THREE, P.portais[i].para, g.x, P.altura(g.x, g.z) + (i % 2 ? 6.5 : 4.2), g.z, { r: g.r, meia: 1.4, braco: i % 2 ? 0.45 : 0 }); grupo.add(m); obstrui.push(m); });
   grupo.add(new THREE.HemisphereLight(0xe3ecfa, 0xa9b8d2, 2.15));
   const sol = new THREE.DirectionalLight(0xfff0da, 1.6);
   sol.position.set(40 - 42, 70, 40 + 34); sol.target.position.set(40, 0, 40); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.intensity = 0.66;

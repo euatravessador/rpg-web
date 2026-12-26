@@ -180,8 +180,8 @@ for (const [t, x, z] of [['cocho', 20, 61], ['feno', 21, 58], ['feno', 15, 62.6]
 for (const [x, z] of [[20, 35], [26, 34.6], [11, 35], [25, 35], [68, 35.6 - 8], [49, 71], [46, 71], [70, 65], [70, 63], [52, 23.6], [35, 66], [28, 57], [64, 40], [57, 52]]) miudo('palmeira', x, z);
 // lampiões ao longo das ruas
 for (const [x, z] of [[27, 16], [34, 21], [45, 16], [50, 21], [59, 21], [69, 21], [9, 21], [19, 21], [28, 44], [21, 49], [24, 49], [28, 53], [34, 61], [29, 66], [34, 70], [57, 40], [64, 50], [59, 61], [46, 65], [64, 65], [14, 35], [60, 40]]) miudo('lampiao', x, z, { r: 0 });
-export const PLACAS = [['dunas', 36, 13], ['dunas', 35, 0], ['rochedos', 68, 34], ['rochedos', 77, 34], ['tumbas', 33, 65], ['tumbas', 28, 78], ['piramides', 12, 44], ['piramides', 2, 44]].map(([id, x, z]) => ({ id, x, z }));
-for (const p of PLACAS) marca(emVolta(p.x + 0.5, p.z + 0.5, 0.5), 2);
+const VAGAS = [[36, 13], [35, 0], [68, 34], [77, 34], [33, 65], [28, 78], [12, 44], [2, 44]].map(([x, z]) => ({ x, z })); // chão sem casa nem enfeite perto dos portões
+for (const p of VAGAS) marca(emVolta(p.x + 0.5, p.z + 0.5, 0.5), 2);
 export const portais = [ // chega: onde se nasce no mapa de fora. volta: onde nasce, na cidade, quem vem de lá
   { x: 38, z: 1, para: 'dunas', chega: { x: 40, z: 73 }, volta: { x: 38, z: 3 } }, { x: 78, z: 37, para: 'rochedos', chega: { x: 6, z: 40 }, volta: { x: 75, z: 37 } },
   { x: 31, z: 78, para: 'tumbas', chega: { x: 40, z: 6 }, volta: { x: 31, z: 75 } }, { x: 1, z: 46, para: 'piramides', chega: { x: 73, z: 40 }, volta: { x: 4, z: 46 } },
@@ -205,6 +205,7 @@ for (let z = -MARGEM; z < TAM + MARGEM; z += 4.4) for (let x = -MARGEM; x < TAM 
 
 // ---- Onde pisa ----
 const passa = new Uint8Array(TAM * TAM);
+for (const p of VAGAS) marca(emVolta(p.x + 0.5, p.z + 0.5, 0.5), 0);
 for (let z = 0; z < TAM; z++) for (let x = 0; x < TAM; x++) {
   const cx = x + 0.5, cz = z + 0.5, f = fora(cx, cz), rampa = BECOS.find((b) => cx > b.x0 && cx < b.x1 && cz > b.z0 && cz < b.z1);
   let ok = true, cheio = 0;

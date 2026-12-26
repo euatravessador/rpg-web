@@ -1,10 +1,11 @@
 # Continuar daqui
 
-Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo ao fim de cada rodada e apaga o que já passou. **Atualizado:** 25/12/2026, 17h.
+Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo ao fim de cada rodada e apaga o que já passou. **Atualizado:** 26/12/2026, 1h40.
 
 ## Onde estamos
 - Ramo `etapa/classes`, que inclui `etapa/m1`. Nada disso foi para o `main`.
 - **No jogo e na página do dono:** cidade Fronteira com 4 saídas, 4 mapas da região 1 com placas, 13 monstros (chefe Mapinguari), luta, 6 classes, 48 skills, 30 armas, atributos, mochila, pedras, Aprimorador, guia da praça, Modo teste, progresso salvo no aparelho.
+- **Regiões 2, 3 e 4 no jogo, ainda sem monstros:** cidades Miragem, Cinzal e Alvorada Branca, 12 mapas, moradores com roupa do lugar, viagem com Aurora. Uma linha por região em `jogo/nucleo/regioes.js`.
 - **Desenhado e fora do jogo:** 44 itens (`jogo/itens/`), esboço dos 6 bichinhos em 3 formas (`jogo/bichinhos/`), Boiúna de Gelo.
 - Tarefas: [etapas/classes.md](etapas/classes.md). Mundo: [regiões](features/regioes/design.md). [Itens](features/itens/design.md). [Bichinhos](features/bichinhos/design.md).
 
@@ -20,14 +21,14 @@ Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo a
 
 ## Falta o dono responder
 1. Aprova a tabela de dano e o que cada atributo faz? ([níveis](features/niveis-e-atributos/design.md))
-2. Aprova a ambientação do deserto, da lava e do gelo? Esboços em `docs/esbocos/regioes/`.
+2. Aprova os cenários e os nomes das cidades 2, 3 e 4? (prints enviados em 25 e 26/12)
 3. O jogo vai se chamar Shamangnarok? O dinheiro vai se chamar pataca?
 4. Conta e login por Firebase ou Supabase, no nome dele?
 
 ## Próximo passo
 - **Tarefa 22 parada no meio.** As regras (`jogo/regras/`) estão prontas e testadas em `teste.mjs`. As telas (`jogo/interface/`) foram interrompidas pelo dono: mochila em abas, loja, bancada e uso automático estão escritos, mas ninguém conferiu. Só retomar se ele pedir. Falta depois ligar tudo em `jogo/nucleo/` (`sortearQuedas`, nível do monstro em `ganharXp`, `usarAutomatico`).
 - Skill mais forte passa do combinado a partir do nível 50 (10.500 no 99, alvo 6.000).
-- Depois: região 2 completa e bichinhos no jogo.
+- Depois: monstros da região 2 (`covas` com `especie: null` nos 12 mapas novos) e bichinhos no jogo.
 
 ## Página do jogo
 Gerar com `ferramentas/publicar.mjs` e atualizar o artefato "RPG Web" que já existe, sem criar outro: `09337479-b789-42a9-a498-728d7b4bcb27`.

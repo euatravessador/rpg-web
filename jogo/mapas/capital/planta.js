@@ -83,11 +83,11 @@ export function beiraDaRua(x, z) {
 
 // ---- Muralha: seis cantos, portões fora do meio ----
 const CANTOS = [[17, 7], [73, 7], [73, 60], [60, 73], [7, 73], [7, 17]];
-const PORTOES = [
-  { nome: 'Portão Norte', x: 38, z: 7, lado: 0 },
-  { nome: 'Portão Leste', x: 73, z: 37, lado: 1 },
-  { nome: 'Portão Sul', x: 31, z: 73, lado: 3 },
-  { nome: 'Portão Oeste', x: 7, z: 46.5, lado: 4 },
+export const PORTOES = [
+  { nome: 'Portão Norte', x: 38, z: 7, lado: 0, r: Math.PI, para: 'serra' },
+  { nome: 'Portão Leste', x: 73, z: 37, lado: 1, r: Math.PI / 2, para: 'costa' },
+  { nome: 'Portão Sul', x: 31, z: 73, lado: 3, r: 0, para: 'campo' },
+  { nome: 'Portão Oeste', x: 7, z: 46.5, lado: 4, r: -Math.PI / 2, para: 'mata' },
 ];
 export const MURO = { cantos: CANTOS, portoes: PORTOES, vao: 2.15 };
 export function distMuro(x, z) {
@@ -348,9 +348,6 @@ export function busca(x, z) {
   }
   return d;
 }
-// Placas de aviso, uma por dentro e outra por fora de cada portão. Cada uma ocupa o seu quadradinho.
-export const PLACAS = [['serra', 40, 11], ['serra', 36, 0], ['costa', 67, 35], ['costa', 76, 35], ['campo', 32, 64], ['campo', 28, 78], ['mata', 13, 44], ['mata', 3, 44]].map(([id, x, z]) => ({ id, x, z }));
-for (const p of PLACAS) passa[p.z * TAM + p.x] = 0;
 { // cantinho isolado vira bloqueado: tudo em que se pisa é alcançável
   const d = busca(inicio.x, inicio.z);
   for (let k = 0; k < d.length; k++) if (d[k] < 0) passa[k] = 0;

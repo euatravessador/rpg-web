@@ -26,12 +26,13 @@ Pedido do dono em 25/12/2026. Plano em [classes](../features/classes/design.md).
 | 20 | Esboço dos 6 bichinhos em 3 formas | monstros | nada | o dono aprova | pronta, aprovada |
 | 21 | Desenho dos 44 itens | armas | nada | o dono aprova | pronta, aprovada |
 | 22 | Itens, loja, bancada, uso automático, quedas e XP de 15 h até o nível 30 | regras-do-jogo, interface, integrador | 21 | joga e mede | fazendo: regras prontas, telas pela metade |
-| 23 | Região 2: cidade Miragem, formato novo, com lista de moradores e falas | mapas | nada | tudo alcançável, sem praça redonda | fazendo |
-| 24 | Região 2: Dunas, Rochedos, Tumbas e Pirâmides | mapas | nada | caminhos próprios, tudo alcançável | fazendo |
-| 25 | Roupas do deserto para os moradores e a mulher do teleporte | roupas-e-asas | nada | mesmas pessoas, roupa de deserto | fazendo |
-| 26 | Várias cidades no jogo, teleporte e região 2 ligada | integrador | 23, 24, 25 | viaja, anda e volta | a fazer |
-| 27 | Região 3, lava: cidade, 4 mapas, roupas, ligação | os mesmos | 26 | idem | a fazer |
-| 28 | Região 4, gelo: cidade, 4 mapas, roupas, ligação | os mesmos | 27 | idem | a fazer |
+| 23 | Região 2: cidade Miragem, formato novo, com lista de moradores e falas | mapas | nada | tudo alcançável, sem praça redonda | pronta |
+| 24 | Região 2: Dunas, Rochedos, Tumbas e Pirâmides | mapas | nada | caminhos próprios, tudo alcançável | pronta |
+| 25 | Roupas do deserto para os moradores e a mulher do teleporte | roupas-e-asas | nada | mesmas pessoas, roupa de deserto | pronta |
+| 26 | Várias cidades no jogo, teleporte e região 2 ligada | integrador | 23, 24, 25 | viaja, anda e volta | pronta |
+| 27 | Região 3, lava: cidade, 4 mapas, roupas, ligação | os mesmos | 26 | idem | pronta |
+| 28 | Região 4, gelo: cidade, 4 mapas, roupas, ligação | os mesmos | 27 | idem | pronta |
+| 29 | Placas pequenas penduradas no meio do arco de cada saída, nenhuma no chão | mapas | 28 | legível e discreta nos 16 portões e 16 mapas | pronta |
 
 ## Notas para a tarefa 7
 - **Ação:** `heroi.preparar(tipo)` ao equipar; `heroi.agir(estado, velocidade)` devolve os instantes do golpe. Folha própria por movimento, baixada só quando usada.

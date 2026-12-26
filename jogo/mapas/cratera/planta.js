@@ -1,7 +1,6 @@
 // Planta da Boca do Vulcão (saída da esquerda de Cinzal): entra-se pelo leste. Uma montanha redonda: sobe-se a leste, dá-se a volta inteira por trás
 // (a lava que transborda fecha o lado do sul), sobe-se de novo e atravessa-se a ponte de corrente até a ilha do chefe, no meio da cratera.
 import { criarPlanta, faixa, ruido } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor, murinhos } from '../comum/areia.js';
 import { lavas, vulcao } from '../comum/lava.js';
 
@@ -10,7 +9,7 @@ const em = (a, r) => [C.x + Math.sin(a) * r, C.z + Math.cos(a) * r], roda = (r, 
 const rios = [faixa([em(C.canal, 25), em(C.canal + 0.05, 29), [59, 67], [63, 76], [64, 104]], 2.6), faixa([[68, 17.5], [62, 20], [60.5, 24]], 1.7), faixa([[16.5, 72], [23, 75], [27, 82], [28, 104]], 1.8)];
 const COR = { musgo: '#7b6b66', cor: ['#6d5d59', '#352c2e'] }, dist = (x, z) => Math.hypot(x - C.x, z - C.z), deLado = (x, z) => Math.abs((x - C.x) * Math.cos(C.canal) - (z - C.z) * Math.sin(C.canal)), adiante = (x, z) => (x - C.x) * Math.sin(C.canal) + (z - C.z) * Math.cos(C.canal);
 export default criarPlanta({
-  id: 'cratera', nome: 'Boca do Vulcão', cidade: 'cinzal', aviso: AVISOS.cratera, lado: 'leste', muro: 2.5, muroL: 48, VOLTA: { x: 4, z: 46 }, semente: 6661, borda: 1.1, beira: 3.4, mata: 0.12, ...lavas(rios, [[60, 25.5, 2]], ruido),
+  id: 'cratera', nome: 'Boca do Vulcão', cidade: 'cinzal', lado: 'leste', muro: 2.5, muroL: 48, VOLTA: { x: 4, z: 46 }, semente: 6661, borda: 1.1, beira: 3.4, mata: 0.12, ...lavas(rios, [[60, 25.5, 2]], ruido),
   fechado: (x, z, folga) => (dist(x, z) < 11.4 + folga && dist(x, z) > 5.4 && !(folga === 0 && Math.abs(x - C.x) < 1.2 && z < C.z)) || (adiante(x, z) > 9 && adiante(x, z) < 25 && deLado(x, z) < 1.7 + folga),
   base: { tom: cor('#62524f'), terra: 0.35, capim: [0, 0.2] }, arvores: ['penedo', 'basalto', 'penedo'], miudos: ['seixal', 'lasca', 'seixal', 'lasca'], arvoredo: [0.08, 0.025],
   ZONAS: [

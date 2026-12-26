@@ -1,13 +1,12 @@
 // Planta das Pirâmides Soterradas (saída da esquerda de Miragem): entra-se pelo leste. O mapa são três patamares, cada um mais alto:
 // o caminho corta para o norte, sobe, desce o segundo patamar inteiro, sobe de novo e acaba no canto do chefe. O comum está em ../comum/planta.js.
 import { criarPlanta, ruido } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor, murinhos } from '../comum/areia.js';
 
 const PEDRA = ['#b3925f', '#6f573c'], TOPO = '#cba96c';
 const pir = (x, z, s, h, r, o = {}) => ({ t: 'piramide', x, z, s, h, r, fecho: s * 0.6, ...o });
 export default criarPlanta({
-  id: 'piramides', nome: 'Pirâmides Soterradas', cidade: 'miragem', aviso: AVISOS.piramides, lado: 'leste', muro: 2.5, muroL: 48, VOLTA: { x: 4, z: 46 }, semente: 6464, naAgua: () => 99, beira: 3.4, borda: 0.9, mata: 0.16,
+  id: 'piramides', nome: 'Pirâmides Soterradas', cidade: 'miragem', lado: 'leste', muro: 2.5, muroL: 48, VOLTA: { x: 4, z: 46 }, semente: 6464, naAgua: () => 99, beira: 3.4, borda: 0.9, mata: 0.16,
   base: { tom: cor('#c9ac79'), terra: 0.05, capim: [0.08, 0.3] }, arvores: ['penedo', 'cubos'], miudos: ['seixal', 'cubos', 'seixal', 'caveirinha'], arvoredo: [0.06, 0.02],
   ZONAS: [
     { id: 'baixo', nome: 'Areal da Chegada', x: 66, z: 44, rx: 13, rz: 36, tom: cor('#d0b688'), terra: 0.06, capim: [0.14, 0.32], flor: 2, arvores: ['penedo', 'cacto'], marcos: [['cubos', 8, 0], ['cacto', 3, 0.4], ['galhada', 2, 0.4]] },

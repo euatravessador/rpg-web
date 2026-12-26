@@ -1,13 +1,12 @@
 // Planta do Campo da Nevasca (saída de cima de Alvorada Branca): entra-se pelo sul. A trilha é um oito: dois laços que se cruzam no meio.
 // Na Crista do Vigia só se sobe por trás, pelo norte. O comum está em ../comum/planta.js.
 import { criarPlanta, ruido, s01 } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor } from '../comum/areia.js';
 import { restos, parapeitos } from '../comum/gelo.js';
 
 const COR = { musgo: '#c3d0dc', cor: ['#9fbfd6', '#4f7295'] };
 export default criarPlanta({
-  id: 'nevasca', nome: 'Campo da Nevasca', cidade: 'alvorada', aviso: AVISOS.nevasca, lado: 'sul', placa: [38.5, 8.5], placaCidade: [38.5, 5.5], muro: 5, muroL: 48, VOLTA: { x: 38, z: 3 }, semente: 7801, naAgua: () => 99, borda: 1, beira: 3.4, mata: 0.12,
+  id: 'nevasca', nome: 'Campo da Nevasca', cidade: 'alvorada', lado: 'sul', vagas: [[38, 8], [38, 5]], muro: 5, muroL: 48, VOLTA: { x: 38, z: 3 }, semente: 7801, naAgua: () => 99, borda: 1, beira: 3.4, mata: 0.12,
   base: { tom: cor('#b3c5d8'), terra: 0, capim: [0, 0.2] }, arvores: ['penedo', 'serac', 'penedo'], miudos: ['seixal', 'monte', 'seixal', 'monte'], arvoredo: [0.07, 0.022],
   ZONAS: [
     { id: 'estrada', nome: 'Estrada de Alvorada', x: 42, z: 73, rx: 26, rz: 9, tom: cor('#afbecf'), terra: 0.08, capim: [0, 0.2], arvores: ['penedo'], marcos: [['caixas', 2, 0.8, 5], ['monte', 6, 0]] },

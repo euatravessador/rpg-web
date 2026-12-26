@@ -1,7 +1,6 @@
 // Planta dos Rios de Brasa (saída de baixo de Cinzal): entra-se pelo norte. A lava corta o mapa em ilhas de rocha ligadas por pontes de metal:
 // não há um caminho só, escolhe-se por qual ponte passar. O comum está em ../comum/planta.js.
 import { criarPlanta, faixa, ruido } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor, murinhos } from '../comum/areia.js';
 import { lavas, vulcao } from '../comum/lava.js';
 
@@ -10,7 +9,7 @@ const rios = [
   faixa([[21, 21.5], [20, 32], [19, 45]], 1.8), faixa([[61, 22], [62.5, 32], [60, 42]], 1.8), faixa([[43, 60.5], [52, 61.5], [61, 62], [63.5, 70], [62, 80], [63, 104]], 2), faixa([[36, 61], [28, 60.5], [17, 61], [13.5, 70], [15, 80], [14, 104]], 2),
 ];
 export default criarPlanta({
-  id: 'brasa', nome: 'Rios de Brasa', cidade: 'cinzal', aviso: AVISOS.brasa, lado: 'norte', placa: [42.5, 8.5], placaCidade: [38.5, 5.5], muro: 5, muroL: 48, VOLTA: { x: 31, z: 75 }, semente: 9029, borda: 0.8, beira: 3.4, mata: 0.12, ...lavas(rios, [], ruido),
+  id: 'brasa', nome: 'Rios de Brasa', cidade: 'cinzal', lado: 'norte', vagas: [[42, 8], [38, 5]], muro: 5, muroL: 48, VOLTA: { x: 31, z: 75 }, semente: 9029, borda: 0.8, beira: 3.4, mata: 0.12, ...lavas(rios, [], ruido),
   base: { tom: cor('#6f625e'), terra: 0.4, capim: [0, 0.2] }, arvores: ['penedo', 'basalto', 'penedo'], miudos: ['seixal', 'lasca', 'seixal', 'sucata'], arvoredo: [0.09, 0.035],
   ZONAS: [
     { id: 'cais', nome: 'Cais de Cinzal', x: 40, z: 9, rx: 38, rz: 12, tom: cor('#7a6d68'), terra: 0.3, capim: [0.04, 0.26], arvores: ['penedo', 'carvao'], marcos: [['carvao', 6, 0.4], ['sucata', 4, 0], ['basalto', 3, 1.2, 5]] },

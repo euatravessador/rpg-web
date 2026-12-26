@@ -77,13 +77,13 @@ function varre({ x, z, w, d, r = 0 }, folga, faz) {
   return true;
 }
 const marca = (it, v = 1) => varre(it, 0, (i, j) => { if (i >= 0 && j >= 0 && i < N && j < N) ocup[j * N + i] = v; });
-export const PLACAS = [['nevasca', 40, 12], ['nevasca', 35, 0], ['geleira', 68, 34], ['geleira', 77, 34], ['trincheira', 34, 66], ['trincheira', 28, 78], ['abismo', 14, 43], ['abismo', 2, 44]].map(([id, x, z]) => ({ id, x, z }));
+const VAGAS = [[40, 12], [35, 0], [68, 34], [77, 34], [34, 66], [28, 78], [14, 43], [2, 44]].map(([x, z]) => ({ x, z })); // chão sem casa nem enfeite perto dos portões
 export const portais = [ // chega: onde se nasce no mapa de fora. volta: onde nasce, na cidade, quem vem de lá
   { x: 38, z: 1, para: 'nevasca', chega: { x: 40, z: 73 }, volta: { x: 38, z: 3 } }, { x: 78, z: 37, para: 'geleira', chega: { x: 6, z: 40 }, volta: { x: 75, z: 37 } },
   { x: 31, z: 78, para: 'trincheira', chega: { x: 40, z: 6 }, volta: { x: 31, z: 75 } }, { x: 1, z: 46, para: 'abismo', chega: { x: 73, z: 40 }, volta: { x: 4, z: 46 } },
 ];
 for (const m of PARADOS) { marca({ x: m.x + 0.5, z: m.z + 0.5, w: 2.4, d: 2.4 }, 3); marca({ x: m.x + 0.5, z: m.z + 3, w: 2.4, d: 5 }, 3); } // casa logo ao sul taparia o morador
-for (const p of PLACAS) marca({ x: p.x + 0.5, z: p.z + 2, w: 2.8, d: 4.6 }, 3);
+for (const p of VAGAS) marca({ x: p.x + 0.5, z: p.z + 2, w: 2.8, d: 4.6 }, 3);
 marca({ x: 59.5, z: 14, w: 26.5, d: 13.4 }, 3); marca({ x: 58, z: 25.4, w: 13, d: 9 }, 3); marca({ x: 66, z: 49.4, w: 8, d: 4.6 }, 3); marca(SALAO); marca(FORJA); marca(BARCO);
 for (const [x, z] of FUROS) marca({ x: x + 0.5, z: z + 0.5, w: 0.9, d: 0.9 });
 export const MONOLITOS = Array.from({ length: 7 }, (_, k) => { const a = 0.72 + (k + 0.5) * (6.2832 - 1.44) / 7; return { x: PEDRAS.x + Math.sin(a) * PEDRAS.r, z: PEDRAS.z + Math.cos(a) * PEDRAS.r, a }; }); // abertura para o sul
@@ -124,7 +124,7 @@ for (let t = 0; t < 22000; t++) { // quintais: o que ainda couber, virado para a
   if (cabe(it, 0.2)) { marca(it); casas.push(it); }
 }
 for (let k = 0; k < ocup.length; k++) if (ocup[k] === 3) ocup[k] = 0;
-for (const p of PLACAS) marca({ x: p.x + 0.5, z: p.z + 0.5, w: 0.9, d: 0.9 }, 2);
+for (const p of VAGAS) marca({ x: p.x + 0.5, z: p.z + 0.5, w: 0.9, d: 0.9 }, 2);
 
 // ---- Miúdos: cada um ocupa um quadradinho ----
 export const miudos = [];
@@ -136,7 +136,7 @@ const livreMiudo = (x, z, folga) => {
 const noAlto = (x, z) => dentro(x, z) && x > ALTO.x0 - 1 && z < ALTO.z1 + 1;
 function miudo(t, x, z, o = {}) {
   x = Math.floor(x) + 0.5; z = Math.floor(z) + 0.5;
-  if (!livreMiudo(x, z, 0.4) || Math.abs(fora(x, z)) < 1.5 || (naEscada(x, z) || naEscada(x - 1, z) || naEscada(x + 1, z)) || PLACAS.some((p) => Math.abs(p.x + 0.5 - x) < 1.8 && z > p.z && z < p.z + 4) || PARADOS.some((m) => m.x + 0.5 === x && m.z + 0.5 === z)) return false;
+  if (!livreMiudo(x, z, 0.4) || Math.abs(fora(x, z)) < 1.5 || (naEscada(x, z) || naEscada(x - 1, z) || naEscada(x + 1, z)) || VAGAS.some((p) => Math.abs(p.x + 0.5 - x) < 1.8 && z > p.z && z < p.z + 4) || PARADOS.some((m) => m.x + 0.5 === x && m.z + 0.5 === z)) return false;
   marca({ x, z, w: 0.9, d: 0.9 }, 2);
   miudos.push({ t, x, z, r: rnd() * 6.28, v: rnd(), ...o });
   return true;
@@ -172,6 +172,7 @@ for (let z = -MARGEM; z < TAM + MARGEM; z += 4.4) for (let x = -MARGEM; x < TAM 
 
 // ---- Onde pisa ----
 const passa = new Uint8Array(TAM * TAM);
+for (const p of VAGAS) marca({ x: p.x + 0.5, z: p.z + 0.5, w: 0.9, d: 0.9 }, 0);
 for (let z = 0; z < TAM; z++) for (let x = 0; x < TAM; x++) {
   const cx = x + 0.5, cz = z + 0.5, f = fora(cx, cz), sobe = naEscada(cx, cz);
   let ok = true, cheio = 0;

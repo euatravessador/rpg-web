@@ -1,14 +1,13 @@
 // Planta da Geleira Partida (saída da direita de Alvorada Branca): entra-se pelo oeste. Quatro placas de gelo separadas por fendas:
 // as trilhas são raios quebrados que só passam de uma placa para outra pelas pontes de gelo. O comum está em ../comum/planta.js.
 import { criarPlanta, faixa, ruido, s01 } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor } from '../comum/areia.js';
 import { restos, parapeitos } from '../comum/gelo.js';
 
 const fendas = [faixa([[29, -12], [31, 8], [33.5, 19], [31, 29], [35, 45], [32.5, 56], [36, 70], [33, 104]], 3.4), faixa([[33.5, 19], [44, 22.5], [54, 24.5], [66, 21.5], [80, 25], [104, 22]], 3), faixa([[35, 45], [46, 41.5], [58, 45], [68, 43.5], [80, 47], [104, 45]], 3.2), faixa([[31.5, 29], [22, 24], [13, 25.5]], 1.9), faixa([[68, 44], [71, 54], [69, 62]], 1.9)];
 export const LAGO = { x: 52, z: 64, rx: 11.5, rz: 7 };
 export default criarPlanta({
-  id: 'geleira', nome: 'Geleira Partida', cidade: 'alvorada', aviso: AVISOS.geleira, lado: 'oeste', muro: 2.5, muroL: 48, VOLTA: { x: 75, z: 37 }, semente: 8303, borda: 1, beira: 3.4, mata: 0.12, fenda: true, fundo: 0, AGUA: -8,
+  id: 'geleira', nome: 'Geleira Partida', cidade: 'alvorada', lado: 'oeste', muro: 2.5, muroL: 48, VOLTA: { x: 75, z: 37 }, semente: 8303, borda: 1, beira: 3.4, mata: 0.12, fenda: true, fundo: 0, AGUA: -8,
   naAgua: (x, z) => Math.min(...fendas.map((f) => f.d(x, z))) + (ruido(x / 1.9, z / 1.9) - 0.5) * 1.1,
   base: { tom: cor('#afc5db'), terra: 0.2, capim: [0, 0.2] }, arvores: ['serac', 'cristal', 'penedo'], miudos: ['seixal', 'monte', 'seixal', 'seixal'], arvoredo: [0.08, 0.03],
   ZONAS: [

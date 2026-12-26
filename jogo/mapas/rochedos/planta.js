@@ -1,12 +1,11 @@
 // Planta dos Rochedos do Vento (saída da direita de Miragem): entra-se pelo oeste e dá-se de cara com a Mesa do Vento, que obriga a escolher um lado.
 // O alto da Mesa só se alcança por trás. O comum está em ../comum/planta.js.
 import { criarPlanta, ruido } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor, murinhos } from '../comum/areia.js';
 
 const PEDRA = ['#c98f66', '#83503a'], CLARA = ['#d9a879', '#96634a'], TOPO = '#d9ae7e';
 export default criarPlanta({
-  id: 'rochedos', nome: 'Rochedos do Vento', cidade: 'miragem', aviso: AVISOS.rochedos, lado: 'oeste', muro: 2.5, muroL: 48, VOLTA: { x: 75, z: 37 }, semente: 4242, naAgua: () => 99, beira: 3.4, borda: 1.1, mata: 0.1,
+  id: 'rochedos', nome: 'Rochedos do Vento', cidade: 'miragem', lado: 'oeste', muro: 2.5, muroL: 48, VOLTA: { x: 75, z: 37 }, semente: 4242, naAgua: () => 99, beira: 3.4, borda: 1.1, mata: 0.1,
   base: { tom: cor('#d0a57a'), terra: 0.05, capim: [0.14, 0.34] }, arvores: ['penedo', 'penedo', 'agulha'], miudos: ['seixal', 'arbusto', 'seixal', 'agave'], arvoredo: [0.12, 0.03],
   ZONAS: [
     { id: 'pouso', nome: 'Pouso dos Viajantes', x: 9, z: 40, rx: 12, rz: 15, tom: cor('#d4b187'), terra: 0.12, capim: [0.2, 0.34], flor: 2, arvores: ['penedo', 'cacto'], marcos: [['vasos', 2, 0], ['cacto', 4, 0.4]] },

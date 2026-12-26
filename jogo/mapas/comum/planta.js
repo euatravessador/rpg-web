@@ -80,7 +80,8 @@ export function criarPlanta(D) {
   const [px, pz] = lado.volta(40, 3), [ix, iz] = lado.volta(40, 6), PORTAL = { x: px, z: pz }, inicio = { x: ix, z: iz };
   const larga = D.muroL ? muroL + 6 : 14;
   const ALTOS = (D.ALTOS || []).map((q) => (q.p ? criarPoligono(q) : criarAlto(q))), doAlto = (x, z) => Math.min(99, ...ALTOS.map((q) => q.longe(x, z)));
-  const PLACAS = [[D.id, D.placa || [37.5, 8.5]], ['cidade', D.placaCidade || [37.5, 4.5]]].map(([id, [u, v]]) => { const [x, z] = lado.volta(Math.floor(u), Math.floor(v)); return { id, x, z }; });
+  const VAGAS = (D.vagas || [[37, 8], [37, 4]]).map(([u, v]) => { const [x, z] = lado.volta(u, v); return { x, z }; }); // clareiras da chegada: nem árvore nem pedra perto
+  const POSTES = [38, 42].map((u) => lado.volta(u, 3)); // os dois pés do portal de volta
   const limpo = D.limpo || (() => false);
   const GRANDES = D.GRANDES || [], fechado = D.fechado || GRANDES.length ? (x, z, folga) => !!D.fechado?.(x, z, folga) || GRANDES.some((g) => Math.hypot(g.x - x, g.z - z) < g.fecho + folga) : null; // GRANDES: peças de lugar certo, { t, x, z, fecho, r, ... }
   const emCima = (x, z, m) => ALTOS.every((q) => q.longe(x, z) >= m || (q.poligono && (q.SUBIDA || q.pisa) && q.d(x, z) < -m)); // chão firme, longe de beira
@@ -162,7 +163,7 @@ export function criarPlanta(D) {
     x = Math.floor(x) + 0.5; z = Math.floor(z) + 0.5;
     const [u, v] = lado.local(x, z);
     if (beiraDaTrilha(x, z) < trilha + fecho || naAgua(x, z) < 0.9 + fecho * 0.5 || !longeDeCova(x, z, 2.2 + fecho) || Math.hypot(u - 40, v - 5) < 5) return false;
-    if (ALTOS.some((q) => { const s = q.d(x, z), [t, w] = q.naSubida(x, z); return Math.abs(s) < 1.2 + fecho || (t > -0.3 && t < q.alem && Math.abs(w) < 2.6); }) || PLACAS.some((p) => Math.hypot(p.x + 0.5 - x, p.z + 0.5 - z) < 3.6 + fecho)) return false;
+    if (ALTOS.some((q) => { const s = q.d(x, z), [t, w] = q.naSubida(x, z); return Math.abs(s) < 1.2 + fecho || (t > -0.3 && t < q.alem && Math.abs(w) < 2.6); }) || VAGAS.some((p) => Math.hypot(p.x + 0.5 - x, p.z + 0.5 - z) < 3.6 + fecho)) return false;
     if (fecho && D.bosque && elos.some(([a, b]) => distSeg(x, z, a, b) < 0.8 + fecho)) return false;
     if (daRoda(x, z) < RODA.r + 1.4 + fecho && !o.ruina) return false;
     if (coisas.some((c) => Math.hypot(c.x - x, c.z - z) < folga + (c.fecho || 0))) return false;
@@ -174,7 +175,7 @@ export function criarPlanta(D) {
   cadaUm((cx, cz) => { // água, pontes, beira do mapa e amontoados de árvore
     const p = PONTES.find((q) => { const [d, w] = naPonte(q, cx, cz); return Math.abs(d) < q.r + (q.plano ? -0.3 : 0.6) && Math.abs(w) < q.l / 2 + 1.1; }), x = cx - 0.5, z = cz - 0.5, [u, v] = lado.local(cx, cz);
     if (Math.min(x, z, TAM - 1 - x, TAM - 1 - z) < 1 + (D.beira ?? 1.4) * ruido(x / 3, z / 3) && !(v < (D.beira ? 6 : 4) && Math.abs(u - 40.5) < 2)) return true;
-    if (PLACAS.some((q) => q.x === x && q.z === z)) return true;
+    if (VAGAS.some((q) => q.x === x && q.z === z)) return true; // fechada só enquanto o cenário nasce
     if (p?.alta) return Math.abs(naPonte(p, cx, cz)[1]) > p.l / 2; // ponte entre dois altos
     for (const q of ALTOS) { const f = q.fecha(cx, cz); if (f !== null) return f; }
     if (p) return Math.abs(naPonte(p, cx, cz)[1]) > p.l / 2;
@@ -223,10 +224,12 @@ export function criarPlanta(D) {
     }
     return d;
   }
+  for (const q of VAGAS) passa[q.z * TAM + q.x] = 1;
+  for (const [x, z] of POSTES) passa[z * TAM + x] = 0;
   { const d = busca(inicio.x, inicio.z); for (let k = 0; k < d.length; k++) if (d[k] < 0) passa[k] = 0; if (D.GRANDES) for (let k = covas.length - 1; k >= 0; k--) if (!livre(covas[k].x, covas[k].z)) covas.splice(k, 1); } // ilha vira bloqueado; cova presa atrás de rocha ou duna sai
   const anda = (x, z) => livre(Math.floor(x), Math.floor(z));
   return {
-    D, TAM, MARGEM, AGUA, PORTAL, inicio, ZONAS, covas, solo, TRILHAS, beiraDaTrilha, naAgua, PONTES, arco, naPonte, fora, daRoda, RODA, relevo, malha, altura, coisas, mata, ALTOS, PLACAS, busca, anda, ruido, sorteio, gira: lado.gira, muro, muroL,
+    D, TAM, MARGEM, AGUA, PORTAL, inicio, ZONAS, covas, solo, TRILHAS, beiraDaTrilha, naAgua, PONTES, arco, naPonte, fora, daRoda, RODA, relevo, malha, altura, coisas, mata, ALTOS, busca, anda, ruido, sorteio, gira: lado.gira, muro, muroL,
     portais: [{ ...PORTAL, para: D.cidade || 'capital', chega: D.VOLTA }],
     pontos: [{ nome: `Entrada: ${D.nome}`, ...inicio }, ...PONTES.map((p) => ({ nome: p.nome, x: Math.floor(p.x), z: Math.floor(p.z) })), ...ALTOS.filter((q) => q.covas.length).map((q) => ({ nome: q.nome, x: q.covas[0][0], z: q.covas[0][1] })), ...D.pontos({ covas })],
   };

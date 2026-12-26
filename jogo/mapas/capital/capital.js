@@ -554,7 +554,7 @@ export async function criarCapital(THREE) {
   // ---- Portais ----
   const luzes = P.portais.map((p) => { const l = criarPortal(THREE, p.x + 0.5, P.altura(p.x + 0.5, p.z + 0.5) + 0.06, p.z + 0.5); grupo.add(l.objeto); return l; });
 
-  for (const p of P.PLACAS) { const m = criarPlaca(THREE, p.id, p.x + 0.5, P.altura(p.x + 0.5, p.z + 0.5), p.z + 0.5); grupo.add(m); obstrui.push(m); }
+  for (const g of P.PORTOES) { /* portões de lado: mais alto, para a torre não tapar a placa nem a placa tapar o guarda */ const m = criarPlaca(THREE, g.para, g.x, g.lado % 3 ? 6.2 : 4.6, g.z, { r: g.r, meia: 1.3 }); grupo.add(m); obstrui.push(m); }
 
   // ---- Luz ----
   grupo.add(new THREE.HemisphereLight(0xf6f7f8, 0xd6cec0, 2.6));

@@ -1,7 +1,6 @@
 // Planta das Dunas Douradas (saída de cima de Miragem): entra-se pelo sul; a trilha abre logo para a direita e sobe em S entre cristas de areia.
 // A face íngreme das dunas não se sobe: anda-se em volta. O comum está em ../comum/planta.js.
 import { criarPlanta, faixa, ruido, s01 } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor, murinhos } from '../comum/areia.js';
 
 export const OASIS = { x: 17, z: 34, rx: 7.5, rz: 4.8 };
@@ -17,7 +16,7 @@ export function duna(x, z) { // cristas compridas e tortas: sobe devagar do noro
   return 4.3 * perfil * alto * s01((daTrilha(x, z) - 0.6) / 4.5) + 0.5 * ruido(x / 5, z / 5);
 }
 export default criarPlanta({
-  id: 'dunas', nome: 'Dunas Douradas', cidade: 'miragem', aviso: AVISOS.dunas, lado: 'sul', placa: [38.5, 8.5], placaCidade: [38.5, 5.5], muro: 5, muroL: 48, VOLTA: { x: 38, z: 3 }, semente: 3107, naAgua, beira: 3.4, borda: 0.9, ingreme: 0.58, mata: 0.12,
+  id: 'dunas', nome: 'Dunas Douradas', cidade: 'miragem', lado: 'sul', vagas: [[38, 8], [38, 5]], muro: 5, muroL: 48, VOLTA: { x: 38, z: 3 }, semente: 3107, naAgua, beira: 3.4, borda: 0.9, ingreme: 0.58, mata: 0.12,
   base: { tom: cor('#dabd88'), terra: 0, capim: [0.12, 0.34] }, arvores: ['penedo', 'cacto', 'penedo'], miudos: ['seixal', 'agave', 'arbusto', 'seixal'], arvoredo: [0.05, 0.012],
   ZONAS: [
     { id: 'estrada', nome: 'Estrada de Miragem', x: 40, z: 74, rx: 26, rz: 9, tom: cor('#cbb086'), terra: 0.12, capim: [0.18, 0.32], flor: 2, arvores: ['cacto', 'penedo'], marcos: [['vasos', 2, 0], ['cacto', 4, 0.4]] },

@@ -4,7 +4,7 @@ import * as Tex from './texturas.js';
 import { grama } from '../capital/texturas.js';
 import { criarPredios, C, mist, vezes, ROCHA, PEDRA, METAL, LISO, BRASA } from './predios.js';
 import { criarPortal } from '../portal.js';
-import { criarPlaca } from '../comum/placas.js';
+import { criarPlaca } from '../placa.js';
 
 export async function criarCinzal(THREE) {
   const grupo = new THREE.Group(), tempo = { value: 0 }, rnd = P.sorteio(77), A = criarPredios(THREE);
@@ -44,6 +44,7 @@ export async function criarCinzal(THREE) {
       if (deitado) { trecho(`alto:muro-${g.nome}-0`, a + 2, g.z, g.x - 6, g.z); trecho(`alto:muro-${g.nome}-1`, g.x + 6, g.z, fim, g.z); } else { trecho(`alto:muro-${g.nome}-0`, g.x, a + 2, g.x, g.z - 6); trecho(`alto:muro-${g.nome}-1`, g.x, g.z + 6, g.x, fim); }
       for (const s of [-1, 1]) torre(id, g.x + (deitado ? s * 4.5 : 0), g.z + (deitado ? 0 : s * 4.5), 3.7, 4.2, 5.6, g.r);
       em(id, g.x, 0, g.z, g.r, () => { // verga de aço, grade erguida e engrenagem
+        if (!deitado) caixa(0, 5.5, -1.25, 0.22, 1.1, 0.55, C.ferro, METAL); // sustenta o braço da placa
         bloco(0, 4.2, 0, 6, 1.2, 2.3, C.pedra[0], PEDRA, 0.08); bloco(0, 5.35, 0, 6.3, 0.3, 2.6, C.ferro, METAL, 0.06); bloco(0, 4.05, 0, 5.6, 0.2, 2.4, C.metal[3], METAL, 0.04); for (let k = 0; k < 8; k++) { caixa(-2.1 + k * 0.6, 3.5, 0, 0.13, 0.62, 0.13, C.ferroE, METAL); forma(tubo(4, 1, false), matriz(-2.1 + k * 0.6, 3.5, 0, S / 4, 0.1, -0.24, 0.1), C.aco, METAL); }
         for (const f of [0, S]) local(0, 0, 0, f, () => { engrenagem(0, 4.8, 1.16, 0.62, C.metal[1], 0.3); forma(tubo(8), matriz(0, 4.8, 1.3, 0, 0.26, 0.16, 0.26, S / 2), C.brasa, BRASA); for (const s of [-1, 1]) corrente([s * 0.7, 4.75, 1.24], [s * 2.6, 5.1, 1.24], 0.25, 0.1); });
         for (const s of [-1, 1]) local(s * 2.45, 0, 1, s * 1.2, () => { bloco(-s * 1.05, 0, 0, 2.1, 3.6, 0.2, C.metal[0], METAL, 0.03); for (const h of [0.5, 1.7, 2.9]) caixa(-s * 1.05, h, 0, 2.14, 0.22, 0.28, C.ferro, METAL); });
@@ -293,7 +294,7 @@ export async function criarCinzal(THREE) {
 
   // ---- Portais, placas e luz ----
   const luzes = P.portais.map((p) => { const l = criarPortal(THREE, p.x + 0.5, P.altura(p.x + 0.5, p.z + 0.5) + 0.06, p.z + 0.5); grupo.add(l.objeto); return l; });
-  for (const p of P.PLACAS) { const m = criarPlaca(THREE, p.id, p.x + 0.5, P.altura(p.x + 0.5, p.z + 0.5), p.z + 0.5); grupo.add(m); obstrui.push(m); }
+  P.PORTOES.forEach((g, i) => { /* portões de lado: mais alto, para a torre não tapar a placa nem a placa tapar o guarda */ const m = criarPlaca(THREE, P.portais[i].para, g.x, P.altura(g.x, g.z) + (i % 2 ? 6.5 : 4.2), g.z, { r: g.r, meia: 1.4 }); grupo.add(m); obstrui.push(m); });
   grupo.add(new THREE.HemisphereLight(0xe6e2e4, 0xa88f82, 2.5));
   const sol = new THREE.DirectionalLight(0xffdcc0, 1.35);
   sol.position.set(40 - 42, 70, 40 + 34); sol.target.position.set(40, 0, 40); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.intensity = 0.66;

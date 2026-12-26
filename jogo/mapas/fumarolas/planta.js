@@ -1,13 +1,12 @@
 // Planta do Morro das Fumarolas (saída da direita de Cinzal): entra-se pelo oeste. O morro são três patamares de basalto no nordeste:
 // o caminho passa por baixo dele, sobe pela ponta de trás e volta por cima, em zigue-zague. O comum está em ../comum/planta.js.
 import { criarPlanta, faixa, ruido } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor, murinhos } from '../comum/areia.js';
 import { lavas, vulcao } from '../comum/lava.js';
 
 const rios = [faixa([[66, 63.5], [60, 61], [53, 61.5]], 1.8), faixa([[18.5, 66.5], [17, 62], [20, 58]], 1.7)], COL = { colunas: true, musgo: '#7f7674', cor: ['#756c6b', '#3b3537'] };
 export default criarPlanta({
-  id: 'fumarolas', nome: 'Morro das Fumarolas', cidade: 'cinzal', aviso: AVISOS.fumarolas, lado: 'oeste', muro: 2.5, muroL: 48, VOLTA: { x: 75, z: 37 }, semente: 8117, borda: 1, beira: 3.4, mata: 0.12, ...lavas(rios, [[50, 61, 3], [21, 56.5, 2.6], [43, 48.2, 2.5], [73, 53, 2]], ruido),
+  id: 'fumarolas', nome: 'Morro das Fumarolas', cidade: 'cinzal', lado: 'oeste', muro: 2.5, muroL: 48, VOLTA: { x: 75, z: 37 }, semente: 8117, borda: 1, beira: 3.4, mata: 0.12, ...lavas(rios, [[50, 61, 3], [21, 56.5, 2.6], [43, 48.2, 2.5], [73, 53, 2]], ruido),
   base: { tom: cor('#746b69'), terra: 0.15, capim: [0.05, 0.26] }, arvores: ['basalto', 'penedo'], miudos: ['seixal', 'lasca', 'seixal', 'lasca'], arvoredo: [0.1, 0.03],
   ZONAS: [
     { id: 'pe', nome: 'Pé do Morro', x: 11, z: 42, rx: 13, rz: 20, tom: cor('#7c726d'), terra: 0.3, capim: [0.1, 0.28], arvores: ['penedo', 'carvao'], marcos: [['sucata', 3, 0], ['carvao', 3, 0.4]] },

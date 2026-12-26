@@ -1,7 +1,6 @@
 // Planta das Trincheiras Geladas (saída de baixo de Alvorada Branca): entra-se pelo norte. Duas valas em zigue-zague cortam o mapa de lado a lado:
 // só se cruza cada uma onde o fundo sobe. As trilhas formam losangos entre as passagens, e dá para andar por dentro das valas. O comum está em ../comum/planta.js.
 import { criarPlanta, faixa, ruido, s01 } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor } from '../comum/areia.js';
 import { restos, parapeitos } from '../comum/gelo.js';
 
@@ -12,7 +11,7 @@ const rasa = (x, z) => s01((Math.min(...PASSOS.map(([a, b]) => Math.hypot(x - a,
 // muretes de neve na beira das valas, com falhas
 const beiradas = VALAS.flatMap((v, l) => v.s.slice(0, -1).flatMap(([x, z], i) => { const [a, b] = v.s[i + 1], h = Math.hypot(a - x, b - z) || 1, X = x + ((b - z) / h) * 3.75, Z = z - ((a - x) / h) * 3.75; return rasa(x, z) > 0.97 && i % 9 < 6 && vala(X, Z) > 0.8 ? parapeitos([[X, Z, X + (a - x) * 0.05, Z + (b - z) * 0.05]]).slice(0, 1).map((q) => ({ ...q, r: Math.atan2(-(b - z), a - x), v: (i * 0.37 + l * 0.61) % 1 })) : []; }));
 export default criarPlanta({
-  id: 'trincheira', nome: 'Trincheiras Geladas', cidade: 'alvorada', aviso: AVISOS.trincheira, lado: 'norte', placa: [42.5, 8.5], placaCidade: [38.5, 5.5], muro: 5, muroL: 48, VOLTA: { x: 31, z: 75 }, semente: 8821, naAgua: () => 99, AGUA: -4, borda: 1, beira: 3.4, ingreme: 0.6, mata: 0.12,
+  id: 'trincheira', nome: 'Trincheiras Geladas', cidade: 'alvorada', lado: 'norte', vagas: [[42, 8], [38, 5]], muro: 5, muroL: 48, VOLTA: { x: 31, z: 75 }, semente: 8821, naAgua: () => 99, AGUA: -4, borda: 1, beira: 3.4, ingreme: 0.6, mata: 0.12,
   base: { tom: cor('#a7b9cc'), terra: 0.08, capim: [0, 0.2] }, arvores: ['penedo', 'serac'], miudos: ['seixal', 'flechas', 'monte', 'flechas'], arvoredo: [0.05, 0.018],
   ZONAS: [
     { id: 'retaguarda', nome: 'Retaguarda', x: 40, z: 11, rx: 38, rz: 13, tom: cor('#a8bacd'), terra: 0.08, capim: [0, 0.2], arvores: ['penedo'], marcos: [['caixas', 5, 0.8, 5], ['fogueira', 3, 0.5, 5], ['monte', 6, 0]] },

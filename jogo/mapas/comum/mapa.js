@@ -3,7 +3,7 @@
 // Tudo é feito por código; do pacote da cidade só vêm as texturas de grama, pedra e água.
 import * as Tex from '../capital/texturas.js';
 import { criarPortal } from '../portal.js';
-import { criarPlaca } from './placas.js';
+import { criarVolta } from '../placa.js';
 
 // Cor de base do chão. Com E.areia, o "tom" da zona é a própria cor do chão (linear, 0 a 1) e "terra" é quanto de lajedo aparece:
 // serve para areia, cinza e neve, só muda a cor.
@@ -440,7 +440,7 @@ export function montarMapa(THREE, P, E = {}) {
   const portais = P.portais.map((p) => ({ ...p, chega: { ...p.chega } }));
   const luzes = portais.map((p) => { const l = criarPortal(THREE, p.x + 0.5, P.altura(p.x + 0.5, p.z + 0.5) + 0.06, p.z + 0.5); grupo.add(l.objeto); return l; });
 
-  for (const p of P.PLACAS) { const m = criarPlaca(THREE, p.id, p.x + 0.5, P.altura(p.x + 0.5, p.z + 0.5), p.z + 0.5); grupo.add(m); obstrui.push(m); }
+  { const { x, z } = P.PORTAL; for (const m of criarVolta(THREE, P.portais[0].para, x + 0.5, P.altura(x + 0.5, z + 0.5), z + 0.5, P.gira)) { grupo.add(m); obstrui.push(m); } }
 
   // ---- Luz: a mesma da cidade, com um leve tom do lugar ----
   const luz = { ceu: 0xf6f7f8, chao: 0xd6cec0, forca: 2.6, sol: 0xfff6ea, brilho: 1.55, de: [-2, 70, 74], ...E.luz };

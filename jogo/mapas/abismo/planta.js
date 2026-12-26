@@ -1,7 +1,6 @@
 // Planta do Abismo Branco (saída da esquerda de Alvorada Branca): entra-se pelo leste e dá-se com o precipício. A trilha segue a beira para o norte,
 // atravessa no estreito, volta pela beirada do outro lado e cruza o segundo abismo até a arena, no fundo. O comum está em ../comum/planta.js.
 import { criarPlanta, faixa, ruido, s01 } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor } from '../comum/areia.js';
 import { restos, parapeitos } from '../comum/gelo.js';
 
@@ -9,7 +8,7 @@ export const ARENA = { x: 20, z: 57, r: 13 };
 const g2 = (x, z, a, b, r) => Math.exp(-((Math.hypot(x - a, z - b) / r) ** 2)), grande = faixa([[60, -6], [58, 10], [51, 22], [53, 36], [45, 50], [47, 64], [44, 80], [46, 104]], 12.5), corte = faixa([[51, 23], [38, 26], [24, 25.5], [10, 28], [-24, 26]], 7);
 const COR = { musgo: '#b9cbda', cor: ['#98bfda', '#3b648e'] };
 export default criarPlanta({
-  id: 'abismo', nome: 'Abismo Branco', cidade: 'alvorada', aviso: AVISOS.abismo, lado: 'leste', muro: 2.5, muroL: 48, VOLTA: { x: 4, z: 46 }, semente: 9901, borda: 1.2, beira: 3.4, mata: 0.1, fenda: true, fundo: 0, AGUA: -12,
+  id: 'abismo', nome: 'Abismo Branco', cidade: 'alvorada', lado: 'leste', muro: 2.5, muroL: 48, VOLTA: { x: 4, z: 46 }, semente: 9901, borda: 1.2, beira: 3.4, mata: 0.1, fenda: true, fundo: 0, AGUA: -12,
   naAgua: (x, z) => Math.min(grande.d(x, z) + 3.6 * g2(x, z, 58, 9.5, 5.5), corte.d(x, z) + 1 * g2(x, z, 22, 25.6, 5)) + (ruido(x / 2.1, z / 2.1) - 0.5) * 1.2,
   base: { tom: cor('#a2b9d1'), terra: 0.15, capim: [0, 0.2] }, arvores: ['serac', 'penedo', 'cristal'], miudos: ['seixal', 'seixal', 'monte', 'seixal'], arvoredo: [0.06, 0.02],
   limpo: (x, z) => Math.hypot(x - ARENA.x, z - ARENA.z) < ARENA.r,

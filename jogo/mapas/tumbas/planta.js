@@ -1,13 +1,12 @@
 // Planta do Vale das Tumbas (saída de baixo de Miragem): entra-se pelo norte. É uma garganta só, que vai e volta entre dois paredões:
 // primeiro para o oeste, depois para o leste, e o fundo do vale fica embaixo. No Terraço dos Reis só se sobe pelo fundo. O comum está em ../comum/planta.js.
 import { criarPlanta, ruido } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor, murinhos } from '../comum/areia.js';
 
 const PEDRA = ['#c2ab86', '#7d6a50'], TOPO = '#cbb68f';
 export const PORTAS = [[33, 36], [45, 36], [58, 36], [68, 36], [16, 60], [36, 60], [47, 60]]; // onde procurar a beira sul do paredão
 export default criarPlanta({
-  id: 'tumbas', nome: 'Vale das Tumbas', cidade: 'miragem', aviso: AVISOS.tumbas, lado: 'norte', placa: [42.5, 8.5], placaCidade: [38.5, 5.5], muro: 5, muroL: 48, VOLTA: { x: 31, z: 75 }, semente: 5353, naAgua: () => 99, beira: 3.4, borda: 1.3, mata: 0.2,
+  id: 'tumbas', nome: 'Vale das Tumbas', cidade: 'miragem', lado: 'norte', vagas: [[42, 8], [38, 5]], muro: 5, muroL: 48, VOLTA: { x: 31, z: 75 }, semente: 5353, naAgua: () => 99, beira: 3.4, borda: 1.3, mata: 0.2,
   base: { tom: cor('#c2aa80'), terra: 0.12, capim: [0.1, 0.32] }, arvores: ['penedo', 'cubos', 'penedo'], miudos: ['seixal', 'cubos', 'seixal', 'arbusto'], arvoredo: [0.08, 0.025],
   ZONAS: [
     { id: 'porta', nome: 'Porta do Vale', x: 44, z: 9, rx: 34, rz: 11, tom: cor('#cbb084'), terra: 0.1, capim: [0.16, 0.34], flor: 2, arvores: ['penedo', 'cacto'], marcos: [['coluna', 5, 0.7, 4], ['vasos', 3, 0], ['cacto', 4, 0.4]] },

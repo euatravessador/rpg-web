@@ -19,7 +19,7 @@ export const naEntrada = (x, z) => x < RUINA.x && Math.abs(z - 66.5) < 2.1;
 export const COLUNAS = Array.from({ length: 6 }, (_, k) => { const a = 0.52 + (k * Math.PI) / 3; return { x: RUINA.x + Math.sin(a) * 6.6, z: RUINA.z + Math.cos(a) * 6.6, v: [1, 0.35, 0.8, 0.55, 1, 0.45][k] }; });
 
 const planta = criarPlanta({
-  id: 'campo', placa: [42.5, 8.5], placaCidade: [38.5, 5.5], miudos: ['arbusto', 'pedrinha', 'florido', 'arbusto'], nome: 'Campo dos Ipês', lado: 'norte', VOLTA: { x: 31, z: 75 }, semente: 4021, ZONAS, RODA: RUINA, arvores: ['arvore', 'pequi', 'ipe'],
+  id: 'campo', vagas: [[42, 8], [38, 5]], miudos: ['arbusto', 'pedrinha', 'florido', 'arbusto'], nome: 'Campo dos Ipês', lado: 'norte', VOLTA: { x: 31, z: 75 }, semente: 4021, ZONAS, RODA: RUINA, arvores: ['arvore', 'pequi', 'ipe'],
   naAgua: (x, z) => Math.abs(z - riachoZ(x)) - riachoL(x) + (ruido(x / 2.3, z / 2.3) - 0.5) * 0.7, // negativo = dentro
   morro: (x, z) => 3.8 * (ruido(x / 12 + 3, z / 12 + 8) - 0.3) + 0.7 * (ruido(x / 4.5, z / 4.5) - 0.5),
   PONTES: [{ nome: 'Ponte do Riacho', x: 40.5, z: riachoZ(40.5), l: 2, r: 4.2 }, { nome: 'Pinguela', x: 12, z: riachoZ(12), l: 2, r: 4 }],

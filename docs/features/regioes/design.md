@@ -10,7 +10,7 @@ Quatro regiões, cada uma com uma cidade principal e quatro mapas em volta. São
 3. **Traçado:** cada mapa tem trilhas só dele. Nenhum repete a curva de outro, nem entre regiões. Todo mapa tem um trecho alto de pedra que obriga a dar a volta para subir, árvores altas e moitas baixas misturadas, e o que tapa o jogador fica transparente.
 4. **Mistura de monstros:** o mapa de cima tem 3 ou 4 espécies. O da direita repete 1 ou 2 delas e traz novas, maiores e em menor número. O de baixo tem muitos da mais forte da direita, um resto da mais fraca e espécies novas. O da esquerda é quase todo de ferozes novos, com uma só espécie do mapa de baixo. Nenhum monstro é outro com cor trocada: cada um tem corpo próprio, no jogo inteiro.
 5. **Tamanho:** o corpo cresce com a força dentro da região, sem exagero perto do boneco. Cada região nova recomeça pequena. Chefes são os maiores.
-6. **Placas:** dos dois lados de cada portão, e também na chegada do mapa. Cima: "Alerta: região verde". Direita: laranja. Baixo: vermelha. Esquerda: um X, "Perigo: não vá". Todas mostram a faixa de níveis. São só aviso, ninguém é impedido de passar.
+6. **Placas:** uma só por saída, pequena e discreta, pendurada no meio do arco do portão, sem nenhuma no chão (pedido do dono em 26/12). Cima: faixa verde. Direita: laranja. Baixo: vermelha. Esquerda: um X e "Não vá!". Mostram o nome do lugar e a faixa de níveis. No mapa, a do portal de volta traz o nome da cidade. São só aviso, ninguém é impedido de passar.
 7. **Guia:** no centro de cada cidade um personagem fala sozinho, em balão, sobre os lugares e as cores das placas. Tocar nele abre a explicação completa.
 8. Cada região tem **um só chefe**, no fundo do mapa proibido, bem maior e mais demorado que o resto. Volta 20 minutos depois de cair [ASSUMPTION].
 9. Entre cidades se viaja com a **mulher do teleporte**, presente em todas. Cada cidade abre num nível mínimo [ASSUMPTION].
@@ -58,6 +58,7 @@ Região 1 completa primeiro. Depois cidade 2 com o teleporte e seus 4 mapas, e a
 
 ## History
 - 2026-12-25: criado a partir do pedido do dono.
+- 2026-12-26: placas pequenas penduradas no arco, no lugar das de chão.
 - 2026-12-25: placas, guia, mistura e tamanho dos monstros, relevo e trilhas próprias.
 - 2026-12-25: um chefe por região, nenhum monstro repetido, Boitatá de fogo sai, cidade Fronteira.
 - 2026-12-25: detalhes do dono para as regiões 2, 3 e 4; construção seguida das três.

@@ -1,13 +1,12 @@
 // Planta do Campo de Fuligem (saída de cima de Cinzal): entra-se pelo sul. A trilha foge para a esquerda e faz um gancho aberto por cima;
 // um braço vai para o leste. O fio de lava do norte corta o canto de trás, e a Lombada só se sobe pelo outro lado. O comum está em ../comum/planta.js.
 import { criarPlanta, faixa, ruido } from '../comum/planta.js';
-import { AVISOS } from '../comum/placas.js';
 import { cor, murinhos } from '../comum/areia.js';
 import { lavas, vulcao } from '../comum/lava.js';
 
 const rios = [faixa([[53, 49.5], [57, 53], [64, 53.5], [70, 56]], 1.7), faixa([[25, 54.5], [28, 57], [33, 57]], 1.6), faixa([[33.5, 20], [26, 23.5], [20, 24.5], [12, 27.5], [2, 28], [-24, 30]], 1.8)];
 export default criarPlanta({
-  id: 'fuligem', nome: 'Campo de Fuligem', cidade: 'cinzal', aviso: AVISOS.fuligem, lado: 'sul', placa: [38.5, 8.5], placaCidade: [38.5, 5.5], muro: 5, muroL: 48, VOLTA: { x: 38, z: 3 }, semente: 7331, borda: 0.8, beira: 3.4, mata: 0.16, ...lavas(rios, [[71, 57.5, 2.6], [34.5, 57, 1.7]], ruido),
+  id: 'fuligem', nome: 'Campo de Fuligem', cidade: 'cinzal', lado: 'sul', vagas: [[38, 8], [38, 5]], muro: 5, muroL: 48, VOLTA: { x: 38, z: 3 }, semente: 7331, borda: 0.8, beira: 3.4, mata: 0.16, ...lavas(rios, [[71, 57.5, 2.6], [34.5, 57, 1.7]], ruido),
   base: { tom: cor('#8b8482'), terra: 0.05, capim: [0.12, 0.28] }, arvores: ['carvao', 'penedo', 'carvao'], miudos: ['seixal', 'lasca', 'seixal', 'caido'], arvoredo: [0.12, 0.035],
   ZONAS: [
     { id: 'estrada', nome: 'Estrada de Cinzal', x: 42, z: 73, rx: 24, rz: 9, tom: cor('#8f8580'), terra: 0.3, capim: [0.1, 0.28], arvores: ['penedo', 'carvao'], marcos: [['sucata', 3, 0], ['carvao', 4, 0.4]] },
