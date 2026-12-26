@@ -1,6 +1,13 @@
 # Continuar daqui
 
-Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo ao fim de cada rodada e apaga o que já passou. **Atualizado:** 26/12/2026, 10h20.
+Resumo para uma conversa nova. Quem trabalhar no projeto atualiza este arquivo ao fim de cada rodada e apaga o que já passou. **Atualizado:** 26/12/2026, 15h25.
+
+## Rodada da tarde de 26/12
+- **Links:** normal (público) https://claude.ai/artifact/28u71E6qyp6bJRzQP8fF8z e administrador (só o dono) https://claude.ai/artifact/32hKwbhdxwB6wBr4qftxyE. Atualizar os dois a cada entrega.
+- Repositório agora é público (o dono mudou). Ramo `gh-pages` tem o jogo pronto, com `/admin`; falta o dono ligar o Pages. Para montar: `ferramentas/publicar.mjs` (com `--admin` para o segundo link).
+- Entraram: balões na borda, Mestre Tibério, classe no 10 e avançada no 70, pontos de skill, armas D a S, flechas, bichinhos, monstros do deserto, volta onde parou.
+- Fazendo: tela de inventário com os lugares no boneco (tarefa 50), efeito `noite-sem-lua` e ícones das 6 skills novas.
+- O que as listas abaixo dizem sobre links, página e classes é anterior a esta rodada.
 
 ## Onde estamos
 - Ramo `etapa/classes`, que inclui `etapa/m1`. Nada disso foi para o `main`.
