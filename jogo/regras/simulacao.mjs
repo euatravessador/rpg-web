@@ -1,5 +1,5 @@
 // Lutas de mentira, para medir tempo, vida perdida e XP por hora. Só os testes usam.
-import { CLASSES, armaDe } from './classes.js';
+import { CLASSES, NIVEL_DA_AVANCADA, NIVEL_DA_ESCOLHA, armaDe } from './classes.js';
 import * as P from './progresso.js';
 import * as L from './luta.js';
 import * as J from './jogador.js';
@@ -27,12 +27,17 @@ export const PESOS = {
   ferrabras: { forca: 3, agilidade: 2, vitalidade: 1.5, destreza: 1 },
   vulto: { forca: 3, agilidade: 2, vitalidade: 1, sorte: 1, destreza: 1 },
 };
-const degrau = (nivel) => (nivel >= 55 ? 5 : nivel >= 42 ? 4 : nivel >= 30 ? 3 : 2);
+const degrau = (nivel) => (nivel >= 55 ? 5 : nivel >= 42 ? 4 : nivel >= 30 ? 3 : nivel >= 20 ? 2 : 1);
 // Um jogador do nível, com a melhor arma que ele já pode usar. Do 50 em diante ela vem melhorada, como no jogo de verdade.
 export function pronto(classe, nivel, mais = nivel >= 99 ? 7 : nivel >= 75 ? 5 : nivel >= 50 ? 3 : 0, jeito = 'equilibrado') {
   const j = ate(novo(), nivel);
   if (classe !== 'peregrino') { J.escolherClasse(j, classe); J.equipar(j, J.ganharArma(j, armaDe(CLASSES[classe].tipo, degrau(nivel)).id, mais).n); }
-  return distribuir(j, JEITOS[jeito](PESOS[classe]));
+  if (classe !== 'peregrino') {
+    if (nivel >= NIVEL_DA_AVANCADA) J.evoluirClasse(j);
+    const { skills, umaPorVez } = JEITOS[jeito], fila = skills(J.skillsAbertas(j));
+    while (J.pontosDeSkillLivres(j)) J.subirSkill(j, (umaPorVez ? fila.find((s) => J.nivelDaSkill(j, s.id) < 10) : fila.toSorted((a, b) => J.nivelDaSkill(j, a.id) - J.nivelDaSkill(j, b.id))[0]).id);
+  }
+  return distribuir(j, JEITOS[jeito].pesos(PESOS[classe]));
 }
 
 // Uma luta a partir do instante t0. Um monstro começa a 8 quadradinhos e se aproxima; quatro já começam em volta.
@@ -90,7 +95,7 @@ export const MAPAS = [
 // a luta medida, 8 s até o próximo monstro e descanso até a vida encher.
 export function minutosDoNivel(nivel, n = 40) {
   const mapa = MAPAS.find((m) => nivel < m.ate), perto = mapa.especies.map((id) => ESPECIES[id]).filter((e) => e.nivel >= nivel - 5 && e.nivel <= nivel + 3);
-  const classes = nivel < 20 ? ['peregrino'] : SEIS, conta = { xp: 0, seg: 0, perdida: 0, luta: 0, vezes: 0 };
+  const classes = nivel < NIVEL_DA_ESCOLHA ? ['peregrino'] : SEIS, conta = { xp: 0, seg: 0, perdida: 0, luta: 0, vezes: 0 };
   for (const c of classes) { const j = pronto(c, nivel); for (const e of perto) {
     const r = media(j, fichaDaEspecie(e), n);
     conta.xp += P.xpDoMonstro(e.nivel) * P.parteDoXp(e.nivel, nivel); conta.seg += r.segundos + Math.max(8, 5 + r.perdida / 5); conta.perdida += r.perdida; conta.luta += r.segundos; conta.vezes++;
@@ -101,9 +106,9 @@ export function minutosDoNivel(nivel, n = 40) {
 // ---- Várias distribuições de pontos ----
 // Além da equilibrada (PESOS): quem prefere vida e quem prefere velocidade.
 export const JEITOS = {
-  equilibrado: (p) => p,
-  duro: (p) => ({ ...p, vitalidade: 3, agilidade: 1 }),
-  ligeiro: (p) => ({ ...p, vitalidade: 1, agilidade: 3 }),
+  equilibrado: { pesos: (p) => p, skills: (l) => l }, // pontos de skill por igual
+  duro: { pesos: (p) => ({ ...p, vitalidade: 3, agilidade: 1 }), skills: (l) => l.filter((s) => s.alvo === 'si').concat(l.filter((s) => s.alvo !== 'si')), umaPorVez: true }, // vantagens primeiro
+  ligeiro: { pesos: (p) => ({ ...p, vitalidade: 1, agilidade: 3 }), skills: (l) => l.toSorted((a, b) => b.dano * b.golpes - a.dano * a.golpes), umaPorVez: true }, // a mais forte até o 10, depois a próxima
 };
 
 // ---- Duelo ----

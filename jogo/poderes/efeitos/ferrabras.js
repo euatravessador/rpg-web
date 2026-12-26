@@ -19,4 +19,9 @@ export default {
   ],
   'onda-de-choque': [{ nome: 'fb-onda-de-choque', luz: 0.4 }, acerta(0.27, 14, { treme: 0.7, opcoes: { r: 14, cor: ['#24464f', '#6a9c9c', '#dfeeda', '#fffdf4'] } })],
   'mil-murros': [{ nome: 'fb-mil-murros', luz: 0.4 }, ...Array.from({ length: 9 }, (_, i) => acerta(0.18 + i * 0.09, 9 + i % 3 * 2, { opcoes: { r: 9 + i % 3 * 2, cor: LUZ } })), acerta(1.2, 13, { treme: 0.9, distancia: 2.2, opcoes: { r: 13, pontas: 9, cor: LUZ } })],
+  // Titã: Punho da Montanha. O chão treme desde o começo; acertos em 1,08 (o murro) e 1,4 s (a onda de pedras).
+  'punho-da-montanha': [
+    { nome: 'av-punho', onde: 'no-alvo', luz: 0.4 }, ...[0.05, 0.17, 0.29, 0.42].map((atraso, i) => ({ onde: 'no-alvo', atraso, treme: 0.18 + i * 0.1 })),
+    { onde: 'no-alvo', atraso: 1.08, acerto: true, treme: 1 }, { onde: 'no-alvo', atraso: 1.4, acerto: true, treme: 0.5 },
+  ],
 };

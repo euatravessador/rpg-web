@@ -52,4 +52,9 @@ export default {
     { nome: 'explosao', atraso: 1, onde: 'no-alvo', escala: 1.12, luz: 0.7, treme: 1, acerto: true, opcoes: { tam: 1.45, pedacos: 26 } },
     chao('anel', 98, 0.6, FOGO, noAlvo(1)), chao('queimado', 62, 3.2, CINZA, noAlvo(1.02, { luz: 0.5 })),
   ],
+  // Arquimago: Quatro Elementos. Acertos em 0,85 (fogo), 1,2 (gelo), 1,55 (pedra) e 1,95 s (raio).
+  'quatro-elementos': [
+    { nome: 'av-elementos', onde: 'no-alvo', luz: 0.4 },
+    ...[0.85, 1.2, 1.55, 1.95].map((atraso, i) => ({ onde: 'no-alvo', atraso, acerto: true, treme: [0.45, 0.45, 0.65, 1][i] })),
+  ],
 };

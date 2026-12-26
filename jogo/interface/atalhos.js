@@ -1,9 +1,9 @@
 // Os 9 lugares de skill e item (F1 a F9; o primeiro é o botão grande), os 2 botões rápidos de Vida e SP, o painel e o arrastar.
-import { ARMAS, ATAQUE, CLASSES, SKILLS } from '../regras/classes.js';
-import { LUGARES, armaNaMao, fichaDoJogador } from '../regras/jogador.js';
+import { ARMAS, ATAQUE, CLASSES, NIVEL_DA_ESCOLHA, SKILLS, skillNoNivel } from '../regras/classes.js';
+import { LUGARES, armaNaMao, fichaDoJogador, nivelDaSkill } from '../regras/jogador.js';
 import { recargaDaSkill } from '../regras/luta.js';
 import { EFEITOS, quantos } from '../regras/itens.js';
-import { ITEM, NOME_AUTO, daVez, desenhoDoItem, meus, paraQue, usavel } from './bolsa.js';
+import { ITEM, NOME_AUTO, cabe, daVez, desenhoDoItem, meus, paraQue, usavel } from './bolsa.js';
 import { iconeSkill } from './icones.js';
 import { descrever } from './textos.js';
 
@@ -37,7 +37,7 @@ export function criarAtalhos({ jogador, usarItem, barra, rapidos, painel, fantas
   virar.addEventListener('click', () => pagina(!barra.classList.contains('pagina-2'))); pagina(false);
   function linhaDeItem(id) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'skill'; b.dataset.skill = id; b.innerHTML = '<span class="arte"></span><span class="nome"><b></b><small></small></span><span class="custo"></span>';
-    desenho(b.firstChild, id); b.querySelector('b').textContent = nome(id); b.querySelector('small').textContent = paraQue(id, true); b.lastChild.textContent = `x${quantos(jogador(), id)}`; painel.append(b); itens.push({ el: b, id });
+    desenho(b.firstChild, id); b.querySelector('b').textContent = nome(id); b.querySelector('small').textContent = paraQue(id, true); b.lastChild.textContent = `x${cabe(quantos(jogador(), id))}`; painel.append(b); itens.push({ el: b, id });
   }
   function linha(s) {
     const aberta = abertas.has(s.id), b = document.createElement('button');
@@ -50,11 +50,11 @@ export function criarAtalhos({ jogador, usarItem, barra, rapidos, painel, fantas
   }
   function desenhar() {
     const j = jogador(), daClasse = Object.values(SKILLS).filter((s) => s.classe === j.classe).sort((a, b) => a.nivel - b.nivel);
-    tipo = ARMAS[armaNaMao(j)?.id]?.tipo ?? CLASSES[j.classe].tipo; abertas = new Set([ATAQUE, ...daClasse.filter((s) => s.nivel <= j.nivel).map((s) => s.id)]);
+    tipo = ARMAS[armaNaMao(j)?.id]?.tipo ?? CLASSES[j.classe].tipo; abertas = new Set([ATAQUE, ...daClasse.filter((s) => nivelDaSkill(j, s.id)).map((s) => s.id)]);
     itens = []; painel.replaceChildren();
-    if (vendo === 'itens') { const l = meus(j, ['comida-vida', 'comida-sp', 'frasco', 'uso']); for (const id of l) linhaDeItem(id); if (!l.length) { const p = document.createElement('p'); p.textContent = 'Você não tem item de usar. Os monstros soltam comida, e a loja vende frascos.'; painel.append(p); } }
-    else { linha({ id: ATAQUE, faz: 'Golpe da arma, sem gastar SP' }); for (const s of daClasse) linha({ ...s, faz: descrever(s) });
-    if (!daClasse.length) { const p = document.createElement('p'); p.textContent = 'As skills chegam com a classe, no nível 20.'; painel.append(p); } }
+    if (vendo === 'itens') { const l = meus(j, 'usar'); for (const id of l) linhaDeItem(id); if (!l.length) { const p = document.createElement('p'); p.textContent = 'Você não tem item de usar. Os monstros soltam comida, e a loja vende frascos.'; painel.append(p); } }
+    else { linha({ id: ATAQUE, faz: 'Golpe da arma, sem gastar SP' }); for (const s of daClasse) linha({ ...s, faz: descrever(skillNoNivel(s.id, nivelDaSkill(j, s.id) || 1)) });
+    if (!daClasse.length) { const p = document.createElement('p'); p.textContent = `As skills chegam com a classe. No nível ${NIVEL_DA_ESCOLHA}, fale com o Mestre das Classes.`; painel.append(p); } }
     botoes.forEach((b, i) => {
       const id = noLugar(i);
       desenho(b.arte, id);
@@ -66,7 +66,7 @@ export function criarAtalhos({ jogador, usarItem, barra, rapidos, painel, fantas
     destacar();
   }
   // Classe, nível, arma ou atalhos mudaram por fora: refaz.
-  function conferir() { const j = jogador(), novo = `${j.classe} ${j.nivel} ${j.arma} ${j.atalhos} ${botoes.length > LUGARES && RAPIDOS.map((t) => daVez(j, t))} ${arrumando()}`; if (novo === retrato) return; retrato = novo; escolha = null; desenhar(); }
+  function conferir() { const j = jogador(), novo = `${j.classe} ${j.avancada} ${j.nivel} ${j.arma} ${Object.values(j.skills)} ${j.atalhos} ${botoes.length > LUGARES && RAPIDOS.map((t) => daVez(j, t))} ${arrumando()}`; if (novo === retrato) return; retrato = novo; escolha = null; desenhar(); }
 
   function destacar() {
     botoes.forEach((b, i) => { b.el.classList.toggle('escolhido', !!escolha && escolha.lugar === i); b.el.classList.toggle('alvo', !!arrasto?.solto && arrasto.alvo === i); });
@@ -163,6 +163,7 @@ export function criarAtalhos({ jogador, usarItem, barra, rapidos, painel, fantas
   return {
     disparar, soltar,
     mostrar(qual) { vendo = qual; escolha = null; desenhar(); }, // 'skills' ou 'itens'
+    escolher(id) { conferir(); escolha = { id, lugar: null }; destacar(); painel.querySelector('.escolhido')?.scrollIntoView({ block: 'nearest' }); }, // espera o toque no botão
     get lugares() { return botoes.slice(0, LUGARES).map((_, i) => noLugar(i)); },
     // Põe skills recém-abertas nos botões livres, sem mexer nos que o jogador já arrumou.
     encaixar(ids) { const l = jogador().atalhos; for (const id of ids) if (!l.includes(id)) { const i = l.findIndex((v, n) => n > 0 && (!v || (SKILLS[v] && SKILLS[v].classe !== jogador().classe))); if (i > 0) l[i] = id; } guardar(); conferir(); },
@@ -174,7 +175,7 @@ export function criarAtalhos({ jogador, usarItem, barra, rapidos, painel, fantas
         const id = noLugar(i), item = usavel(id), falta = id ? resta(item ? 'item' : id) : 0;
         if (SKILLS[id] && (falta > (b.antes ?? 0) || b.de !== id)) { b.de = id; b.total = recargaDaSkill(fichaDoJogador(jogador()), id); } b.antes = falta; // a recarga inteira, já com a agilidade
         const parte = item ? Math.min(1, falta) : id && SKILLS[id] ? Math.min(1, falta / b.total) : 0, grau = Math.ceil(parte * 180), tem = item ? quantos(jogador(), id) : 0, seg = parte > 0 && !item ? String(Math.ceil(falta)) : '';
-        const apagado = !!id && (item ? !tem : APAGA.includes(pode(id).motivo)), n = item ? tem > 999 ? '999+' : String(tem) : '';
+        const apagado = !!id && (item ? !tem : APAGA.includes(pode(id).motivo)), n = item ? cabe(tem) : '';
         if (n !== b.n) { b.n = n; b.quantos.textContent = n; }
         if (grau !== b.grau) { b.grau = grau; b.el.style.setProperty('--resta', `${grau * 2}deg`); b.el.classList.toggle('recarrega', grau > 0); }
         if (seg !== b.seg) { b.seg = seg; b.falta.textContent = seg; }

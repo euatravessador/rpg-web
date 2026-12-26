@@ -10,7 +10,10 @@ import { criarInterface } from './interface.js';
 import { criarPlacar } from './placar.js';
 import { criarMochila } from './mochila.js';
 import { criarAtributos } from './atributos.js';
-import { criarEscolha } from './escolha.js';
+import { criarMestre } from './mestre.js';
+import { criarSkills } from './skills.js';
+import { criarRecomecar } from './recomecar.js';
+import { mostrarRetrato } from '../personagem/corpo/retrato.js';
 import { criarLoja } from './loja.js';
 import { criarBancada } from './bancada.js';
 import { criarAutomatico } from './automatico.js';
@@ -20,15 +23,16 @@ import { comprar, fabricar, guardar, usarAutomatico, usarItem, vender, venderArm
 import { criarModoTeste } from './modo-teste.js';
 import { criarAvisosDeLuta, criarBarraMonstro, numero } from './luta.js';
 import { ARMAS, ATAQUE } from '../regras/classes.js';
-import { criarJogador, equipar, escolherClasse, fichaDoJogador, ganharArma, ganharXp, gastarPonto, pontosLivres, skillsAbertas } from '../regras/jogador.js';
+import { criarJogador, equipar, escolherClasse, evoluirClasse, fichaDoJogador, ganharArma, ganharXp, gastarPonto, pontosDeSkillLivres, pontosLivres, skillsAbertas, subirSkill } from '../regras/jogador.js';
 import { fichaDeMonstro, xpParaSubir } from '../regras/progresso.js';
 import { atacar, criarLutador, passar, podeAgir, podeUsar, trocarFicha, usarSkill } from '../regras/luta.js';
 
-const p = new URLSearchParams(location.search), j = criarJogador({ nome: p.get('nome') ?? 'Aventureiro' }), agora = () => performance.now() / 1000;
+const p = new URLSearchParams(location.search), j = criarJogador({ nome: p.get('nome') ?? 'Aventureiro', sexo: p.get('sexo') ?? 'm' }), agora = () => performance.now() / 1000;
 const eu = criarLutador(fichaDoJogador(j), agora()), usos = []; let salvou = 0;
 const mudou = () => { trocarFicha(eu, fichaDoJogador(j)); salvou++; };
-const subirAte = (n) => { const antes = j.nivel, livres = pontosLivres(j), abertas = skillsAbertas(j); while (j.nivel < n) ganharXp(j, xpParaSubir(j.nivel) - j.xp); mudou(); eu.vida = eu.ficha.vidaMax; eu.mana = eu.ficha.manaMax; const skills = skillsAbertas(j).filter((s) => !abertas.includes(s)); controles.encaixar(skills.map((s) => s.id)); if (j.nivel > antes) avisos.subiu(j.nivel, { pontos: pontosLivres(j) - livres, skills }); };
-const virar = (id) => { j.classe = 'peregrino'; if (id !== 'peregrino') escolherClasse(j, id); mudou(); controles.encaixar(skillsAbertas(j).map((s) => s.id)); return { ok: true }; };
+const encaixar = () => controles.encaixar(skillsAbertas(j).map((s) => s.id));
+const subirAte = (n) => { let r = null; const antes = j.nivel, soma = { pontos: 0, pontosDeSkill: 0 }; while (j.nivel < n) { r = ganharXp(j, xpParaSubir(j.nivel) - j.xp); soma.pontos += r.pontos; soma.pontosDeSkill += r.pontosDeSkill; soma.podeEscolher ||= r.podeEscolher; soma.podeEvoluir ||= r.podeEvoluir; } mudou(); eu.vida = eu.ficha.vidaMax; eu.mana = eu.ficha.manaMax; if (j.nivel > antes) avisos.subiu(j.nivel, soma); };
+const virar = (id) => { j.classe = 'peregrino'; j.avancada = false; j.skills = {}; if (id !== 'peregrino') escolherClasse(j, id); mudou(); encaixar(); return { ok: true }; };
 
 const bichos = [['Tatu-Brasa', 38, 0.3, 0.42], ['Sapo-Boi', 40, 0.7, 0.36], ['Onça Velha', 42, 0.52, 0.56, true]].map(([nome, nivel, x, y, chefe]) => { const d = document.createElement('div'); d.className = 'bicho'; document.getElementById('tela').append(d); return { x, y, d, barra: criarBarraMonstro({ nome, nivel, chefe }), l: criarLutador(fichaDeMonstro(nivel), agora()) }; });
 let alvo = bichos[2];
@@ -41,10 +45,12 @@ const salvar = (fazer) => (...a) => { const r = fazer(j, ...a); if (r.ok) salvou
 const loja = criarLoja({ jogador: () => j, comprar: salvar(comprar), vender: salvar(vender), venderArma: salvar(venderArma) });
 const bancada = criarBancada({ jogador: () => j, fabricar: salvar(fabricar) });
 const automatico = criarAutomatico({ jogador: () => j, guardar: () => { salvou++; }, ponto: (x, y) => controles.ponto(x, y) });
-const mochila = criarMochila({ jogador: () => j, usar, equipar: (n) => { const r = equipar(j, n); mudou(); return r; } });
+const mochila = criarMochila({ jogador: () => j, usar, atalho: (id) => controles.porNoAtalho(id), equipar: (n) => { const r = equipar(j, n); mudou(); return r; } });
 const atributos = criarAtributos({ jogador: () => j, gastar: (a) => { const r = gastarPonto(j, a); mudou(); return r; } });
-const escolha = criarEscolha({ escolher: (id) => { const r = escolherClasse(j, id); if (r.ok) { mudou(); controles.encaixar(skillsAbertas(j).map((s) => s.id)); } return r; } });
-const teste = criarModoTeste({ nivel: (n) => { j.nivel = 1; j.xp = 0; j.atributos = Object.fromEntries(Object.keys(j.atributos).map((a) => [a, 1])); subirAte(n); }, classe: virar, pedras: () => { for (const id in j.pedras) j.pedras[id] += 10; }, armas: () => { Object.keys(ARMAS).forEach((id, i) => ganharArma(j, id, i * 7 % 16)); } });
+const mestre = criarMestre({ jogador: () => j, escolher: (id) => { const r = escolherClasse(j, id); if (r.ok) { mudou(); encaixar(); } return r; }, evoluir: () => { const r = evoluirClasse(j); if (r.ok) { mudou(); encaixar(); } return r; } });
+const skills = criarSkills({ jogador: () => j, atalho: (id) => controles.porNoAtalho(id), subir: (id) => { const r = subirSkill(j, id); if (r.ok) mudou(); return r; } });
+const recomecar = criarRecomecar({ jogador: () => j, naoAbriu: () => p.has('estragado'), apagar: async () => ({ ok: false, texto: 'Aqui é só teste.' }) });
+const teste = criarModoTeste({ nivel: (n) => { j.nivel = 1; j.xp = 0; j.avancada = false; j.skills = {}; j.atributos = Object.fromEntries(Object.keys(j.atributos).map((a) => [a, 1])); subirAte(n); }, classe: virar, pedras: () => { for (const id in j.pedras) j.pedras[id] += 10; }, armas: () => { Object.keys(ARMAS).forEach((id, i) => ganharArma(j, id, i * 7 % 16)); } });
 const avisos = criarAvisosDeLuta({ voltar: () => { eu.vida = eu.ficha.vidaMax; } });
 const controles = criarInterface({
   jogador: () => j, usarItem: (id) => usar(id).ok, guardar: () => { salvou++; }, falar() {}, aoComecarAndar() {},
@@ -55,14 +61,17 @@ const controles = criarInterface({
     if (alvo.l.vida <= 0) alvo.l.vida = alvo.l.ficha.vidaMax; return true;
   },
   pode: (id) => (id === ATAQUE ? { ok: podeAgir(eu, agora()) } : podeUsar(eu, id, agora())), resta: (id) => Math.max(0, (eu.recargas[id] ?? 0) - agora()),
+  aoMudar: (a) => { window.__teste.ajustes = structuredClone(a); },
+  borda: [
+    { nome: 'Mochila', icone: 'mochila', abrir: mochila.abrir, marca: () => mochila.novidade }, { nome: 'Skills', icone: 'livro', abrir: skills.abrir, marca: () => pontosDeSkillLivres(j) > 0 },
+    { nome: 'Person.', icone: 'pessoa', abrir: atributos.abrir, marca: () => pontosLivres(j) > 0, retrato: mostrarRetrato },
+  ],
   menu: [
-    { nome: 'Escolher classe', icone: 'classe', abrir: escolha.abrir, visivel: () => j.classe === 'peregrino' && j.nivel >= 20, marca: () => true },
-    { nome: 'Mochila', icone: 'mochila', abrir: mochila.abrir }, { nome: 'Atributos', icone: 'atributos', abrir: atributos.abrir, marca: () => pontosLivres(j) > 0 },
-    { nome: 'Uso automático', icone: 'automatico', abrir: automatico.abrir }, { nome: 'Loja', icone: 'loja', abrir: loja.abrir }, { nome: 'Bancada', icone: 'bancada', abrir: bancada.abrir },
-    { nome: 'Modo teste', icone: 'teste', abrir: teste.abrir, provisorio: true },
+    { nome: 'Uso automático', icone: 'automatico', abrir: automatico.abrir }, { nome: 'Trocar de personagem', icone: 'troca', abrir() {} }, { nome: 'Começar de novo', icone: 'recomecar', abrir: recomecar.abrir },
+    { nome: 'Modo teste', icone: 'teste', abrir: teste.abrir, provisorio: true }, { nome: 'Loja', icone: 'loja', abrir: loja.abrir, provisorio: true }, { nome: 'Bancada', icone: 'bancada', abrir: bancada.abrir, provisorio: true }, { nome: 'Mestre das Classes', icone: 'classe', abrir: mestre.abrir, provisorio: true },
   ],
 });
 const placar = criarPlacar();
 (function passo() { const t = agora(); passar(eu, t); usarAutomatico(j, eu, t); placar.mostrar(j, eu, t); controles.atualizar(null); for (const b of bichos) { const [x, y] = onde(b); b.d.style.transform = `translate(${x}px,${y}px)`; b.barra.mostrar(b.l.vida, b.l.ficha.vidaMax, x, y - 12, b === alvo, true); } requestAnimationFrame(passo); })();
-window.__teste = { pegou, loja, bancada, automatico, encher: () => { j.patacas = 12480; ITENS.forEach((i, k) => guardar(j, i.id, 1 + k * 7 % 23)); }, j, eu, usos, controles, mochila, atributos, escolha, teste, avisos, numero, bichos, subirAte, virar, agora, get salvou() { return salvou; } };
+window.__teste = { pegou, loja, bancada, automatico, encher: () => { j.patacas = 12480; ITENS.forEach((i, k) => guardar(j, i.id, 1 + k * 7 % 23)); }, j, eu, usos, controles, mochila, atributos, mestre, skills, recomecar, teste, avisos, numero, bichos, subirAte, virar, agora, get salvou() { return salvou; } };
 </script></body></html>

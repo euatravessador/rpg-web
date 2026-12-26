@@ -17,6 +17,7 @@
 //              todo efeito recebe em `o.rumo` a direção vista da câmera, em radianos: 0 = para a câmera, π/2 = direita da tela
 //   silhueta   no lugar de `nome`: cor de um contorno que segue o corpo por `dura` segundos, com `grossura`; pede quem.figura (malha do boneco)
 //   contorno   cor escura em volta das formas cheias, para ler no piso claro
+//   sem `nome`  não desenha nada: só `acerto` e `treme`, para o efeito que tem mais de um golpe
 //   acerto     chama aoAcertar(id, ponto, alvo do projétil) quando a parte começa (no projétil, quando chega ou cruza o alvo); treme = 0 a 1, em `tremor`
 import { createFrame, clearFrame, createFx } from './pixelfx/core/fx.js';
 import { stockActor } from './pixelfx/core/actor.js';
@@ -190,6 +191,7 @@ export function criarPoderes(THREE, cena) {
     } else lugar = parte.distancia ? andar(u.quem, rumo, parte.distancia) : { x: u.quem.x, z: u.quem.z };
     if (parte.treme) tremor = Math.max(tremor, parte.treme);
     if (parte.acerto && !voa) u.aoAcertar?.(u.id, lugar);
+    if (!parte.nome) return;
     const mod = u.mods.get(parte.nome), p = pegar(mod.meta);
     const a = { parte, u, p, lugar, rumo, sobra: 0, t: 0, borda: parte.contorno ? corDaBorda(parte.contorno) : 0,
       fx: createFx(mod, { actor: ator, rumo: rumo - giroCam, ...parte.opcoes }), ini: lugar, fim, quemVai: parte.segue === 'alvo' ? alvo : parte.segue ? u.quem : null, passou: false, altura: parte.altura || 0 };

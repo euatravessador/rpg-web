@@ -124,13 +124,7 @@ export const RECEITAS = Object.fromEntries([
   R('frasco-de-sp-grande', 'frasco-de-sp-grande', 2, { 'fio-de-cipo': 8, 'frasco-vazio': 2, 'semente-de-ipe': 1 }),
   R('frasco-de-vida-grande', 'frasco-de-vida-grande', 2, { 'pelo-de-onca': 6, 'frasco-vazio': 2, 'po-de-osso': 1 }),
   R('caldo-do-mapinguari', 'frasco-de-vida-grande', 15, { 'olho-do-mapinguari': 1, 'frasco-vazio': 15, resina: 2 }),
-  R('mel-de-jatai', 'mel-de-jatai', 1, { 'semente-de-ipe': 3, resina: 2 }),
-  R('cha-de-boldo', 'cha-de-boldo', 1, { 'capim-trancado': 1, 'frasco-vazio': 1 }),
-  R('frasco-de-vida-pequeno', 'frasco-de-vida-pequeno', 1, { goiaba: 2, 'frasco-vazio': 1 }),
-  R('frasco-de-sp-pequeno', 'frasco-de-sp-pequeno', 1, { rapadura: 2, 'frasco-vazio': 1 }),
-]);
-// Receitas da areia: entram em RECEITAS quando os materiais tiverem nome e desenho em jogo/itens, porque a bancada desenha todos.
-export const RECEITAS_DA_AREIA = Object.fromEntries([
+  // areia
   R('oleo-da-escama', 'oleo-de-pedra', 3, { 'escama-de-areia': 6, 'frasco-vazio': 1 }),
   R('fumo-da-orelha', 'fumo-de-espantar', 3, { 'orelha-de-feneco': 4, carvao: 1 }),
   R('sp-do-ferrao', 'frasco-de-sp-grande', 3, { 'ferrao-de-ambar': 5, 'frasco-vazio': 3 }),
@@ -143,6 +137,11 @@ export const RECEITAS_DA_AREIA = Object.fromEntries([
   R('isca-do-osso', 'isca-de-cheiro', 7, { 'osso-de-camelo': 4, 'po-de-osso': 2 }),
   R('retorno-de-couro', 'pena-de-retorno', 10, { 'couro-de-crocodilo': 4, 'tecido-de-algodao': 1 }),
   R('sp-da-piramide', 'frasco-de-sp-grande', 20, { 'ponta-de-piramide': 1, 'frasco-vazio': 20 }),
+  // base
+  R('mel-de-jatai', 'mel-de-jatai', 1, { 'semente-de-ipe': 3, resina: 2 }),
+  R('cha-de-boldo', 'cha-de-boldo', 1, { 'capim-trancado': 1, 'frasco-vazio': 1 }),
+  R('frasco-de-vida-pequeno', 'frasco-de-vida-pequeno', 1, { goiaba: 2, 'frasco-vazio': 1 }),
+  R('frasco-de-sp-pequeno', 'frasco-de-sp-pequeno', 1, { rapadura: 2, 'frasco-vazio': 1 }),
 ]);
 // Quantas vezes dá para fazer com o que está na mochila.
 export const vezesQueDa = (j, receita) => Math.min(...Object.entries(RECEITAS[receita].gasta).map(([id, n]) => Math.floor(quantos(j, id) / n)));

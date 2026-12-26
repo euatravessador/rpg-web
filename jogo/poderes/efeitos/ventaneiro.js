@@ -45,4 +45,11 @@ export default {
     flecha({ nome: 'flecha-furacao', atraso: 0.42, velocidade: 11.5, alcance: 9, sombra: 0.7, some: true, aoChegar: [],
       aoPassar: [{ ...batida(1.6), treme: 0.8 }, sopro(76, 0.5, noAlvo), rajada(66, 34, 14, 0.8), chao('rachado', 40, 1.8, TERRA, noAlvo)] }),
   ],
+  // Sentinela: Ipê Gigante. A flecha sai em 0,4 s; acertos na chegada e 0,5 / 0,85 / 1,2 s depois dela (o redemoinho).
+  'ipe-gigante': [
+    corda(8, 1.3), sopro(64, 0.4, { atraso: 0.4, treme: 0.3 }),
+    flecha({ atraso: 0.4, velocidade: 17, opcoes: { palette: ['#8f5f2c', '#c98d30', '#eab943', '#f8dc78', '#fdf2bd', '#ffffff'], raio: 9, comprimento: 40, folhas: 5 }, aoChegar: [
+      { nome: 'av-ipe', ...noAlvo, luz: 0.4, treme: 0.7 }, ...[0.5, 0.85, 1.2].map((atraso) => ({ ...noAlvo, atraso, acerto: true, treme: 0.45 })),
+    ] }),
+  ],
 };

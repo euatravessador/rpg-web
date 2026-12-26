@@ -20,3 +20,21 @@ export function criarJanela({ id, titulo, miolo, montar, aoFechar, antesDeFechar
     abrir() { if (!raiz.hidden) return; raiz.hidden = false; montar?.(); raiz.focus({ preventScroll: true }); },
   };
 }
+
+// Chave de ligar. trocar(): o toque; quem usa põe o estado com por(sim).
+export function criarChave(rotulo, trocar) {
+  const c = el('chave', '', 'button'); c.append(el('', '', 'i')); c.setAttribute('role', 'switch'); c.setAttribute('aria-label', rotulo); c.addEventListener('click', trocar);
+  return { el: c, por(sim) { c.setAttribute('aria-checked', !!sim); } };
+}
+// Trilho de arrastar: o dedo pega em qualquer lugar dele. aoMudar(v) a cada passo, aoSoltar() no fim. ponto: o de tela.js, para a página girada.
+export function criarTrilho({ menor, maior, passo, rotulo, ponto, aoMudar, aoSoltar }) {
+  const t = el('trilho'); let dedo = null, v = menor; t.append(el('cheio', '', 'i'), el('bola', '', 'b')); t.tabIndex = 0;
+  for (const [n, x] of [['role', 'slider'], ['aria-valuemin', menor], ['aria-valuemax', maior], ['aria-label', rotulo]]) t.setAttribute(n, x);
+  const mudar = (x) => { x = Math.max(menor, Math.min(maior, x)); if (x !== v) aoMudar(x); };
+  const arrastar = (e) => { const r = t.getBoundingClientRect(), p = ponto(r.left, r.top), q = ponto(r.right, r.bottom), de = Math.min(p.x, q.x) + 22, ate = Math.max(p.x, q.x) - 22; mudar(Math.round((menor + (ponto(e.clientX, e.clientY).x - de) / (ate - de) * (maior - menor)) / passo) * passo); };
+  t.addEventListener('pointerdown', (e) => { if (dedo !== null || e.button) return; dedo = e.pointerId; try { t.setPointerCapture(dedo); } catch { /* já saiu */ } arrastar(e); });
+  t.addEventListener('pointermove', (e) => { if (e.pointerId === dedo) arrastar(e); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) t.addEventListener(n, (e) => { if (e.pointerId === dedo) { dedo = null; aoSoltar(); } });
+  t.addEventListener('keydown', (e) => { const d = { ArrowLeft: -passo, ArrowDown: -passo, ArrowRight: passo, ArrowUp: passo }[e.key]; if (d) { e.preventDefault(); mudar(v + d); aoSoltar(); } });
+  return { el: t, get arrastando() { return dedo !== null; }, por(x) { v = x; t.style.setProperty('--k', (Math.max(menor, Math.min(maior, x)) - menor) / (maior - menor)); t.setAttribute('aria-valuenow', x); } };
+}

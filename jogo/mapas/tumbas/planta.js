@@ -30,6 +30,6 @@ export default criarPlanta({
   ],
   limpo: (x, z) => PORTAS.some(([a, b]) => Math.abs(x - a) < 2.8 && z > b - 2 && z < b + 5),
   antes: ({ cadaUm, ALTOS }) => cadaUm((x, z) => PORTAS.some(([a, b]) => Math.abs(x - a) < 3.2 && Math.abs(z - b) < 5) && ALTOS.some((q) => { const s = q.d(x, z); return s > 0 && s < 2.2; })), // as fachadas avançam do paredão
-  ESPECIES: [[null, 24]],
+  ESPECIES: [['hiena-risonha', 3], ['jarro-vivo', 9], ['gato-mumia', 7], ['chacal-enfaixado', 5]],
   pontos: () => [{ nome: 'Rua dos Reis', x: 54, z: 40 }, { nome: 'Fundo do Vale', x: 40, z: 69 }],
 });

@@ -1,10 +1,10 @@
 // Começar de novo: dois passos, com o segundo botão em outro lugar e travado por um instante, para um toque repetido não apagar nada.
-import { CLASSES } from '../regras/classes.js';
+import { nomeDaClasse } from '../regras/jogador.js';
 import { criarJanela } from './janela.js';
 
 const TRAVA = 1200; // ms até o "Sim" aceitar toque
 
-// jogador(): o de agora. naoAbriu: o progresso guardado não abriu. apagar(): recomeça e devolve uma promessa de { ok, texto }.
+// jogador(): o de agora. naoAbriu: o progresso guardado não abriu; valor ou função, lida a cada vez que a tela abre. apagar(): recomeça e devolve uma promessa de { ok, texto }.
 export function criarRecomecar({ jogador, naoAbriu, apagar }) {
   let relogio = 0;
   const janela = criarJanela({ id: 'recomecar', titulo: 'Começar de novo', aoFechar: () => clearTimeout(relogio), montar: () => passo(false), miolo: `
@@ -15,8 +15,8 @@ export function criarRecomecar({ jogador, naoAbriu, apagar }) {
   function passo(dois) {
     const j = jogador(), armas = j.itens.length; clearTimeout(relogio);
     q('.um').hidden = dois; q('.dois').hidden = !dois; q('.recado').textContent = '';
-    q('.diz').textContent = dois ? 'Tem certeza? Não dá para desfazer.' : naoAbriu ? 'Seu progresso guardado não abriu. Começando de novo, o jogo volta a salvar neste aparelho.'
-      : `Você volta ao nível 1. Vão embora: ${CLASSES[j.classe].nome} nível ${j.nivel}, ${armas} ${armas === 1 ? 'arma' : 'armas'} e todas as pedras.`;
+    q('.diz').textContent = dois ? 'Tem certeza? Não dá para desfazer.' : (typeof naoAbriu === 'function' ? naoAbriu() : naoAbriu) ? 'Seu progresso guardado não abriu. Começando de novo, o jogo volta a salvar neste aparelho.'
+      : `Você volta ao nível 1. Vão embora: ${nomeDaClasse(j)} nível ${j.nivel}, ${armas} ${armas === 1 ? 'arma' : 'armas'} e todas as pedras.`;
     sim.disabled = dois; if (dois) relogio = setTimeout(() => { sim.disabled = false; }, TRAVA);
   }
   q('.um .botao').addEventListener('click', () => passo(true));

@@ -3,7 +3,7 @@
 import { ARMAS, ATAQUE, SKILLS } from '../regras/classes.js';
 import { armaNaMao, fichaDoJogador, skillsAbertas } from '../regras/jogador.js';
 import { alvosDaSkill, atacar, criarLutador, passar, podeAgir, podeUsar, recargaDaSkill, ritmoDeAndar, tempoDaAcao, trocarFicha, usarSkill, valorDoEstado, velocidadeDaAcao } from '../regras/luta.js';
-import { sorteioDeArma, sorteioDePedras } from '../regras/aprimorar.js';
+import { sortearQuedas } from '../regras/quedas.js';
 import { numero } from '../interface/luta.js';
 import { longe } from './bichos.js';
 
@@ -169,14 +169,20 @@ export function criarCombate({ eu, jogador, heroi, armas, poderes, camera, lugar
   }
   function caiu(b) {
     if (alvo === b) alvo = null;
-    const { nivel, chefe } = b.especie, { ficha } = eu.lutador, arma1 = sorteioDeArma(nivel, chefe, ficha.tipo, sorte);
-    const achados = [...sorteioDePedras(nivel, chefe, sorte).map((id) => ['pedra', id]), ...(arma1 ? [['arma', arma1]] : [])];
-    achados.forEach(([tipo, id], i) => { const a = i * 2.1 + 0.6, x = b.x + Math.sin(a) * 0.5, z = b.z + Math.cos(a) * 0.5, ok = lugar().caminho.cabe(x, z); aoLargar(tipo, id, ok ? x : b.x, ok ? z : b.z); });
-    aoMatar(b.lutador.ficha.xp, nivel);
+    sortearQuedas(b.especie, eu.lutador, sorte).forEach((coisa, i) => { // em volta de onde ele caiu, cada uma num canto
+      const a = i * 2.1 + 0.6, d = 0.5 + 0.2 * i, x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d, ok = lugar().caminho.cabe(x, z); aoLargar(coisa, ok ? x : b.x, ok ? z : b.z);
+    });
+    aoMatar(b.lutador.ficha.xp, b.especie.nivel);
   }
+
+  // ---- Itens que mexem com os monstros ----
+  const porPerto = (raio) => vivos().filter((b) => !b.especie.chefe && longe(eu, b) <= raio);
+  const atrair = (raio) => porPerto(raio).forEach((b) => { b.lutador.ultimaLuta = agora; }); // Isca: para a cabeça do bicho é como ter apanhado
+  const espantar = () => vivos().forEach((b) => { if (b.estado === 'persegue' && b.lutador.vida === b.lutador.ficha.vidaMax) b.travado = Infinity; }); // Fumo: quem já vinha atrás sem ter apanhado desiste; o resto do tempo é com bichos.js
 
   mudou();
   return {
+    porPerto, atrair, espantar,
     vestir, mudou, pedir, mandar, em, caiu,
     get agora() { return agora; }, get alvo() { return alvo; }, get ordem() { return ordem; },
     parar() { ordem = null; }, // o jogador mandou outra coisa

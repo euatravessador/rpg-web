@@ -1,6 +1,6 @@
 // node jogo/regras/teste.mjs  (acrescente --tabela para ver os 99 níveis; lutas, chefes e duelos: equilibrio.mjs)
 import assert from 'node:assert/strict';
-import { ARMAS, CLASSES, SKILLS, armaDe } from './classes.js';
+import { ARMAS, CLASSES, SKILLS, armaDe, skillNoNivel } from './classes.js';
 import * as P from './progresso.js';
 import * as L from './luta.js';
 import * as J from './jogador.js';
@@ -15,11 +15,11 @@ const meio = () => 0.5;
 
 // ---- Dados ----
 assert.equal(Object.keys(CLASSES).length, 7);
-assert.equal(Object.keys(SKILLS).length, 48);
-for (const c of Object.keys(CLASSES).slice(1)) assert.equal(Object.values(SKILLS).filter((s) => s.classe === c).length, 8, c);
+assert.equal(Object.keys(SKILLS).length, 54);
+for (const c of Object.keys(CLASSES).slice(1)) assert.equal(Object.values(SKILLS).filter((s) => s.classe === c).length, 9, c);
 assert.equal(Object.keys(ARMAS).length, 30);
 for (const id of ['lamina-de-ferro', 'corta-nevoa', 'cajado-da-mare', 'canela-seca', 'voz-do-vento', 'garra-de-onca', 'mao-de-trovoada', 'beijo-de-cobra']) assert.ok(ARMAS[id], id);
-assert.deepEqual([ARMAS['espada-de-treino'].nivel, ARMAS['galho-torto'].nivel, ARMAS['aurora-partida'].ataque], [1, 20, 420]);
+assert.deepEqual([ARMAS['espada-de-treino'].nivel, ARMAS['galho-torto'].nivel, ARMAS['aurora-partida'].ataque], [1, 10, 420]);
 
 // ---- Pontos e XP ----
 assert.equal(P.pontosTotais(1), 48);
@@ -29,7 +29,7 @@ for (let n = 2; n < 99; n++) assert.ok(P.xpParaSubir(n) > P.xpParaSubir(n - 1));
 
 let j = novo();
 assert.equal(j.nome, 'Zé');
-assert.deepEqual(J.ganharXp(j, NaN), { subiu: 0, pontos: 0, skills: [] });
+assert.deepEqual(J.ganharXp(j, NaN), { subiu: 0, pontos: 0, pontosDeSkill: 0, podeEscolher: false, podeEvoluir: false, skills: [] });
 assert.equal(J.ganharXp(j, -5).subiu, 0);
 const pulo = J.ganharXp(j, P.xpParaSubir(1) + P.xpParaSubir(2) + P.xpParaSubir(3) + 2);
 assert.deepEqual([pulo.subiu, pulo.pontos, j.nivel, j.xp], [3, 9, 4, 2]);
@@ -53,7 +53,8 @@ console.log(mapas.map((m) => `${m}: ${horas[m].toFixed(1)} h, ${med(luta[m]).toF
 assert.ok(total > 14 && total < 16.5);
 for (let i = 1; i < 4; i++) { const [a, b] = [mapas[i - 1], mapas[i]]; assert.ok(horas[b] > horas[a] && med(risco[b]) > med(risco[a]) && med(luta[b]) > med(luta[a]), b); }
 
-j = ate(novo(), 19); assert.equal(J.escolherClasse(j, 'montante').motivo, 'nivel'); ate(j, 20);
+j = ate(novo(), 9); assert.equal(J.escolherClasse(j, 'montante').motivo, 'nivel'); assert.equal(J.podeEscolherClasse(j), false);
+assert.equal(J.ganharXp(j, P.xpParaSubir(9)).podeEscolher, true); assert.equal(J.ganharXp(j, P.xpParaSubir(10)).podeEscolher, false); assert.equal(J.podeEscolherClasse(j), true); ate(j, 20);
 
 // ---- Troca de classe e arma ----
 assert.equal(J.skillsAbertas(j).length, 0);
@@ -63,7 +64,7 @@ assert.equal(J.escolherClasse(j, 'peregrino').ok, false);
 assert.ok(J.escolherClasse(j, 'tempestario').ok);
 assert.equal(J.escolherClasse(j, 'vulto').motivo, 'ja-escolheu');
 assert.equal(J.armaNaMao(j).id, 'galho-torto');
-assert.deepEqual(J.skillsAbertas(j).map((s) => s.id), ['brasa-viva', 'folego-novo']);
+assert.deepEqual(J.skillsAbertas(j).map((s) => s.id), ['brasa-viva', 'folego-novo', 'espinho-de-pedra', 'coroa-de-gelo', 'vendaval', 'redoma-dourada', 'raio-partido']);
 assert.equal(J.equipar(j, 1).motivo, 'classe');
 assert.equal(J.equipar(j, J.ganharArma(j, 'cajado-da-mare').n).motivo, 'nivel');
 assert.equal(J.equipar(j, 999).motivo, 'item');
@@ -73,7 +74,7 @@ assert.ok(Math.abs(J.fichaDoJogador(j).ataque - antes.ataque - (24 * 1.75 - 5) *
 J.equipar(j, galho); assert.deepEqual(J.fichaDoJogador(j), antes);
 const mt = ate(novo(), 20); J.escolherClasse(mt, 'montante');
 assert.deepEqual([mt.itens.length, mt.arma], [1, 1]); // já tinha a espada
-assert.deepEqual(J.ganharXp(mt, [20, 21, 22, 23, 24].reduce((s, n) => s + P.xpParaSubir(n), 0)).skills.map((s) => s.id), ['giro-de-lamina']);
+assert.deepEqual(J.ganharXp(mt, [20, 21, 22, 23, 24].reduce((s, n) => s + P.xpParaSubir(n), 0)).pontosDeSkill, 2); // 22 e 24
 
 // ---- Limites das skills ----
 const mago = () => L.criarLutador(J.fichaDoJogador(j)), saco = (n = 20) => L.criarLutador({ ...P.fichaDeMonstro(n), vidaMax: 1e6 });
@@ -91,31 +92,32 @@ const errado = L.criarLutador({ ...a.ficha, tipo: 'espada' }); assert.equal(L.po
 a.vida = 0; assert.equal(L.podeUsar(a, 'brasa-viva', 9).motivo, 'caido'); assert.equal(L.atacar(a, b, 9, meio), null);
 
 // ---- Golpes e estados ----
-const de = (classe) => L.criarLutador({ ...J.fichaDoJogador(pronto(classe, 45)), encurta: 0, andar: 1 }); // sem a agilidade, para os números abaixo ficarem redondos
+const noDez = Object.fromEntries(Object.keys(SKILLS).map((id) => [id, 10]));
+const de = (classe) => L.criarLutador({ ...J.fichaDoJogador(pronto(classe, 70)), skills: noDez, encurta: 0, andar: 1 }); // sem a agilidade, para os números abaixo ficarem redondos
 const est = (id, i = 0) => SKILLS[id].estados[i]; // dura e valor, para o teste não quebrar a cada ajuste
 const seguro = () => 0.5, critica = () => 0;
-a = de('ferrabras'); b = saco(45);
+a = de('ferrabras'); b = saco(70);
 assert.equal(L.usarSkill(a, 'mil-murros', [b], 0, seguro).golpes.length, 10);
-assert.ok(L.golpear(a, saco(45), 1, 0, critica).critico);
-assert.ok(L.golpear(a, saco(45), 1, 0, () => 0.999).errou);
-b = saco(45); L.usarSkill(a, 'gancho', [b], 5, seguro);
+assert.ok(L.golpear(a, saco(70), 1, 0, critica).critico);
+assert.ok(L.golpear(a, saco(70), 1, 0, () => 0.999).errou);
+b = saco(70); L.usarSkill(a, 'gancho', [b], 5, seguro);
 assert.deepEqual([L.podeAgir(b, 5.5), L.podeAgir(b, 6)], [false, true]);
 const golpe = L.golpear(b, a, 1, 7, seguro).dano; L.usarSkill(a, 'casca-grossa', [], 7, seguro);
 assert.ok(Math.abs(L.golpear(b, a, 1, 7.1, seguro).dano / golpe - (1 - est('casca-grossa').valor)) < 0.03);
-a = de('vulto'); b = saco(45); L.usarSkill(a, 'lamina-de-veneno', [b], 0.1, seguro);
+a = de('vulto'); b = saco(70); L.usarSkill(a, 'lamina-de-veneno', [b], 0.1, seguro);
 let doses = []; for (let t = 0.1; t < 10; t += 0.1) doses.push(...L.passar(b, t));
 assert.deepEqual([doses.length, doses[0]], [6, Math.round(a.ficha.ataque * SKILLS['lamina-de-veneno'].estados[0].valor)]);
 b.vida = 1000; L.passar(b, 20); assert.equal(b.vida > 1000, true); // descansa fora da luta
 b.vida = 0; L.passar(b, 30); assert.equal(b.vida, 0);
 L.usarSkill(a, 'cortina-de-fumaca', [], 1.2, seguro); assert.ok(L.valorDoEstado(a, 'invisivel', 2));
 L.atacar(a, saco(), 3, seguro); assert.equal(L.valorDoEstado(a, 'invisivel', 3), 0);
-a = de('tempestario'); b = saco(45); L.usarSkill(a, 'redoma-dourada', [], 0, seguro);
+a = de('tempestario'); b = saco(70); L.usarSkill(a, 'redoma-dourada', [], 0, seguro);
 assert.ok(L.golpear(b, a, 1, 1, seguro).segurou > 0); assert.equal(a.vida, a.ficha.vidaMax);
 L.golpear(b, a, 50, 2, seguro); assert.ok(a.vida < a.ficha.vidaMax && !a.estados.redoma);
 a.vida = 1; const cura = L.usarSkill(a, 'folego-novo', [], 3, seguro).cura; assert.equal(cura, Math.round(a.ficha.vidaMax * SKILLS['folego-novo'].cura));
 L.usarSkill(a, 'coroa-de-gelo', [b], 6, seguro); assert.deepEqual([L.ritmoDeAtaque(b, 7), L.ritmoDeAndar(b, 7), L.ritmoDeAndar(b, 6.1 + est('coroa-de-gelo').dura)], [1 - est('coroa-de-gelo').valor, 1 - est('coroa-de-gelo').valor, 1]);
 a = de('ventaneiro'); L.usarSkill(a, 'passo-de-brisa', [], 0, seguro); assert.deepEqual([L.ritmoDeAtaque(a, 1), L.ritmoDeAndar(a, 1)], [1 + est('passo-de-brisa').valor, 1 + est('passo-de-brisa', 1).valor]);
-a = de('montante'); b = saco(45); const d1 = L.golpear(a, b, 1, 0, seguro).dano; L.usarSkill(a, 'brado-de-guerra', [], 0, seguro);
+a = de('montante'); b = saco(70); const d1 = L.golpear(a, b, 1, 0, seguro).dano; L.usarSkill(a, 'brado-de-guerra', [], 0, seguro);
 assert.ok(Math.abs(L.golpear(a, b, 1, 1, seguro).dano / d1 - 1.2) < 0.02);
 a.vida = 100; L.trocarFicha(a, { ...a.ficha, vidaMax: 9999 }); assert.equal(a.vida, 100);
 
@@ -124,13 +126,13 @@ for (const c of SEIS) {
   const l = L.criarLutador(J.fichaDoJogador(pronto(c, 99, 7, 'ligeiro'))), lento = L.criarLutador(J.fichaDoJogador({ ...pronto(c, 99), atributos: { ...novo().atributos } }));
   assert.equal(+L.velocidadeDaAcao(lento, 0).toFixed(2), 1.01); assert.ok(L.velocidadeDaAcao(l, 0) > 1.5);
   assert.ok(Math.abs(L.tempoDaAcao(lento, 0) / L.tempoDaAcao(l, 0) - L.velocidadeDaAcao(l, 0) / L.velocidadeDaAcao(lento, 0)) < 1e-9);
-  const s = Object.values(SKILLS).find((x) => x.classe === c && x.nivel === 20 && x.dano); L.usarSkill(l, s.id, [saco(99)], 0, meio); assert.ok(Math.abs(l.livre - L.tempoDaAcao(l, 0)) < 1e-9); // a 2ª skill sai mais cedo
+  const s = Object.values(SKILLS).find((x) => x.classe === c && x.nivel === 10 && x.dano); L.usarSkill(l, s.id, [saco(99)], 0, meio); assert.ok(Math.abs(l.livre - L.tempoDaAcao(l, 0)) < 1e-9); // a 2ª skill sai mais cedo
   l.estados.pressa = { ate: 9, valor: 5 }; assert.ok(Math.abs(L.velocidadeDaAcao(l, 1) - 2.5) < 1e-9);
 }
 // ---- Entre jogadores ----
 {
   const [x, y] = [J.fichaDoJogador(pronto('tempestario', 50)), J.fichaDoJogador(pronto('ventaneiro', 50))];
-  assert.equal(L.parteDoDano(x, y), CLASSES.tempestario.duelo); assert.equal(L.parteDoDano(x, P.fichaDeMonstro(50)), 1);
+  const [d20, d75] = CLASSES.tempestario.duelo; assert.ok(Math.abs(L.parteDoDano(x, y) - (d20 + (d75 - d20) * 30 / 55)) < 1e-9); assert.equal(L.parteDoDano({ ...x, nivel: 99 }, y), d75); assert.equal(L.parteDoDano(x, P.fichaDeMonstro(50)), 1);
   assert.equal(L.chanceDeAcerto(x, y, 0.4), 60); assert.equal(L.chanceDeAcerto(x, P.fichaDeMonstro(50)), 100);
   const l = L.criarLutador(y); L.porEstado(l, { id: 'preso', dura: 3, valor: 1 }, 0); assert.equal(l.estados.preso.ate, 1.5);
 }
@@ -139,18 +141,18 @@ for (const c of SEIS) {
 const usa = (classe, id, alvo, agora = 0) => { const l = de(classe); assert.ok(L.usarSkill(l, id, alvo ? [alvo] : [], agora, seguro).ok, id); return l; };
 const bate = (x, y, t = 1) => L.golpear(x, y, 1, t, seguro).dano;
 const esperado = (l, def) => l.ficha.ataque * 100 / (100 + def), quase = (x, y) => assert.ok(Math.abs(x - y) <= 1, `${x} ${y}`);
-a = usa('montante', 'muralha'); quase(bate(saco(45), a), esperado(saco(45), a.ficha.defesa * 2)); quase(bate(saco(45), a, 12), esperado(saco(45), a.ficha.defesa));
-b = saco(45); a = usa('montante', 'quebra-guarda', b); quase(bate(a, b), esperado(a, 45 * 0.7)); quase(bate(a, b, est('quebra-guarda').dura), esperado(a, 45));
-b = saco(45); a = usa('vulto', 'marca-da-sombra', b); assert.equal(b.vida, 1e6); quase(bate(a, b), esperado(a, 45) * 1.25);
+a = usa('montante', 'muralha'); quase(bate(saco(70), a), esperado(saco(70), a.ficha.defesa * 2)); quase(bate(saco(70), a, 12), esperado(saco(70), a.ficha.defesa));
+b = saco(70); a = usa('montante', 'quebra-guarda', b); quase(bate(a, b), esperado(a, 70 * 0.7)); quase(bate(a, b, est('quebra-guarda').dura), esperado(a, 70));
+b = saco(70); a = usa('vulto', 'marca-da-sombra', b); assert.equal(b.vida, 1e6); quase(bate(a, b), esperado(a, 70) * 1.25);
 b.estados.veneno = { ate: 6, valor: 100, proximo: 1 }; assert.deepEqual(L.passar(b, 1), [125]);
 a = usa('vulto', 'ligeireza'); assert.deepEqual([L.ritmoDeAtaque(a, 1), L.ritmoDeAndar(a, 1), L.ritmoDeAtaque(a, 15)], [1 + est('ligeireza').valor, 1 + est('ligeireza', 1).valor, 1]);
 a = usa('ferrabras', 'sangue-quente'); assert.deepEqual([L.ritmoDeAtaque(a, 1), L.ritmoDeAndar(a, 1)], [1 + est('sangue-quente').valor, 1]);
 a = usa('bacamarteiro', 'mira-firme'); const quaseCritico = () => (a.ficha.critico + est('mira-firme').valor * 100 - 1) / 100;
-assert.deepEqual([L.golpear(a, saco(45), 1, 1, quaseCritico).critico, L.golpear(a, saco(45), 1, est('mira-firme').dura, quaseCritico).critico], [true, false]);
-a = usa('ventaneiro', 'manto-de-folhas'); const c0 = L.chanceDeAcerto(saco(45).ficha, a.ficha) / 100 - 0.01;
-assert.deepEqual([L.golpear(saco(45), a, 1, 1, () => c0).errou, L.golpear(saco(45), a, 1, 12, () => c0).errou], [true, false]);
+assert.deepEqual([L.golpear(a, saco(70), 1, 1, quaseCritico).critico, L.golpear(a, saco(70), 1, est('mira-firme').dura, quaseCritico).critico], [true, false]);
+a = usa('ventaneiro', 'manto-de-folhas'); const c0 = L.chanceDeAcerto(saco(70).ficha, a.ficha) / 100 - 0.01;
+assert.deepEqual([L.golpear(saco(70), a, 1, 1, () => c0).errou, L.golpear(saco(70), a, 1, 12, () => c0).errou], [true, false]);
 for (const [classe, id] of [['ventaneiro', 'flecha-raiz'], ['bacamarteiro', 'bala-de-rede'], ['ferrabras', 'rasteira']]) for (const chefe of [false, true]) {
-  b = saco(45); b.ficha.chefe = chefe; usa(classe, id, b); const { dura } = est(id), fim = chefe ? dura / 2 : dura;
+  b = saco(70); b.ficha.chefe = chefe; usa(classe, id, b); const { dura } = est(id), fim = chefe ? dura / 2 : dura;
   assert.deepEqual([L.ritmoDeAndar(b, fim - 0.1), L.ritmoDeAndar(b, fim), L.podeAgir(b, fim - 0.1)], [0, 1, id !== 'rasteira'], id);
 }
 a = de('montante'); a.estados.preso = { ate: 3, valor: 1 }; assert.equal(L.podeUsar(a, 'investida', 1).motivo, 'preso'); assert.ok(L.podeUsar(a, 'corte-partido', 1).ok);
@@ -190,8 +192,8 @@ for (const lixo of ['{"versao":1,"ni', 'null', '[]', '{"versao":1}', JSON.string
 let r = (await J.abrir(caixa({ [CH]: JSON.stringify({ ...j, arma: 77, atributos: { forca: 99 }, atalhos: ['x', 'brasa-viva', 'brasa-viva'], itens: [...j.itens, null, { n: 1, id: 'faca-de-trilha', mais: 99 }, { n: 50, id: 'pocao-futura', qtd: 3 }] }) }))).jogador;
 assert.equal(J.armaNaMao(r).id, 'galho-torto'); assert.equal(J.pontosLivres(r), P.pontosTotais(20));
 assert.deepEqual(r.atalhos.slice(0, 3), [null, 'brasa-viva', null]); assert.deepEqual(r.itens.at(-1), { n: 50, id: 'pocao-futura', qtd: 3 });
-c = caixa({ [CH]: JSON.stringify({ ...j, versao: 3 }) });
-assert.equal((await J.abrir(c)).motivo, 'versao-nova'); assert.equal((await J.salvar(j, c)).motivo, 'versao-nova'); assert.equal(JSON.parse(c.d[CH]).versao, 3);
+c = caixa({ [CH]: JSON.stringify({ ...j, versao: 4 }) });
+assert.equal((await J.abrir(c)).motivo, 'versao-nova'); assert.equal((await J.salvar(j, c)).motivo, 'versao-nova'); assert.equal(JSON.parse(c.d[CH]).versao, 4);
 J.MIGRACOES[0] = ({ level, ...d }) => ({ ...d, nivel: level });
 for (const [sexo, vem] of [['f', 'f'], ['m', 'm'], [undefined, 'm'], ['x', 'm']]) { // progresso antigo não tem sexo
   assert.equal(J.criarJogador({ nome: 'Bia', sexo }).aparencia.sexo, vem);
@@ -225,6 +227,35 @@ assert.equal((await J.salvar(p7, c = caixa())).ok, true); assert.deepEqual((awai
 for (const [pedras, bless] of [[undefined, 0], [null, 0], [{ bless: -3 }, 0], [{ bless: 1.5 }, 0], [{ bless: 4 }, 4]]) assert.deepEqual((await J.abrir(caixa({ [CH]: JSON.stringify({ ...p7, pedras }) }))).jogador.pedras, { bless, soul: 0, esmeralda: 0 });
 
 for (const lixo of ['{{', '{"versao":99}']) { const k = caixa({ [CH]: lixo, [`${CH}.copia`]: 'x' }), z = novo(); assert.equal((await J.recomecar(z, k)).ok, true); assert.deepEqual([await J.abrir(k), k.d[`${CH}.antigo`]], [{ jogador: z, motivo: null }, lixo]); }
+// ---- Classe avançada, pontos e nível das skills ----
+{
+  assert.deepEqual([1, 10, 11, 12, 20, 30, 40, 41, 50, 70, 71, 75, 99].map(P.pontosDeSkill), [0, 0, 0, 1, 5, 10, 15, 16, 25, 45, 46, 51, 81]);
+  const g = ate(novo(), 69); assert.equal(J.pontosDeSkillLivres(g), 0); assert.equal(J.evoluirClasse(g).motivo, 'sem-classe'); J.escolherClasse(g, 'montante');
+  assert.deepEqual([J.nomeDaClasse(g), J.skillsAbertas(g).length, J.pontosDeSkillLivres(g), J.nivelDaSkill(g, 'corte-partido'), J.nivelDaSkill(g, 'racha-chao'), J.nivelDaSkill(g, 'brasa-viva'), J.nivelDaSkill(g, 'toString')], ['Espadeiro', 7, 44, 1, 0, 0, 0]);
+  assert.equal(J.evoluirClasse(g).motivo, 'nivel'); const sobe = J.ganharXp(g, P.xpParaSubir(69)); assert.deepEqual([sobe.podeEvoluir, sobe.pontosDeSkill, sobe.podeEscolher], [true, 1, false]);
+  assert.equal(L.podeUsar(L.criarLutador(J.fichaDoJogador(g)), 'racha-chao', 0).motivo, 'avancada'); assert.equal(J.subirSkill(g, 'racha-chao').motivo, 'fechada');
+  assert.deepEqual([J.podeEvoluir(g), J.evoluirClasse(g).skills.map((s) => s.id), J.nomeDaClasse(g), J.podeEvoluir(g), J.evoluirClasse(g).motivo], [true, ['racha-chao', 'sentenca-do-rei'], 'Marechal', false, 'ja-evoluiu']);
+  assert.ok(L.podeUsar(L.criarLutador(J.fichaDoJogador(g)), 'sentenca-do-rei', 0).ok);
+  for (let n = 2; n <= 10; n++) assert.deepEqual([J.previaDaSkill(g, 'corte-partido').length, J.subirSkill(g, 'corte-partido').nivel], [1, n]);
+  assert.equal(J.subirSkill(g, 'corte-partido').motivo, 'maximo'); assert.deepEqual(J.previaDaSkill(g, 'corte-partido'), []); assert.deepEqual(J.previaDaSkill(g, 'nada'), []);
+  const lg = L.criarLutador(J.fichaDoJogador(g)), um = saco(70), dez = saco(70); L.usarSkill(lg, 'corte-partido', [dez], 0, meio); lg.livre = 0; lg.recargas = {}; lg.ficha = { ...lg.ficha, skills: {} }; L.usarSkill(lg, 'corte-partido', [um], 0, meio);
+  assert.ok(Math.abs((1e6 - um.vida) / (1e6 - dez.vida) - 0.65) < 0.01);
+  while (J.pontosDeSkillLivres(g)) J.subirSkill(g, J.skillsAbertas(g).find((s) => J.nivelDaSkill(g, s.id) < 10).id); assert.equal(J.subirSkill(g, 'sentenca-do-rei').motivo, 'pontos');
+  ate(g, 99); for (const s of J.skillsAbertas(g)) while (J.subirSkill(g, s.id).ok); assert.deepEqual([J.pontosDeSkillLivres(g), J.skillsAbertas(g).every((s) => J.nivelDaSkill(g, s.id) === 10)], [0, true]);
+  for (const s of Object.values(SKILLS)) { // cada nível melhora alguma coisa, e o 10 é a tabela
+    assert.equal(skillNoNivel(s.id, 10), s); const soma = (x) => x.dano * x.golpes + (x.cura ?? 0) + (x.estados ?? []).reduce((v, e) => v + e.valor + e.dura, 0);
+    for (let n = 1; n < 10; n++) assert.ok(soma(skillNoNivel(s.id, n + 1)) > soma(skillNoNivel(s.id, n)), `${s.id} ${n}`);
+    if (s.momentos) assert.equal(s.momentos.length, s.golpes, s.id);
+  }
+  // Salvar, abrir e quem já jogava
+  const cx = caixa(); await J.salvar(g, cx); assert.deepEqual((await J.abrir(cx)).jogador, g);
+  const abre = async (d) => (await J.abrir(caixa({ [CH]: JSON.stringify(d) }))).jogador, antigo = (nivel, classe) => { const { skills, avancada, ...d } = ate(novo(), nivel); return { ...d, classe, versao: 2 }; };
+  const a55 = await abre(antigo(55, 'vulto')), a80 = await abre(antigo(80, 'vulto')), a15 = await abre(antigo(15, 'peregrino'));
+  assert.deepEqual([a55.avancada, J.skillsAbertas(a55).length, J.pontosDeSkillLivres(a55), a80.avancada, J.skillsAbertas(a80).length, J.nomeDaClasse(a80), J.podeEscolherClasse(a15)], [false, 7, 30, true, 9, 'Espectro', true]);
+  const sujo = await abre({ ...g, nivel: 50, avancada: true, skills: { 'corte-partido': 10, 'racha-chao': 5, 'brasa-viva': 4, investida: 99, x: 2 } }); assert.deepEqual([sujo.avancada, sujo.skills], [false, { 'corte-partido': 10 }]);
+  assert.deepEqual((await abre({ ...g, nivel: 20 })).skills, {}); // gastou mais do que tem: devolve tudo
+}
+
 // ---- Atributos: cada ponto aparece, e a dezena rende extra ----
 {
   const p = (atributo, valor = 1, classe = 'peregrino') => { const q = ate(novo(), 60); if (classe !== 'peregrino') J.escolherClasse(q, classe); q.atributos[atributo] = valor; return J.previa(q, atributo); };
@@ -258,10 +289,10 @@ for (const lixo of ['{{', '{"versao":99}']) { const k = caixa({ [CH]: lixo, [`${
 // ---- Dano por nível: média das 6 classes contra monstro do mesmo nível ----
 console.log('\nNível  golpe simples  crítico  skill mais forte (tudo junto / maior número)  vida');
 const danos = {};
-for (const n of [1, 10, 19, 20, 30, 42, 50, 55, 75, 99]) {
-  const linhas = (n === 1 ? [novo()] : n < 20 ? [pronto('peregrino', n)] : SEIS.map((c) => pronto(c, n))).map((q) => {
+for (const n of [1, 5, 9, 10, 15, 20, 30, 42, 50, 55, 70, 75, 99]) {
+  const linhas = (n === 1 ? [novo()] : n < 10 ? [pronto('peregrino', n)] : SEIS.map((c) => pronto(c, n))).map((q) => {
     const eu = L.criarLutador(J.fichaDoJogador(q)), bate = (vezes) => L.golpear(eu, L.criarLutador({ ...P.fichaDeMonstro(n), vidaMax: 1e9 }), vezes, 0, meio).dano;
-    const s = J.skillsAbertas(q), simples = bate(eu.ficha.golpe);
+    const s = J.skillsAbertas(q).map((x) => skillNoNivel(x.id, J.nivelDaSkill(q, x.id))), simples = bate(eu.ficha.golpe);
     return [simples, Math.round(simples * 1.6), s.length ? Math.max(...s.map((x) => (x.dano ? bate(x.dano) * x.golpes : 0))) : 0, s.length ? Math.max(...s.map((x) => (x.dano ? bate(x.dano) : 0))) : 0, eu.ficha.vidaMax];
   });
   const [simples, critico, junto, maior, vida] = danos[n] = [0, 1, 2, 3, 4].map((i) => Math.round(med(linhas.map((l) => l[i]))));
@@ -269,18 +300,17 @@ for (const n of [1, 10, 19, 20, 30, 42, 50, 55, 75, 99]) {
 }
 for (const [n, alvo] of [[1, 8], [20, 70], [30, 160], [50, 500], [75, 1300], [99, 2500]]) assert.ok(Math.abs(danos[n][0] / alvo - 1) < 0.2, `dano no nível ${n}: ${danos[n][0]}`);
 
-assert.ok(danos[99][2] >= 5000 && danos[99][2] <= 7000, `skill mais forte no 99: ${danos[99][2]}`);
-for (const s of Object.values(SKILLS)) assert.ok(s.dano * s.golpes <= 2.5, `${s.nome} passa de 7 mil no nível 99`);
+assert.ok(danos[99][2] >= 7000 && danos[99][2] <= 8000, `skill mais forte no 99: ${danos[99][2]}`);
+for (const s of Object.values(SKILLS)) assert.ok(s.dano * s.golpes <= (s.momentos ? 2.9 : 2.5), `${s.nome} passa do teto no nível 99`);
 
 // ---- Itens ----
 {
-  assert.ok(ITENS.every((i) => I.PRECOS[i.id])); const semDesenho = Object.keys(I.PRECOS).filter((id) => !ITENS.some((i) => i.id === id)), daAreia = Object.values(I.RECEITAS_DA_AREIA).map((r) => Object.keys(r.gasta)[0]);
-  assert.deepEqual([...semDesenho, ...daAreia].filter((id) => !daAreia.includes(id) || !I.PRECOS[id]), []); if (semDesenho.length) console.log(`\nItens da areia ainda sem nome e desenho em jogo/itens: ${semDesenho.join(', ')}`);
+  assert.deepEqual(Object.keys(I.PRECOS).sort(), ITENS.map((i) => i.id).sort()); // todo item tem preço, nome e desenho
   for (const { id, tipo } of ITENS) assert.equal(!['material', 'chefe', 'base'].includes(tipo), Object.hasOwn(I.EFEITOS, id), id);
   const gastos = Object.values(I.RECEITAS).flatMap((r) => Object.keys(r.gasta)); for (const { id, tipo } of ITENS) if (['material', 'chefe', 'base'].includes(tipo)) assert.ok(gastos.includes(id), `${id} sem uso na bancada`);
   const custo = (id) => I.PRECOS[id].compra ?? Infinity;
   for (const id in I.PRECOS) { const { compra, venda } = I.PRECOS[id]; assert.ok(venda > 0 && (!compra || venda < compra / 2), id); }
-  for (const r of [...Object.values(I.RECEITAS), ...Object.values(I.RECEITAS_DA_AREIA)]) {
+  for (const r of Object.values(I.RECEITAS)) {
     assert.ok(I.PRECOS[r.faz].venda * r.n < Object.entries(r.gasta).reduce((s, [id, n]) => s + custo(id) * n, 0), `${r.id}: comprar tudo, fazer e vender dá lucro`);
     assert.ok(I.PRECOS[r.faz].venda * r.n > 0.5 * Object.entries(r.gasta).reduce((s, [id, n]) => s + I.PRECOS[id].venda * n, 0), `${r.id}: joga dinheiro fora`);
   }

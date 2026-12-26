@@ -8,11 +8,11 @@ export const ATRIBUTOS = ['forca', 'agilidade', 'vitalidade', 'inteligencia', 'd
 export const TABELAS = {
   //          nível: valor
   abates: { 1: 35, 7: 95, 15: 115, 22: 145, 29: 165, 50: 330, 75: 560, 98: 900 }, // monstros do próprio nível para subir
-  vida: { 1: 42, 4: 53, 8: 100, 13: 190, 19: 390, 20: 660, 25: 1100, 30: 2300, 50: 11000, 60: 26000, 75: 45000, 99: 94000 }, // do monstro
+  vida: { 1: 42, 4: 53, 8: 100, 13: 190, 19: 390, 20: 660, 25: 1050, 30: 2000, 50: 9000, 60: 23500, 75: 42500, 99: 94000 }, // do monstro
   ritmo: { 1: 1.2, 30: 1.2, 99: 2 }, // do monstro: segundos entre golpes; os dos últimos mapas batem mais devagar e mais pesado
   // chefe: vezes a ficha de um monstro comum do nível dele
-  vidaDeChefe: { 36: 12, 58: 15, 82: 20, 99: 43 },
-  ataque: { 1: 4.3, 4: 7.7, 8: 13, 13: 26, 19: 49, 20: 70, 25: 98, 30: 160, 50: 500, 60: 850, 75: 1350, 99: 3000 }, // do monstro
+  vidaDeChefe: { 36: 12, 58: 13.5, 82: 20, 99: 43 },
+  ataque: { 1: 4.3, 4: 7.7, 8: 13, 13: 26, 19: 49, 20: 70, 25: 95, 30: 150, 50: 470, 60: 800, 75: 1350, 99: 3000 }, // do monstro
 };
 function entre(tabela, nivel) {
   const ns = Object.keys(tabela).map(Number); // chaves inteiras saem em ordem crescente
@@ -40,6 +40,10 @@ export function pontosGastos(atributos) {
   for (const a of ATRIBUTOS) for (let v = 1; v < atributos[a]; v++) soma += custoDoPonto(v);
   return soma;
 }
+
+// ---- Pontos de skill ----
+// Do 11 ao 40, 1 a cada 2 níveis; do 41 ao 70, 1 por nível; do 71 ao 99, 36. No 99 dá 81: as 9 skills no 10.
+export const pontosDeSkill = (nivel) => Math.min(15, Math.max(0, Math.floor((nivel - 10) / 2))) + Math.min(30, Math.max(0, nivel - 40)) + Math.floor(Math.max(0, nivel - 70) * 36 / 29);
 
 // ---- Números de combate ----
 export const ataqueDaArma = (arma, mais) => Math.round(arma.ataque * (1 + 0.05 * mais)); // +15 = 75% a mais

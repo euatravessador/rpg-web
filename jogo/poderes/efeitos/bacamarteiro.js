@@ -51,4 +51,9 @@ export default {
       { ...estouro(1.45, 31), escala: 1.1, treme: 1 }, chao('anel', 98, 0.6, FOGO, { onde: 'no-alvo' }), chao('queimado', 58, 3, CINZA, { onde: 'no-alvo', luz: 0.5 }),
     ] },
   ],
+  // Xerife: Navio Fantasma. Acertos em 1 / 1,13 / 1,26 / 1,39 / 1,52 (um por canhão) e 1,98 s (a salva).
+  'navio-fantasma': [
+    { nome: 'av-navio', onde: 'no-alvo', luz: 0.4 },
+    ...[1, 1.13, 1.26, 1.39, 1.52, 1.98].map((atraso, i) => ({ onde: 'no-alvo', atraso, acerto: true, treme: i === 5 ? 1 : 0.4 })),
+  ],
 };

@@ -17,12 +17,20 @@
 }
 #interface .chapa svg, #falar svg { width: 24px; height: 24px; color: var(--ardosia); }
 #interface .chapa:active, #interface #falar:active { transform: translateY(1px) scale(.97); }
-#interface #deitar { height: 44px; font-size: 13px; opacity: .92; }
 #falar { position: absolute; left: 50%; bottom: calc(var(--rb) + 16px); translate: -50% 0; }
 #interface #voltar, #interface.arrumando #falar { display: none; }
-#deitar { display: none !important; }
-.em-pe #deitar { display: flex !important; }
 .girado #interface #voltar { display: flex; }
+
+/* ---- Balõezinhos da borda direita: Mochila, Skills e Person. ---- encostam na borda e respeitam o recorte */
+#borda { position: absolute; right: 0; top: calc(var(--rc) + 72px); display: flex; flex-direction: column; gap: 9px; } .arrumando #borda { display: none; }
+.deitado #borda { top: calc(var(--rc) + 10px); } .deitado #cantos { flex-direction: row-reverse; right: calc(var(--rd) + 66px); }
+#interface .balao {
+  position: relative; box-sizing: content-box; width: 50px; height: 48px; padding-right: var(--rd); display: grid; grid-template: 31px 15px / 50px; justify-items: center; align-content: center; pointer-events: auto; opacity: .92; border-radius: 15px 0 0 15px;
+  background: linear-gradient(90deg, #f7f0ddd9 50px, #f7f0dd40); box-shadow: 0 0 0 1.5px #b99b62b3, 0 0 0 3.5px #4b607973, 0 3px 8px 2px #26304f2b;
+}
+#interface .balao:active { opacity: 1; translate: 2px 0; } .balao i { display: block; width: 27px; height: 27px; margin-top: 2px; color: var(--ardosia); } .balao span { font-size: 11px; line-height: 13px; font-weight: 700; letter-spacing: -.1px; }
+.balao i:has(canvas) { width: 31px; height: 31px; margin: 0; border-radius: 50%; overflow: hidden; background: #b9d3da; box-shadow: 0 0 0 1px #b99b62; } .balao canvas { display: block; width: 92px; height: 92px; margin: -1px 0 0 -30px; } /* só a cabeça do retrato */
+.balao.marcado::after { content: ""; position: absolute; left: -3px; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: #d0432f; box-shadow: 0 0 0 2px #fff6df; }
 
 /* ---- Direcional ---- */
 #direcional { display: none; position: absolute; left: 0; bottom: 0; width: calc(var(--re) + 208px); height: calc(var(--rb) + 196px); pointer-events: auto; touch-action: none; }

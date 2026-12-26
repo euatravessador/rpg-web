@@ -16,4 +16,9 @@ export default {
     acerta(0.24, 11, { onde: 'no-alvo', distancia: 0, treme: 0.4 }),
   ],
   'racha-chao': [{ nome: 'mt-racha-chao', luz: 0.4 }, acerta(0.24, 16, { distancia: 1.8, treme: 0.9, opcoes: { r: 16, cor: ['#3a2a32', '#c06a44', '#e9b069', '#fbe6b4'] } })],
+  // Marechal: Sentença do Rei. Acertos em 0,68 (a espada crava) e 1,18 s (a onda de ouro).
+  'sentenca-do-rei': [
+    { nome: 'av-sentenca', onde: 'no-alvo', luz: 0.4 },
+    { onde: 'no-alvo', atraso: 0.68, acerto: true, treme: 1 }, { onde: 'no-alvo', atraso: 1.18, acerto: true, treme: 0.35 },
+  ],
 };

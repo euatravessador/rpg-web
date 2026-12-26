@@ -51,10 +51,10 @@ export function criarAvisosDeLuta({ voltar }) {
   return {
     cair: queda.abrir, levantar: queda.fechar, get caido() { return queda.aberto; },
     // nivel: o novo. r: o que ganharXp devolveu.
-    subiu(nivel, { pontos = 0, skills = [] } = {}) {
+    subiu(nivel, { pontos = 0, pontosDeSkill = 0, podeEscolher, podeEvoluir, skills = [] } = {}) {
       const novas = el('novas'); novas.append(...skills.map((s) => { const d = el('nova'); d.append(comIcone('arte', iconeSkill(s.id)), el('', SKILLS[s.id].nome, 'span')); return d; }));
-      festa.replaceChildren(el('grande', `Nível ${nivel}`, 'b'), ...(pontos ? [el('', `+${pontos} pontos de atributo`, 'span')] : []), ...(skills.length ? [el('', skills.length > 1 ? 'Skills novas' : 'Skill nova', 'small'), novas] : []));
-      festa.hidden = true; void festa.offsetWidth; festa.hidden = false; clearTimeout(some); some = setTimeout(() => { festa.hidden = true; }, skills.length ? 4200 : 2800);
+      festa.replaceChildren(el('grande', `Nível ${nivel}`, 'b'), ...(pontos ? [el('', `+${pontos} pontos de atributo`, 'span')] : []), ...(pontosDeSkill ? [el('', `+${pontosDeSkill} ${pontosDeSkill === 1 ? 'ponto' : 'pontos'} de skill`, 'span')] : []), ...(podeEscolher || podeEvoluir ? [el('mestre', `Você já pode ${podeEscolher ? 'escolher sua classe' : 'evoluir de classe'}. Fale com o Mestre das Classes, na cidade.`, 'span')] : []), ...(skills.length ? [el('', skills.length > 1 ? 'Skills novas' : 'Skill nova', 'small'), novas] : []));
+      festa.hidden = true; void festa.offsetWidth; festa.hidden = false; clearTimeout(some); some = setTimeout(() => { festa.hidden = true; }, podeEscolher || podeEvoluir ? 6500 : skills.length ? 4200 : 2800);
     },
   };
 }

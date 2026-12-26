@@ -1,8 +1,9 @@
-// Monta o que fica por cima do jogo: direcional, botões de poder, menu, painel de Skills e "Deitar a tela".
+// Monta o que fica por cima do jogo: direcional, botões de poder, balõezinhos da borda, Menu (Configurações) e o painel de arrumar os botões.
 import { criarTela } from './tela.js';
 import { criarDirecional } from './direcional.js';
 import { criarAtalhos, LUGARES } from './atalhos.js';
-import { abas } from './bolsa.js';
+import { abas, usavel } from './bolsa.js';
+import { criarConfiguracoes } from './configuracoes.js';
 import { iconeTela } from './icones.js';
 
 const MOLDE = `
@@ -11,12 +12,11 @@ const MOLDE = `
 <div id="atalhos" role="group" aria-label="Botões de poder"></div>
 <button id="falar" type="button" hidden>${iconeTela('fala')}<span></span></button>
 <div id="cantos">
-  <button id="abrir-menu" class="chapa" type="button" aria-expanded="false" aria-controls="menu">${iconeTela('menu')}<span>Menu</span></button>
-  <button id="deitar" class="chapa" type="button">${iconeTela('deitar')}<span>Deitar</span></button>
+  <button id="abrir-menu" class="chapa" type="button" >${iconeTela('menu')}<span>Menu</span></button>
   <button id="voltar" class="chapa" type="button">${iconeTela('voltar')}<span>Voltar</span></button>
 </div>
-<nav id="menu" aria-label="Menu" hidden></nav>
-<section id="skills" aria-label="Skills" hidden>
+<nav id="borda" aria-label="Mochila, skills e personagem"></nav>
+<section id="skills" aria-label="Arrumar os botões" hidden>
   <header><div></div><button id="fechar-skills" type="button" aria-label="Fechar">${iconeTela('fechar')}</button></header>
   <div class="lista"></div>
   <footer><p></p><button id="tirar" type="button" hidden>Tirar</button></footer>
@@ -25,12 +25,14 @@ const MOLDE = `
 
 // jogador(): o jogador salvo. usar(id) -> bool. pode(id): resultado de podeUsar ('ataque' também). resta(id): segundos de recarga. guardar(): salva.
 // usarItem(id) -> bool: gasta o item, salva e avisa o jogador. resta('item'): segundos até poder usar outro. Sem usarItem, itens não vão para os botões.
-// menu: [{ nome, icone, abrir, visivel?(), marca?(), provisorio? }], além de Skills. aoSoltar(): larga também os toques da cena.
-export function criarInterface({ jogador, usar, pode, resta, guardar, menu, usarItem, falar, aoComecarAndar, aoSoltar }) {
+// borda: os balõezinhos, [{ nome, icone, abrir, marca?(), retrato?(canvas, aparencia) }]; com retrato, desenha a cabeça do personagem no lugar do ícone.
+// menu: o que vai em Configurações além de som, gráficos, deitar e arrumar os botões: [{ nome, icone, abrir, visivel?(), provisorio? }]. aoMudar(ajustes): som ou gráfico mudou.
+// aoSoltar(): larga também os toques da cena.
+export function criarInterface({ jogador, usar, pode, resta, guardar, borda = [], menu = [], aoMudar, usarItem, falar, aoComecarAndar, aoSoltar }) {
   const caixa = document.createElement('div'); caixa.id = 'interface'; caixa.innerHTML = MOLDE;
   document.getElementById('carregando').before(caixa);
-  const q = (s) => caixa.querySelector(s), painel = q('#skills'), abrirMenu = q('#abrir-menu'), lista = q('#menu'), botaoFalar = q('#falar');
-  let aberto = false, perto = null, marcado = false;
+  const q = (s) => caixa.querySelector(s), painel = q('#skills'), botaoFalar = q('#falar');
+  let aberto = false, perto = null, vez = 0;
 
   const tela = criarTela(() => soltarTudo());
   const direcional = criarDirecional(q('#direcional'), tela.ponto, aoComecarAndar);
@@ -49,28 +51,33 @@ export function criarInterface({ jogador, usar, pode, resta, guardar, menu, usar
     if (sim === aberto) return;
     soltarTudo(); aberto = sim; painel.hidden = !sim; if (sim) verAba('skills'); caixa.classList.toggle('arrumando', sim);
   }
-  function mostrarMenu(sim) {
-    if (sim) { soltarTudo(); mostrarPainel(false); for (const i of entradas) { i.el.hidden = !(i.visivel?.() ?? true); i.el.classList.toggle('marcado', !!i.marca?.()); } }
-    lista.hidden = !sim; abrirMenu.setAttribute('aria-expanded', sim);
-  }
-  const entradas = [{ nome: 'Skills', icone: 'livro', abrir: () => mostrarPainel(true) }, ...menu].map((i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `${iconeTela(i.icone)}<span></span>`; b.lastChild.textContent = i.nome;
-    if (i.provisorio) { const s = document.createElement('small'); s.textContent = 'provisório'; b.lastChild.append(s); }
-    b.addEventListener('click', () => { mostrarMenu(false); i.abrir(); }); lista.append(b); return { ...i, el: b };
-  });
+  const girar = (sim) => { mostrarPainel(false); configuracoes.fechar(); tela.girar(sim); }; // false desfaz o "Deitar a tela"
+  const configuracoes = criarConfiguracoes({ aoMudar, ponto: tela.ponto, acoes: [
+    { nome: 'Deitar a tela', icone: 'deitar', abrir: () => girar(true), visivel: () => tela.modo === 'em-pe' }, { nome: 'Voltar a tela em pé', icone: 'voltar', abrir: () => girar(false), visivel: () => tela.girado },
+    { nome: 'Arrumar os botões', icone: 'botoes', abrir: () => mostrarPainel(true) }, ...menu,
+  ] });
   // "click" e não "pointerdown": um toque que começou aqui não pode cair no que aparecer embaixo do dedo.
-  abrirMenu.addEventListener('click', () => mostrarMenu(lista.hidden));
-  document.addEventListener('pointerdown', (e) => { if (!lista.hidden && !e.target.closest('#menu, #abrir-menu')) mostrarMenu(false); }, true);
+  const abre = (fazer) => () => { soltarTudo(); mostrarPainel(false); fazer(); };
+  q('#abrir-menu').addEventListener('click', abre(configuracoes.abrir));
+  const baloes = borda.map((i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'balao'; b.innerHTML = `<i>${iconeTela(i.icone)}</i><span></span>`; b.lastChild.textContent = i.nome;
+    b.addEventListener('click', abre(i.abrir)); q('#borda').append(b); return { ...i, el: b, marcado: false, de: null };
+  });
+  function retratar(b) { // só quando a aparência muda; até o desenho chegar fica o ícone
+    const { aparencia } = jogador(); if (!b.retrato || b.de === aparencia) return; b.de = aparencia;
+    const c = document.createElement('canvas'); c.width = c.height = 192;
+    Promise.resolve(b.retrato(c, aparencia)).then(() => { if (b.de === aparencia) b.el.firstChild.replaceChildren(c); }, () => setTimeout(() => { if (b.de === aparencia) b.de = null; }, 5000)); // sem rede: tenta de novo
+  }
+  function conferirBorda() { for (const b of baloes) { retratar(b); const m = !!b.marca?.(); if (m !== b.marcado) { b.marcado = m; b.el.classList.toggle('marcado', m); } } }
   q('#fechar-skills').addEventListener('click', () => mostrarPainel(false));
-  q('#deitar').addEventListener('click', () => { mostrarPainel(false); mostrarMenu(false); tela.girar(true); });
-  q('#voltar').addEventListener('click', () => { mostrarPainel(false); mostrarMenu(false); tela.girar(false); });
+  q('#voltar').addEventListener('click', () => girar(false));
   botaoFalar.addEventListener('click', () => { if (perto) falar(perto); });
-  for (const n of ['touchstart', 'touchmove']) caixa.addEventListener(n, (e) => { if (e.cancelable && !e.target.closest('.chapa, #falar, #menu, #virar-pagina, header, footer') && !(e.target.closest('.lista') && !e.target.closest('.skill:not(.fechada) .arte'))) e.preventDefault(); }, { passive: false });
+  for (const n of ['touchstart', 'touchmove']) caixa.addEventListener(n, (e) => { if (e.cancelable && !e.target.closest('.chapa, .balao, #falar, #virar-pagina, header, footer') && !(e.target.closest('.lista') && !e.target.closest('.skill:not(.fechada) .arte'))) e.preventDefault(); }, { passive: false });
 
   // F1 a F9, ou 1 a 9.
   const lugarDaTecla = (e) => { const m = /^(?:F|Digit|Numpad)([1-9])$/.exec(e.code || ''); return m && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey ? +m[1] - 1 : -1; };
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { mostrarMenu(false); return mostrarPainel(false); }
+    if (e.key === 'Escape') return mostrarPainel(false);
     const l = lugarDaTecla(e); if (l < 0 || l >= LUGARES) return;
     e.preventDefault(); // F1, F3, F5 e outras têm função no navegador
     if (!e.repeat) { atalhos.apertar(l, true); atalhos.disparar(l); }
@@ -85,12 +92,15 @@ export function criarInterface({ jogador, usar, pode, resta, guardar, menu, usar
     get modo() { return tela.modo; },
     get girado() { return tela.girado; },
     get direcao() { return direcional.direcao; },
+    girar,
+    porNoAtalho(id) { mostrarPainel(true); verAba(usavel(id) ? 'itens' : 'skills'); atalhos.escolher(id); }, // item ou skill já vem escolhido: falta tocar no botão
+    get aberto() { return configuracoes.aberto; }, // Configurações por cima: o mundo espera, como nas outras telas
     encaixar: atalhos.encaixar, // ids das skills que acabaram de abrir
     get lugares() { return atalhos.lugares; },
     // vizinho: morador com quem dá para falar daqui, ou null
     atualizar(vizinho) {
       atalhos.atualizar();
-      const marca = entradas.some((i) => (i.visivel?.() ?? true) && i.marca?.()); if (marca !== marcado) { marcado = marca; abrirMenu.classList.toggle('marcado', marca); }
+      if (vez++ % 15 === 0) conferirBorda();
       const novo = tela.modo === 'deitado' && !aberto ? vizinho : null;
       if (novo === perto) return;
       perto = novo; botaoFalar.hidden = !perto;

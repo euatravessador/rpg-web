@@ -28,6 +28,6 @@ export default criarPlanta({
   morro: duna, TRILHAS,
   ALTOS: [{ nome: 'Pedra do Vigia', p: [[14, 9], [22, 5.5], [32, 6], [34, 10], [27, 11], [20, 15], [15, 21], [9, 20], [8, 13]], h: 2.9, semente: 2.1, musgo: '#dcc493', cor: ['#cfa777', '#93694a'], SUBIDA: { em: [13, 21], rumo: 0.35, l: 2.2, comp: 5.4, tipo: 'rampa' }, covas: [[13, 14], [25, 8]] }],
   GRANDES: [{ t: 'casa', x: 48.5, z: 72, w: 4.6, d: 3.8, h: 2.7, cupula: 1.2, fecho: 2.9 }, { t: 'poco', x: 34, z: 69.5, r: 0.3, fecho: 1.5 }, { t: 'costelas', x: 27.5, z: 56.5, r: 0.5, e: 1.25, fecho: 3.2 }, { t: 'palmeira', x: 52.5, z: 74, fecho: 0.5, v: 0.6, r: 1 }, ...murinhos([[43.5, 77.5, 43.5, 70], [37, 77.5, 37, 75], [44.5, 67.5, 52.5, 67.5]])],
-  ESPECIES: [[null, 27]],
+  ESPECIES: [['pangolim-areia', 11], ['feneco-orelhudo', 9], ['escorpiao-ambar', 7]],
   pontos: () => [{ nome: 'Oásis Pequeno', x: 27, z: 38 }, { nome: 'Alto do Sopro', x: 64, z: 12 }],
 });

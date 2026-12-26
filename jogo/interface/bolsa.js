@@ -1,6 +1,6 @@
 // O que Mochila, Loja, Bancada, Uso automático e atalhos têm em comum: nomes, desenhos, quadradinhos e a ficha do item.
 import { EFEITOS, PRECOS, RECEITAS, quantos } from '../regras/itens.js';
-import { ITENS, icone } from '../itens/itens.js';
+import { ITENS, TIPOS, icone } from '../itens/itens.js';
 import { conta, el } from './janela.js';
 
 export const ITEM = Object.fromEntries(ITENS.map((i) => [i.id, i]));
@@ -11,7 +11,8 @@ export const NOME_AUTO = { vida: 'Vida', sp: 'SP' };
 export const curam = (tipo) => Object.keys(EFEITOS).filter((id) => EFEITOS[id][tipo]).sort((a, b) => EFEITOS[a][tipo] - EFEITOS[b][tipo]); // do mais fraco ao mais forte
 // O que o botão rápido (e o uso automático) gasta: o escolhido ou o mais fraco que o jogador tem.
 export const daVez = (j, tipo) => j.auto?.[tipo].item ?? curam(tipo).find((id) => quantos(j, id)) ?? null;
-export const meus = (j, tipos) => ITENS.filter((i) => tipos.includes(i.tipo) && quantos(j, i.id)).map((i) => i.id);
+export const meus = (j, de) => (de === 'materiais' ? ITENS.filter((i) => !usavel(i.id)) : de === 'usar' ? ITENS.filter((i) => usavel(i.id)) : ITENS).filter((i) => quantos(j, i.id)).map((i) => i.id); // de: 'usar', 'materiais' ou nada para tudo
+export const cabe = (n) => (n > 999 ? '999+' : String(n)); // no cantinho do desenho
 export const patacas = (n) => `${conta(n)} ${n === 1 ? 'pataca' : 'patacas'}`;
 export const moeda = (n) => { const m = el('moeda'); m.append(el('disco', '', 'i'), el('', conta(n), 'b')); m.setAttribute('aria-label', patacas(n)); return m; };
 
@@ -27,11 +28,13 @@ export function paraQue(id, soUso) {
   return linhas.join(' ');
 }
 
-// ids: o que mostrar. canto(id): texto do canto. Toque chama tocar(id).
-export function grade(caixa, ids, { escolhido, canto, tocar, vazio }) {
-  caixa.replaceChildren(...(ids.length ? ids.map((id) => {
+// ids: o que mostrar. canto(id): texto do canto. Toque chama tocar(id). grupos: põe o nome de cada grupo de TIPOS antes dos seus.
+export function grade(caixa, ids, { escolhido, canto, tocar, vazio, grupos }) {
+  let grupo = null;
+  caixa.replaceChildren(...(ids.length ? ids.flatMap((id) => {
     const b = el('casa', '', 'button'); b.append(desenhoDoItem(id), el('rotulo', ITEM[id].nome, 'span'), el('canto', canto(id), 'b'));
-    b.classList.toggle('escolhida', id === escolhido); b.setAttribute('aria-pressed', id === escolhido); b.setAttribute('aria-label', `${ITEM[id].nome}, ${canto(id)}`); b.addEventListener('click', () => tocar(id)); return b;
+    b.classList.toggle('escolhida', id === escolhido); b.setAttribute('aria-pressed', id === escolhido); b.setAttribute('aria-label', `${ITEM[id].nome}, ${canto(id)}`); b.addEventListener('click', () => tocar(id));
+    if (!grupos || ITEM[id].tipo === grupo) return [b]; grupo = ITEM[id].tipo; return [el('grupo', TIPOS[grupo], 'h3'), b];
   }) : [el('vazio', vazio, 'p')]));
 }
 
@@ -41,9 +44,9 @@ export function fichaDoItem(caixa, id, abaixo, preco = `Vende por ${patacas(PREC
   topo.append(desenhoDoItem(id, 120), texto); caixa.replaceChildren(topo, el('diz', ITEM[id].descricao, 'p'), ...(paraQue(id) ? [el('serve', paraQue(id), 'p')] : []), ...abaixo);
 }
 
-// − quantidade + e Máximo. aoMudar(n) roda também na montagem.
+// − quantidade + e Tudo. aoMudar(n) roda também na montagem.
 export function contador(maximo, aoMudar) {
-  const caixa = el('contador'), menos = el('botao claro', '−', 'button'), mais = el('botao claro', '+', 'button'), tudo = el('botao claro', 'Máx.', 'button'), n = el('n', '', 'output'); let v = 1;
+  const caixa = el('contador'), menos = el('botao claro', '−', 'button'), mais = el('botao claro', '+', 'button'), tudo = el('botao claro', 'Tudo', 'button'), n = el('n', '', 'output'); let v = 1;
   menos.setAttribute('aria-label', 'Menos um'); mais.setAttribute('aria-label', 'Mais um'); tudo.setAttribute('aria-label', 'O máximo');
   const por = (x) => { v = Math.max(1, Math.min(maximo, x)); n.textContent = conta(v); menos.disabled = v <= 1; mais.disabled = tudo.disabled = v >= maximo; aoMudar(v); };
   segurar(menos, () => por(v - 1)); segurar(mais, () => por(v + 1)); tudo.addEventListener('click', () => por(maximo));

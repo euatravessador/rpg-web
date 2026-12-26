@@ -10,8 +10,9 @@ const SAIDAS = [
 ];
 const DICAS = [
   ['Lutar', 'Toque num monstro. O boneco vai até ele e bate sozinho até ele cair. O botão da arma ataca o mais perto.'],
-  ['Subir de nível', 'Cada monstro que cai dá XP. Ao subir, abra o Menu, Atributos, e gaste seus pontos.'],
-  ['Escolher a classe', `No nível ${NIVEL_DA_ESCOLHA} você escolhe uma de seis classes e ganha arma e skills.`],
+  ['Subir de nível', 'Cada monstro que cai dá XP. Ao subir, toque em Person., na borda direita, e gaste seus pontos.'],
+  ['Escolher a classe', `No nível ${NIVEL_DA_ESCOLHA}, fale com o Mestre das Classes, na cidade. São seis, cada uma com sua arma e suas skills.`],
+  ['Melhorar as skills', 'Toque em Skills, na borda direita: cada ponto sobe uma skill, até o nível 10.'],
   ['Melhorar a arma', 'Os monstros soltam pedras. Leve ao Aprimorador, aqui ao lado: a arma fica mais forte e brilha.'],
   ['Viajar', 'Aurora, também aqui na praça, leva você para outra cidade quando tiver nível para isso.'],
   ['Se você cair', 'Volta para a cidade sem perder nada.'],

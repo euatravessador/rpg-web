@@ -166,6 +166,7 @@ export function efeito(meta, faz) {
         quando: (s, fn) => hora.push([s, fn]),
         // lascas, pedras e brasas: soltas em (x, y) do chão e altura z
         solta(n, x, y, z, fn) { for (let i = 0; i < n; i++) { const c = { x, y, z, vx: 0, vy: 0, vz: 0, g: 420, vida: 0.4, s: 3, c: 0xffffffff, tipo: 'lasca', ...fn(i) }; c.max = c.vida; cacos.push(c); } },
+        lista: (tipo) => cacos.filter((c) => c.tipo === tipo),
         cacos(p, tipo) {
           for (const c of cacos) {
             if (c.tipo !== tipo) continue;

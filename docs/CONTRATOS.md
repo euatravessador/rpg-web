@@ -100,16 +100,49 @@ Folha de cada boneco: `folhas/<id>.webp` e `<id>.json`. No JSON, `densidade` 1,5
 |---|---|
 | `id` | nome fixo, minúsculo, com hífen; é o que fica salvo |
 | `nome` | texto que o jogador lê |
-| `classe`, `nivel` | quem usa e em que nível abre |
+| `classe`, `nivel` | quem usa; `nivel` é 10 (abre ao escolher a classe) ou 70 (abre ao virar avançado no Mestre, não só pelo nível) |
 | `recarga`, `mana` | segundos até poder usar de novo e custo |
 | `alvo`, `alcance`, `raio`, `limite` | quem ela pega; os valores estão comentados em `classes.js` |
-| `golpes`, `dano`, `cura`, `move`, `estados` | o que ela faz |
+| `golpes`, `dano`, `cura`, `move`, `estados` | o que ela faz **no nível 10 da skill**; no nível `n` use `skillNoNivel(id, n)`, que devolve o mesmo formato |
+| `momentos` | só nas 6 novas: segundos, na velocidade 1, em que o efeito anuncia cada golpe. Um por `golpes` |
+
+**Skills novas da classe avançada**, para quem faz o visual. Dano igual em todos os pegos, centro no alvo tocado, menos a última, em volta de quem usa:
+
+| id | alvo | alcance | raio | pega até | golpes em (s) |
+|---|---|---|---|---|---|
+| `sentenca-do-rei` | area | 6 | 3 | 6 | 1,1 |
+| `quatro-elementos` | area | 8 | 3 | 6 | 0,8; 0,95; 1,1; 1,25 |
+| `navio-fantasma` | area | 8 | 3 | 6 | 0,8; 0,9; 1; 1,1; 1,2 |
+| `ipe-gigante` | area | 9 | 3 | 6 | 0,7; 0,95; 1,2 |
+| `punho-da-montanha` | area | 4 | 3 | 6 | 1,1 |
+| `noite-sem-lua` | volta | 4 (é o raio) | - | 6 | 0,7; 0,8; 0,9; 1; 1,1; 1,2 |
 
 O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/interface/icones.js` e o efeito em `jogo/poderes/efeitos/<classe>.js`. Interface e poderes não calculam dano, custo nem alcance: usam `podeUsar`, `alvosDaSkill` e `usarSkill` de `jogo/regras/luta.js`. Enquanto dura, um estado fica em `lutador.estados[id]`, com `ate` (relógio do jogo em segundos).
 
 **Atalhos:** 9 lugares, os mesmos em todas as telas. O lugar 0 é o botão grande e o F1; 1 a 6 são os botões menores e F2 a F7; 7 e 8 (F8 e F9) ficam, no celular, na segunda página de botões. Ficam no jogador, em `j.atalhos` (`[id ou null, 9 vezes]`), e são salvos com ele por `salvar(j)` de `jogo/regras/jogador.js`. O `id` `ataque` é o ataque simples e começa no lugar 0. A chave antiga `rpg-web.atalhos` deixa de valer. Uma skill ocupa um lugar só; `id` desconhecido é ignorado.
 
 **Uso:** o botão chama `combate.pedir(id)`, que devolve `false` se não dá. Quando vale, a interface avisa com `document` → `CustomEvent('skill-usada', { detail: { id, lugar } })`, que os sons podem ouvir.
+
+## Classe avançada e nível das skills
+
+Tudo em `jogo/regras/jogador.js`, menos onde diz outra coisa.
+
+| Função | Uso |
+|---|---|
+| `NIVEL_DA_ESCOLHA` (10), `NIVEL_DA_AVANCADA` (70), `SKILL_MAXIMA` (10), `CLASSES[id].avancada` | de `classes.js`; o último é o nome novo (Marechal...) |
+| `podeEscolherClasse(j)`, `podeEvoluir(j)` | `true` enquanto o Mestre das Classes tem algo para fazer |
+| `escolherClasse(j, id)` | como antes, `{ ok, texto? }`; abre 7 skills |
+| `evoluirClasse(j)` | `{ ok: true, nome, skills }`, com as 2 skills que abriram, ou `{ ok: false, motivo, texto }` |
+| `nomeDaClasse(j)` | o nome para mostrar, já com a avançada |
+| `skillsAbertas(j)` | as que ele já tem. `Object.values(SKILLS)` da classe tem 9: 7 de nível 10 e 2 de nível 70 |
+| `nivelDaSkill(j, id)` | 1 a 10; 0 se está fechada |
+| `pontosDeSkillLivres(j)` | quantos faltam gastar. `pontosDeSkill(nivel)`, de `progresso.js`, é o total do nível |
+| `subirSkill(j, id)` | gasta 1: `{ ok: true, nivel, texto }` ou `{ ok: false, motivo, texto }`. Depois, salvar e chamar `combate.mudou()`, que refaz a ficha |
+| `previaDaSkill(j, id)` | o que muda no próximo nível: `[{ nome, de, para }]`, em texto pronto (`Dano`, `152%`, `161%`); `[]` se fechada ou no máximo |
+| `skillNoNivel(id, n)`, de `classes.js` | a skill com os números do nível `n`, no formato de `SKILLS`, para descrever |
+| `ganharXp(j, ...)` | devolve também `pontosDeSkill` (ganhos agora), `podeEscolher` e `podeEvoluir` (só na subida em que passam a valer). `skills` vem sempre vazio: skill abre no Mestre |
+
+Salvo em `j`: `avancada` (`true` ou `false`) e `skills` (`{ id: nível }`, só acima de 1). Quem mudar `j.nivel` ou `j.classe` por fora (modo teste) zera os dois. `escolherClasse` já zera.
 
 ## Itens, atributos e quedas nas regras
 
@@ -128,7 +161,7 @@ O visual não fica na skill e é achado pelo mesmo `id`: o ícone em `jogo/inter
 | `fabricar(j, receita, vezes)`, `vezesQueDa(j, receita)` | `RECEITAS[receita]` é `{ id, faz, n, gasta }` |
 | `sortearQuedas(especie, lutador, sorte)`, de `quedas.js` | lista de `{ tipo, id, mais? }`, tipo `item`, `pedra` ou `arma`; `lutador` é o do jogador |
 
-**Salvo em `j` (versão 2):** `mochila` `{ id: quantidade }`, `patacas` e `auto` `{ vida: { ligado, porcento, item }, sp: { ... } }`, com `item: null` para o mais fraco que houver.
+**Salvo em `j` (versão 3):** `mochila` `{ id: quantidade }`, `patacas` e `auto` `{ vida: { ligado, porcento, item }, sp: { ... } }`, com `item: null` para o mais fraco que houver.
 
 **Estados de item**, em `lutador.estados`: `fumo` (monstro bravo não ataca primeiro), `pimenta`, `oleo`, `mel`, `trevo` e `lamparina`.
 

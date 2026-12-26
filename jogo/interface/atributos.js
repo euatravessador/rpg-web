@@ -10,6 +10,7 @@ const TEXTO = {
   inteligencia: ['Inteligência', 'Aumenta o dano do cajado e dá mais SP.'], destreza: ['Destreza', 'Aumenta o dano de pistola e arco e faz errar menos.'], sorte: ['Sorte', 'Dá mais golpes críticos e faz cair mais itens.'],
 };
 const TEMPO = [['Vida', (f) => conta(f.vidaMax)], ['SP', (f) => conta(f.manaMax)], ['Ataque', (f) => conta(f.ataque)], ['Defesa', (f) => conta(f.defesa)], ['Crítico', (f) => `${conta(f.critico)}%`], ['Golpes por min', (f) => numero(+(60 / f.intervalo).toFixed(1))]];
+const CURTO = { 'Golpes por minuto': 'Golpes/min', 'Recarga das skills (%)': 'Recarga (%)', 'Velocidade de andar (%)': 'Andar (%)', 'Sorte de achar itens (%)': 'Achar itens (%)', 'SP por segundo': 'SP por seg', 'Vida por segundo': 'Vida por seg' };
 const numero = (n) => n.toLocaleString('pt-BR');
 
 // jogador(): o jogador salvo. gastar(atributo): soma 1, salva e devolve { ok, texto }; roda uma vez por ponto ao confirmar.
@@ -21,21 +22,26 @@ export function criarAtributos({ jogador, gastar }) {
   const { q } = janela; let mais = {}; // o que o jogador está experimentando: { atributo: quantos }
   const pendente = () => Object.values(mais).some(Boolean);
   const teste = () => { const j = jogador(); return { ...j, atributos: Object.fromEntries(ATRIBUTOS.map((a) => [a, j.atributos[a] + (mais[a] ?? 0)])) }; };
+  function quanto(t, a, ate) { // quantos dá para pôr, até `ate`, e quanto custam
+    let n = 0, custa = 0; const v = t.atributos[a], livres = pontosLivres(t); while (n < ate && v + n < ATRIBUTO_MAXIMO && custa + custoDoPonto(v + n) <= livres) custa += custoDoPonto(v + n++); return { n, custa };
+  }
+  function somar(a, ate) { const { n } = quanto(teste(), a, ate); if (n) { mais[a] = (mais[a] ?? 0) + n; montar(); } }
   const linhas = Object.fromEntries(ATRIBUTOS.map((a) => {
-    const linha = el('linha'), texto = el('texto'), nome = el('nome'), valor = el('valor', '', 'b'), menos = el('botao claro menos', '−', 'button'), soma = el('botao somar', '', 'button'), custo = el('custo', '', 'small'), bom = el('bom', 'Da sua classe', 'em'), muda = el('muda', '', 'small');
-    nome.append(el('', TEXTO[a][0], 'span'), bom); texto.append(nome, el('faz', TEXTO[a][1], 'small'), muda); soma.append(el('', '+', 'b'), custo); linha.append(valor, texto, menos, soma); q('.lista').append(linha); menos.setAttribute('aria-label', `Tirar um de ${TEXTO[a][0]}`);
-    segurar(soma, () => { const t = teste(), v = t.atributos[a]; if (v < ATRIBUTO_MAXIMO && pontosLivres(t) >= custoDoPonto(v)) { mais[a] = (mais[a] ?? 0) + 1; montar(); } });
+    const linha = el('linha'), texto = el('texto'), nome = el('nome'), valor = el('valor', '', 'b'), menos = el('botao claro menos', '−', 'button'), soma = el('botao somar', '', 'button'), custo = el('custo', '', 'small'), bom = el('bom', 'Da sua classe', 'em'), muda = el('muda', '', 'small'), cinco = el('botao claro somar', '', 'button'), custo5 = el('custo', '', 'small'), botoes = el('botoes');
+    nome.append(el('', TEXTO[a][0], 'span'), bom); texto.append(nome, el('faz', TEXTO[a][1], 'small')); soma.append(el('', '+1', 'b'), custo); cinco.append(el('', '+5', 'b'), custo5); botoes.append(menos, soma, cinco); linha.append(valor, texto, muda, botoes); q('.lista').append(linha); menos.setAttribute('aria-label', `Tirar um de ${TEXTO[a][0]}`);
+    segurar(soma, () => somar(a, 1)); segurar(cinco, () => somar(a, 5));
     segurar(menos, () => { if (mais[a]) { mais[a]--; montar(); } });
-    return [a, { valor, menos, soma, custo, bom, muda }];
+    return [a, { valor, menos, soma, custo, cinco, custo5, bom, muda }];
   }));
   function montar() {
     const j = jogador(), t = teste(), livres = pontosLivres(t), antes = fichaDoJogador(j), f = fichaDoJogador(t), tipo = TIPOS[CLASSES[j.classe].tipo]; q('.sair').hidden = true;
     q('.livres b').textContent = conta(livres); q('.livres span').textContent = livres === 1 ? 'ponto livre' : 'pontos livres'; q('.livres').classList.toggle('zero', !livres);
     for (const a of ATRIBUTOS) {
       const v = t.atributos[a], custo = custoDoPonto(v), cheio = v >= ATRIBUTO_MAXIMO, l = linhas[a];
-      l.valor.textContent = v; l.valor.classList.toggle('subiu', !!mais[a]); l.custo.textContent = cheio ? 'máximo' : `${custo} pontos`; l.soma.disabled = cheio || livres < custo; l.menos.hidden = !mais[a]; l.bom.hidden = a !== tipo.principal;
+      l.valor.textContent = v; l.valor.classList.toggle('subiu', !!mais[a]); l.custo.textContent = cheio ? 'máximo' : `${custo} ${custo === 1 ? 'ponto' : 'pontos'}`; l.soma.disabled = cheio || livres < custo; l.menos.hidden = !mais[a]; l.bom.hidden = a !== tipo.principal;
       l.soma.setAttribute('aria-label', cheio ? `${TEXTO[a][0]} no máximo` : `Aumentar ${TEXTO[a][0]}, custa ${custo} pontos`);
-      l.muda.replaceChildren(...previa(t, a).slice(0, 3).map((m) => { const s = el('', `${m.nome.replace(' (%)', '')} `, 'span'), u = m.nome.endsWith('(%)') ? '%' : ''; s.append(el('', `${numero(m.de)}${u} → ${numero(m.para)}${u}`, 'b')); return s; }));
+      const c = quanto(t, a, 5); l.cinco.disabled = c.n < 2; l.cinco.firstChild.textContent = `+${c.n < 2 ? 5 : c.n}`; l.custo5.textContent = c.n < 2 ? cheio ? 'máximo' : 'faltam' : `${c.custa} pontos`; l.cinco.setAttribute('aria-label', `Aumentar ${c.n < 2 ? 5 : c.n} de ${TEXTO[a][0]}, custa ${c.custa} pontos`);
+      const muda = previa(t, a); l.muda.replaceChildren(...(!muda.length && !cheio ? [el('nada', 'Não muda nada na sua classe', 'span')] : []), ...muda.map((m) => { const s = el('', `${(CURTO[m.nome] ?? m.nome).replace(' (%)', '')} `, 'span'), u = m.nome.endsWith('(%)') ? '%' : ''; s.append(el('', `${numero(m.de)}${u} → ${numero(m.para)}${u}`, 'b')); return s; }));
     }
     q('.ficha').replaceChildren(...TEMPO.map(([n, ver]) => { const d = el('dado'), de = ver(antes), para = ver(f); d.append(el('', n, 'span'), el('', de === para ? de : `${de} → ${para}`, 'b')); d.classList.toggle('subiu', de !== para); return d; }));
     const gasta = pontosGastos(t.atributos) - pontosGastos(j.atributos); q('.confirma').textContent = gasta ? `Confirmar ${conta(gasta)} pontos` : 'Confirmar'; q('.confirma').disabled = q('.desfazer').disabled = !gasta;

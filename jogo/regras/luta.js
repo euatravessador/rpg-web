@@ -1,6 +1,6 @@
 // Contas de combate. `agora` é o relógio do jogo em segundos e `sorte` é uma função que devolve de 0 a 1:
 // os dois vêm de fora, para o servidor e os testes repetirem a mesma luta.
-import { CLASSES, SKILLS, NIVEL_DA_ESCOLHA } from './classes.js';
+import { CLASSES, NIVEL_DA_AVANCADA, NIVEL_DA_ESCOLHA, SKILLS, skillNoNivel } from './classes.js';
 import { velocidadeDeAndar } from './progresso.js';
 
 const DEFESA_QUE_CORTA_METADE = 100, CRITICO = 1.6, VARIA = 0.1;
@@ -58,8 +58,9 @@ export function passar(l, agora) {
 
 // ---- Um golpe ----
 // Parte do dano do jogador que passa num monstro mais forte. Monstro mais fraco não rende dano a mais, e monstro não sofre corte.
+const emDuelo = ({ classe, nivel }) => { const [a, b] = CLASSES[classe].duelo; return a + (b - a) * limitar((nivel - 20) / 55, 0, 1); };
 // Entre jogadores vale ainda o `duelo` da classe: sem ele, duas ou três skills acabariam a luta.
-export const parteDoDano = (de, em) => (de.classe ? (1 - limitar((em.nivel - de.nivel) * POR_NIVEL, 0, CORTE_MAXIMO)) * (em.classe ? CLASSES[de.classe].duelo : 1) : 1);
+export const parteDoDano = (de, em) => (de.classe ? (1 - limitar((em.nivel - de.nivel) * POR_NIVEL, 0, CORTE_MAXIMO)) * (em.classe ? emDuelo(de) : 1) : 1);
 // Em %, entre duas fichas. folhas: 0,4 tira 40 pontos. Entre jogadores a diferença pesa um quarto, para ninguém ficar intocável, e a magia só erra quem tem folhas.
 export const chanceDeAcerto = (de, em, folhas = 0) => (de.magico ? 100 - (de.classe ? folhas * 100 : 0) : Math.max(5, limitar(80 + (de.acerto - em.esquiva) * (de.classe && em.classe ? 0.25 : 1), 5, 95) - folhas * 100));
 
@@ -103,6 +104,7 @@ export function podeUsar(l, id, agora) {
   if (l.vida <= 0) return nao('caido', 'Você está caído');
   if (f.classe !== s.classe) return nao('classe', f.classe === 'peregrino' ? `Escolha uma classe no nível ${NIVEL_DA_ESCOLHA}` : `Só ${CLASSES[s.classe].nome} usa essa skill`);
   if (f.nivel < s.nivel) return nao('nivel', `Abre no nível ${s.nivel}`);
+  if (s.nivel >= NIVEL_DA_AVANCADA && !f.avancada) return nao('avancada', `Fale com o Mestre das Classes e vire ${CLASSES[s.classe].avancada}`);
   if (f.tipo !== CLASSES[s.classe].tipo) return nao('arma', `Precisa de ${CLASSES[s.classe].tipo} na mão`);
   if (l.recargas[id] > agora) return nao('recarga', `Falta ${Math.ceil(l.recargas[id] - agora)} s`);
   if (l.mana < s.mana) return nao('mana', 'SP insuficiente');
@@ -147,7 +149,7 @@ export function alvosDaSkill(id, quem, monstros, alvo = null, rumo = 0) {
 export function usarSkill(l, id, alvos, agora, sorte) {
   const pode = podeUsar(l, id, agora);
   if (!pode.ok) return pode;
-  const s = SKILLS[id], golpes = [];
+  const s = skillNoNivel(id, l.ficha.skills?.[id]), golpes = [];
   const vivos = s.alvo === 'si' ? [] : alvos.filter((a) => a.vida > 0).slice(0, s.limite);
   if (s.alvo !== 'si' && !vivos.length) return nao('sem-alvo', 'Nenhum alvo no alcance');
   l.mana -= s.mana; l.recargas[id] = agora + recargaDaSkill(l.ficha, id);

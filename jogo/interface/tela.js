@@ -24,7 +24,7 @@ export function criarTela(aoMudar) {
   // Com a página girada o navegador não rola as listas pelo dedo: rola aqui, com um pouco de embalo.
   let rolo = null;
   document.addEventListener('pointerdown', (e) => {
-    rolo = null; const lista = girado && e.pointerType === 'touch' && !e.target.closest('.skill .arte, .trilho') && e.target.closest('.rola, .lista, .ficha-item, #menu');
+    rolo = null; const lista = girado && e.pointerType === 'touch' && !e.target.closest('.skill .arte, .trilho') && e.target.closest('.rola, .lista, .ficha-item');
     if (lista) rolo = { lista, dedo: e.pointerId, y: ponto(e.clientX, e.clientY).y, t: e.timeStamp, v: 0, andou: 0 };
   }, true);
   document.addEventListener('pointermove', (e) => {

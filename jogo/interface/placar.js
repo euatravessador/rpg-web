@@ -1,5 +1,6 @@
 // Placar do alto: nome, classe, nível, vida, SP, XP e as vantagens que estão valendo.
-import { CLASSES, SKILLS } from '../regras/classes.js';
+import { SKILLS } from '../regras/classes.js';
+import { nomeDaClasse } from '../regras/jogador.js';
 import { xpParaSubir } from '../regras/progresso.js';
 import { EFEITOS } from '../regras/itens.js';
 import { ITEM, desenhoDoItem } from './bolsa.js';
@@ -26,7 +27,7 @@ export function criarPlacar() {
   return {
     // Chamar a cada quadro. agora: o relógio do jogo, o mesmo dos estados.
     mostrar(j, lutador, agora) {
-      por(q('.nome'), j.nome); por(q('.classe'), CLASSES[j.classe].nome); por(q('.nivel'), String(j.nivel));
+      por(q('.nome'), j.nome); por(q('.classe'), nomeDaClasse(j)); por(q('.nivel'), String(j.nivel));
       barra('vida', lutador.vida, lutador.ficha.vidaMax); barra('mana', lutador.mana, lutador.ficha.manaMax); barra('xp', j.xp, xpParaSubir(j.nivel));
       const ativas = [...VANTAGENS, ...DE_ITEM].filter((s) => (s.item || s.classe === j.classe) && s.estados.some((e) => lutador.estados[e.id]?.ate > agora));
       if (ativas.length !== abertas.length || ativas.some((s, i) => s !== abertas[i])) { abertas = ativas; chips.replaceChildren(...ativas.map((s) => { const c = s.item ? el('vantagem de-item') : comIcone('vantagem', iconeSkill(s.id)); if (s.item) c.append(desenhoDoItem(s.id, 64)); c.append(document.createElement('b')); return c; })); }

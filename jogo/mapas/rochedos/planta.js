@@ -33,6 +33,6 @@ export default criarPlanta({
     { t: 'tenda', x: 12, z: 35, r: 0.25, v: 0.2, fecho: 1.9 }, { t: 'poco', x: 13.5, z: 45.2, r: 0.5, fecho: 1.5 }, { t: 'casa', x: 6, z: 48.5, w: 4.4, d: 3.8, h: 2.8, fecho: 2.8 }, ...murinhos([[2, 43, 9, 43], [1.5, 38, 4, 38], [9.5, 44, 9.5, 48]]),
   ],
   antes({ fecha }) { for (const [x, z, r, s] of [[31, 14.6, 1.25, 4.2], [57, 14.6, 1.75, 4], [59.6, 54.5, -0.72, 4.2]]) for (const l of [-1, 1]) fecha(x + l * s * Math.cos(r), z - l * s * Math.sin(r), 1.5); }, // só os pés dos arcos fecham
-  ESPECIES: [[null, 26]],
+  ESPECIES: [['escorpiao-ambar', 3], ['abutre-careca', 10], ['lagarto-espinhoso', 8], ['hiena-risonha', 5]],
   pontos: () => [{ nome: 'Fim dos Arcos', x: 71, z: 14 }, { nome: 'Atrás da Mesa', x: 63, z: 43 }],
 });

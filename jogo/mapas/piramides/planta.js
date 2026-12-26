@@ -32,7 +32,7 @@ export default criarPlanta({
     { t: 'obeliscoPartido', x: 58.5, z: 47, r: -0.25, fecho: 1.6 }, { t: 'obelisco', x: 57, z: 21.5, h: 3.8, torto: 0.08, fecho: 1.2 }, { t: 'obelisco', x: 21, z: 59.5, h: 4.4, torto: -0.1, quebrado: true, fecho: 1.2 }, { t: 'obelisco', x: 21, z: 69, h: 4.8, torto: 0.05, fecho: 1.2 }, { t: 'boca', x: 38, z: 7.5, fecho: 2.8 }, { t: 'boca', x: 62.5, z: 7, r: 0.1, fecho: 2.8 }, { t: 'cabecona', x: 5.5, z: 72, r: 0.7, e: 1.2, fecho: 3.1 }, { t: 'cubos', x: 6, z: 62, v: 0.95, fecho: 1 },
     { t: 'poco', x: 61.5, z: 42.5, r: 0.5, fecho: 1.5 }, ...murinhos([[77.5, 43, 71, 43], [77.5, 38, 76, 38], [70, 44, 70, 47.5]]), { t: 'casa', x: 74.5, z: 48, w: 4.6, d: 3.8, h: 2.8, fecho: 2.9 },
   ],
-  CHEFE: { especie: null, chefe: true, x: 13, z: 63, raio: 3 },
-  ESPECIES: [[null, 23]],
+  CHEFE: { especie: 'carrega-piramide', chefe: true, x: 13, z: 63, raio: 3 },
+  ESPECIES: [['chacal-enfaixado', 3], ['camelo-caveira', 11], ['crocodilo-de-areia', 9]],
   pontos: () => [{ nome: 'Trono Soterrado', x: 15, z: 64 }, { nome: 'Canto Esquecido', x: 14, z: 15 }],
 });

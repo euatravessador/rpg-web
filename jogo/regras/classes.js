@@ -2,18 +2,19 @@
 // O visual de cada skill vem de jogo/poderes, pelo mesmo id.
 
 export const ATAQUE = 'ataque'; // id do ataque simples nos atalhos
-export const NIVEL_DA_ESCOLHA = 20;
+export const NIVEL_DA_ESCOLHA = 10, NIVEL_DA_AVANCADA = 70, SKILL_MAXIMA = 10;
 
-// vida, defesa e mana multiplicam a base de cada nível (progresso.js). duelo: parte do dano que passa quando o alvo é outro jogador.
+// vida, defesa e mana multiplicam a base de cada nível (progresso.js). duelo: parte do dano que passa quando o alvo é outro jogador,
+// no nível 20 e no 75 (entre os dois, em linha reta): as classes ficam fortes em horas diferentes.
 // golpe: só do Desocupado, que ainda não tem skill; as outras usam o da arma, em TIPOS.
 export const CLASSES = {
-  peregrino: { id: 'peregrino', nome: 'Desocupado', tipo: 'espada', vida: 1, defesa: 1, mana: 1, duelo: 0.3, golpe: 1.3 },
-  montante: { id: 'montante', nome: 'Espadeiro', tipo: 'espada', vida: 1.3, defesa: 1.12, mana: 1, duelo: 0.33 },
-  tempestario: { id: 'tempestario', nome: 'Feiticeiro', tipo: 'cajado', vida: 1.06, defesa: 0.83, mana: 1.3, duelo: 0.34 },
-  bacamarteiro: { id: 'bacamarteiro', nome: 'Pistoleiro', tipo: 'pistola', vida: 1.25, defesa: 0.77, mana: 1, duelo: 0.335 },
-  ventaneiro: { id: 'ventaneiro', nome: 'Arqueiro', tipo: 'arco', vida: 1.13, defesa: 0.83, mana: 1, duelo: 0.335 },
-  ferrabras: { id: 'ferrabras', nome: 'Socador', tipo: 'soqueira', vida: 1.13, defesa: 1.02, mana: 1, duelo: 0.345 },
-  vulto: { id: 'vulto', nome: 'Lâmina', tipo: 'adaga', vida: 1.47, defesa: 0.87, mana: 1, duelo: 0.31 },
+  peregrino: { id: 'peregrino', nome: 'Desocupado', tipo: 'espada', vida: 1, defesa: 1, mana: 1, duelo: [0.3, 0.3], golpe: 1.3 },
+  montante: { id: 'montante', nome: 'Espadeiro', avancada: 'Marechal', tipo: 'espada', vida: 1.3, defesa: 1.12, mana: 1, duelo: [0.33, 0.33] },
+  tempestario: { id: 'tempestario', nome: 'Feiticeiro', avancada: 'Arquimago', tipo: 'cajado', vida: 1.06, defesa: 0.83, mana: 1.3, duelo: [0.34, 0.34] },
+  bacamarteiro: { id: 'bacamarteiro', nome: 'Pistoleiro', avancada: 'Xerife', tipo: 'pistola', vida: 1.25, defesa: 0.77, mana: 1, duelo: [0.335, 0.335] },
+  ventaneiro: { id: 'ventaneiro', nome: 'Arqueiro', avancada: 'Sentinela', tipo: 'arco', vida: 1.13, defesa: 0.83, mana: 1, duelo: [0.335, 0.335] },
+  ferrabras: { id: 'ferrabras', nome: 'Socador', avancada: 'Titã', tipo: 'soqueira', vida: 1.13, defesa: 1.02, mana: 1, duelo: [0.345, 0.345] },
+  vulto: { id: 'vulto', nome: 'Lâmina', avancada: 'Espectro', tipo: 'adaga', vida: 1.47, defesa: 0.87, mana: 1, duelo: [0.31, 0.31] },
 };
 
 // intervalo: segundos entre golpes com atributo 1. golpe: dano do ataque simples, em vezes o ataque.
@@ -27,7 +28,7 @@ export const TIPOS = {
   adaga: { intervalo: 0.8, alcance: 1.4, golpe: 0.45, critico: 10, principal: 'forca', secundario: 'agilidade' },
 };
 
-const DEGRAUS = [{ nivel: 20, ataque: 5 }, { nivel: 20, ataque: 24 }, { nivel: 30, ataque: 55 }, { nivel: 42, ataque: 180 }, { nivel: 55, ataque: 420 }];
+const DEGRAUS = [{ nivel: NIVEL_DA_ESCOLHA, ataque: 5 }, { nivel: 20, ataque: 24 }, { nivel: 30, ataque: 55 }, { nivel: 42, ataque: 180 }, { nivel: 55, ataque: 420 }];
 const NOMES = {
   espada: ['Espada de Treino', 'Lâmina de Ferro', 'Espada do Ipê', 'Corta-Névoa', 'Aurora Partida'],
   cajado: ['Galho Torto', 'Bastão de Âmbar', 'Cajado da Maré', 'Vara do Trovão', 'Olho da Tormenta'],
@@ -49,6 +50,8 @@ export const armaDe = (tipo, degrau) => Object.values(ARMAS).find((a) => a.tipo 
 // alvo: um | frente (cone) | volta (em volta de si) | area (em volta do alvo) | linha | salta (de um para o outro) | si
 // raio: da área, meia largura da linha ou distância do salto. limite: máximo de monstros. Skill com dano 0 no alvo não erra. Medidas em quadradinhos.
 // move: 'frente' ou 'atras', onde o boneco para junto do alvo. cura: parte da vida máxima.
+// nivel: 10 abre com a classe, 70 com a avançada. Os números são os da skill no nível 10; nos outros, skillNoNivel.
+// momentos: segundos, na velocidade 1, em que o efeito das skills da avançada deve anunciar cada golpe. Só o visual usa.
 // estados: { id, dura (s), valor }, no alvo ou, com alvo 'si', em quem usa:
 //   atordoa · lentidao (parte do ritmo perdida) · veneno (por segundo, em vezes o ataque) · forca (ataque a mais)
 //   redoma (parte da vida que segura) · casca (parte do dano que some) · invisivel · preso (não anda, mas ataca) · derruba
@@ -58,57 +61,74 @@ const S = (classe, id, nome, nivel, recarga, mana, alvo, dano, resto) => ({ id, 
 const est = (id, dura, valor = 1) => ({ estados: [{ id, dura, valor }] });
 
 export const SKILLS = Object.fromEntries([
-  S('montante', 'corte-partido', 'Corte Partido', 20, 3, 6, 'um', 2.2, { alcance: 1.8 }),
-  S('montante', 'meia-lua', 'Meia-Lua', 20, 5, 7, 'frente', 1.8, { alcance: 2.5 }),
-  S('montante', 'giro-de-lamina', 'Giro de Lâmina', 25, 6, 9, 'volta', 1.9, { alcance: 2.5 }),
-  S('montante', 'investida', 'Investida', 30, 8, 8, 'um', 2, { alcance: 6, move: 'frente' }),
-  S('montante', 'brado-de-guerra', 'Brado de Guerra', 35, 40, 15, 'si', 0, { alcance: 0, ...est('forca', 15, 0.2) }),
-  S('montante', 'racha-chao', 'Racha-Chão', 40, 13, 18, 'frente', 2.45, { alcance: 4 }),
-  S('montante', 'muralha', 'Muralha', 28, 69, 30, 'si', 0, { alcance: 0, ...est('muralha', 12, 1) }),
-  S('montante', 'quebra-guarda', 'Quebra-Guarda', 33, 15, 20, 'um', 1.2, { alcance: 1.8, ...est('abre', 7, 0.3) }),
+  S('montante', 'corte-partido', 'Corte Partido', 10, 3, 6, 'um', 2.2, { alcance: 1.8 }),
+  S('montante', 'meia-lua', 'Meia-Lua', 10, 5, 7, 'frente', 1.8, { alcance: 2.5 }),
+  S('montante', 'giro-de-lamina', 'Giro de Lâmina', 10, 6, 9, 'volta', 1.9, { alcance: 2.5 }),
+  S('montante', 'investida', 'Investida', 10, 8, 8, 'um', 2, { alcance: 6, move: 'frente' }),
+  S('montante', 'brado-de-guerra', 'Brado de Guerra', 10, 40, 15, 'si', 0, { alcance: 0, ...est('forca', 15, 0.2) }),
+  S('montante', 'racha-chao', 'Racha-Chão', 70, 13, 18, 'frente', 2.45, { alcance: 4 }),
+  S('montante', 'sentenca-do-rei', 'Sentença do Rei', 70, 40, 40, 'area', 2.85, { alcance: 6, raio: 3, limite: 6, momentos: [1.1] }),
+  S('montante', 'muralha', 'Muralha', 10, 69, 30, 'si', 0, { alcance: 0, ...est('muralha', 12, 1) }),
+  S('montante', 'quebra-guarda', 'Quebra-Guarda', 10, 15, 20, 'um', 1.2, { alcance: 1.8, ...est('abre', 7, 0.3) }),
 
-  S('tempestario', 'brasa-viva', 'Brasa Viva', 20, 2, 6, 'um', 2, { alcance: 7 }),
-  S('tempestario', 'folego-novo', 'Fôlego Novo', 20, 28, 15, 'si', 0, { alcance: 0, cura: 0.17 }),
-  S('tempestario', 'espinho-de-pedra', 'Espinho de Pedra', 24, 5, 9, 'area', 1.8, { alcance: 7, raio: 1.5 }),
-  S('tempestario', 'coroa-de-gelo', 'Coroa de Gelo', 28, 10, 12, 'volta', 1.8, { alcance: 3, ...est('lentidao', 2.5, 0.5) }),
-  S('tempestario', 'vendaval', 'Vendaval', 30, 11, 15, 'area', 2.2, { alcance: 7, raio: 2 }),
-  S('tempestario', 'redoma-dourada', 'Redoma Dourada', 36, 56, 20, 'si', 0, { alcance: 0, ...est('redoma', 5, 0.4) }),
-  S('tempestario', 'raio-partido', 'Raio Partido', 40, 7, 14, 'um', 2.3, { alcance: 8 }),
-  S('tempestario', 'queda-do-ceu', 'Queda do Céu', 45, 16, 28, 'area', 2.45, { alcance: 8, raio: 3 }),
+  S('tempestario', 'brasa-viva', 'Brasa Viva', 10, 2, 6, 'um', 2, { alcance: 7 }),
+  S('tempestario', 'folego-novo', 'Fôlego Novo', 10, 28, 15, 'si', 0, { alcance: 0, cura: 0.17 }),
+  S('tempestario', 'espinho-de-pedra', 'Espinho de Pedra', 10, 5, 9, 'area', 1.8, { alcance: 7, raio: 1.5 }),
+  S('tempestario', 'coroa-de-gelo', 'Coroa de Gelo', 10, 10, 12, 'volta', 1.8, { alcance: 3, ...est('lentidao', 2.5, 0.5) }),
+  S('tempestario', 'vendaval', 'Vendaval', 10, 11, 15, 'area', 2.2, { alcance: 7, raio: 2 }),
+  S('tempestario', 'redoma-dourada', 'Redoma Dourada', 10, 56, 20, 'si', 0, { alcance: 0, ...est('redoma', 5, 0.4) }),
+  S('tempestario', 'raio-partido', 'Raio Partido', 10, 7, 14, 'um', 2.3, { alcance: 8 }),
+  S('tempestario', 'queda-do-ceu', 'Queda do Céu', 70, 16, 28, 'area', 2.45, { alcance: 8, raio: 3 }),
+  S('tempestario', 'quatro-elementos', 'Quatro Elementos', 70, 40, 45, 'area', 0.71, { alcance: 8, raio: 3, limite: 6, golpes: 4, momentos: [0.8, 0.95, 1.1, 1.25] }),
 
-  S('bacamarteiro', 'tiro-certeiro', 'Tiro Certeiro', 20, 3, 6, 'um', 2, { alcance: 6.5 }),
-  S('bacamarteiro', 'tiro-triplo', 'Tiro Triplo', 20, 5, 8, 'um', 0.7, { alcance: 6, golpes: 3 }),
-  S('bacamarteiro', 'ricochete', 'Ricochete', 25, 9, 9, 'salta', 1.6, { alcance: 7, raio: 3 }),
-  S('bacamarteiro', 'chumbo-grosso', 'Chumbo Grosso', 30, 6, 10, 'frente', 2, { alcance: 4 }),
-  S('bacamarteiro', 'barril-de-polvora', 'Barril de Pólvora', 35, 13, 15, 'area', 2.3, { alcance: 6, raio: 2 }),
-  S('bacamarteiro', 'boca-de-canhao', 'Boca de Canhão', 40, 21, 22, 'area', 2.45, { alcance: 8, raio: 2 }),
-  S('bacamarteiro', 'mira-firme', 'Mira Firme', 28, 50, 28, 'si', 0, { alcance: 0, ...est('mira', 16, 0.25) }),
-  S('bacamarteiro', 'bala-de-rede', 'Bala de Rede', 33, 20, 20, 'um', 0.8, { alcance: 8, ...est('preso', 3) }),
+  S('bacamarteiro', 'tiro-certeiro', 'Tiro Certeiro', 10, 3, 6, 'um', 2, { alcance: 6.5 }),
+  S('bacamarteiro', 'tiro-triplo', 'Tiro Triplo', 10, 5, 8, 'um', 0.7, { alcance: 6, golpes: 3 }),
+  S('bacamarteiro', 'ricochete', 'Ricochete', 10, 9, 9, 'salta', 1.6, { alcance: 7, raio: 3 }),
+  S('bacamarteiro', 'chumbo-grosso', 'Chumbo Grosso', 10, 6, 10, 'frente', 2, { alcance: 4 }),
+  S('bacamarteiro', 'barril-de-polvora', 'Barril de Pólvora', 10, 13, 15, 'area', 2.3, { alcance: 6, raio: 2 }),
+  S('bacamarteiro', 'boca-de-canhao', 'Boca de Canhão', 70, 21, 22, 'area', 2.45, { alcance: 8, raio: 2 }),
+  S('bacamarteiro', 'navio-fantasma', 'Navio Fantasma', 70, 40, 40, 'area', 0.57, { alcance: 8, raio: 3, limite: 6, golpes: 5, momentos: [0.8, 0.9, 1, 1.1, 1.2] }),
+  S('bacamarteiro', 'mira-firme', 'Mira Firme', 10, 50, 28, 'si', 0, { alcance: 0, ...est('mira', 16, 0.25) }),
+  S('bacamarteiro', 'bala-de-rede', 'Bala de Rede', 10, 20, 20, 'um', 0.8, { alcance: 8, ...est('preso', 3) }),
 
-  S('ventaneiro', 'flechada-dupla', 'Flechada Dupla', 20, 3, 6, 'um', 1.1, { alcance: 7, golpes: 2 }),
-  S('ventaneiro', 'leque-de-flechas', 'Leque de Flechas', 20, 5, 7, 'frente', 1.6, { alcance: 6 }),
-  S('ventaneiro', 'flecha-de-vento', 'Flecha de Vento', 25, 6, 8, 'um', 2.2, { alcance: 8 }),
-  S('ventaneiro', 'passo-de-brisa', 'Passo de Brisa', 33, 59, 12, 'si', 0, { alcance: 0, estados: [{ id: 'pressa', dura: 11, valor: 0.25 }, { id: 'passada', dura: 19, valor: 0.25 }] }),
-  S('ventaneiro', 'chuva-de-flechas', 'Chuva de Flechas', 35, 9, 15, 'area', 2.3, { alcance: 8, raio: 2.5 }),
-  S('ventaneiro', 'flecha-furacao', 'Flecha-Furacão', 40, 17, 22, 'linha', 2.45, { alcance: 9, raio: 1 }),
-  S('ventaneiro', 'manto-de-folhas', 'Manto de Folhas', 28, 78, 28, 'si', 0, { alcance: 0, ...est('folhas', 12, 0.25) }),
-  S('ventaneiro', 'flecha-raiz', 'Flecha-Raiz', 30, 15, 20, 'um', 1, { alcance: 8, ...est('preso', 2.5) }),
+  S('ventaneiro', 'flechada-dupla', 'Flechada Dupla', 10, 3, 6, 'um', 1.1, { alcance: 7, golpes: 2 }),
+  S('ventaneiro', 'leque-de-flechas', 'Leque de Flechas', 10, 5, 7, 'frente', 1.6, { alcance: 6 }),
+  S('ventaneiro', 'flecha-de-vento', 'Flecha de Vento', 10, 6, 8, 'um', 2.2, { alcance: 8 }),
+  S('ventaneiro', 'passo-de-brisa', 'Passo de Brisa', 10, 59, 12, 'si', 0, { alcance: 0, estados: [{ id: 'pressa', dura: 11, valor: 0.25 }, { id: 'passada', dura: 19, valor: 0.25 }] }),
+  S('ventaneiro', 'chuva-de-flechas', 'Chuva de Flechas', 10, 9, 15, 'area', 2.3, { alcance: 8, raio: 2.5 }),
+  S('ventaneiro', 'flecha-furacao', 'Flecha-Furacão', 70, 17, 22, 'linha', 2.45, { alcance: 9, raio: 1 }),
+  S('ventaneiro', 'ipe-gigante', 'Ipê Gigante', 70, 40, 40, 'area', 0.95, { alcance: 9, raio: 3, limite: 6, golpes: 3, momentos: [0.7, 0.95, 1.2] }),
+  S('ventaneiro', 'manto-de-folhas', 'Manto de Folhas', 10, 78, 28, 'si', 0, { alcance: 0, ...est('folhas', 12, 0.25) }),
+  S('ventaneiro', 'flecha-raiz', 'Flecha-Raiz', 10, 15, 20, 'um', 1, { alcance: 8, ...est('preso', 2.5) }),
 
-  S('ferrabras', 'murro-em-serie', 'Murro em Série', 20, 3, 6, 'um', 0.55, { alcance: 1.6, golpes: 4 }),
-  S('ferrabras', 'gancho', 'Gancho', 20, 6, 8, 'um', 2, { alcance: 1.6, ...est('atordoa', 1) }),
-  S('ferrabras', 'punho-em-brasa', 'Punho em Brasa', 25, 6, 8, 'um', 2.2, { alcance: 1.6 }),
-  S('ferrabras', 'casca-grossa', 'Casca Grossa', 30, 28, 14, 'si', 0, { alcance: 0, ...est('casca', 9, 0.2) }),
-  S('ferrabras', 'onda-de-choque', 'Onda de Choque', 35, 7, 14, 'frente', 2.2, { alcance: 4 }),
-  S('ferrabras', 'mil-murros', 'Mil Murros', 40, 16, 20, 'um', 0.24, { alcance: 1.6, golpes: 10 }),
-  S('ferrabras', 'sangue-quente', 'Sangue Quente', 28, 63, 28, 'si', 0, { alcance: 0, ...est('pressa', 10, 0.45) }),
-  S('ferrabras', 'rasteira', 'Rasteira', 33, 12, 20, 'um', 1.2, { alcance: 1.6, ...est('derruba', 1.5) }),
+  S('ferrabras', 'murro-em-serie', 'Murro em Série', 10, 3, 6, 'um', 0.55, { alcance: 1.6, golpes: 4 }),
+  S('ferrabras', 'gancho', 'Gancho', 10, 6, 8, 'um', 2, { alcance: 1.6, ...est('atordoa', 1) }),
+  S('ferrabras', 'punho-em-brasa', 'Punho em Brasa', 10, 6, 8, 'um', 2.2, { alcance: 1.6 }),
+  S('ferrabras', 'casca-grossa', 'Casca Grossa', 10, 28, 14, 'si', 0, { alcance: 0, ...est('casca', 9, 0.2) }),
+  S('ferrabras', 'onda-de-choque', 'Onda de Choque', 10, 7, 14, 'frente', 2.2, { alcance: 4 }),
+  S('ferrabras', 'mil-murros', 'Mil Murros', 70, 16, 20, 'um', 0.24, { alcance: 1.6, golpes: 10 }),
+  S('ferrabras', 'punho-da-montanha', 'Punho da Montanha', 70, 40, 40, 'area', 2.85, { alcance: 4, raio: 3, limite: 6, momentos: [1.1] }),
+  S('ferrabras', 'sangue-quente', 'Sangue Quente', 10, 63, 28, 'si', 0, { alcance: 0, ...est('pressa', 10, 0.45) }),
+  S('ferrabras', 'rasteira', 'Rasteira', 10, 12, 20, 'um', 1.2, { alcance: 1.6, ...est('derruba', 1.5) }),
 
-  S('vulto', 'corte-duplo', 'Corte Duplo', 20, 3, 5, 'um', 1.1, { alcance: 1.6, golpes: 2 }),
-  S('vulto', 'lamina-de-veneno', 'Lâmina de Veneno', 20, 5, 8, 'um', 1.4, { alcance: 1.6, ...est('veneno', 6, 0.07) }),
-  S('vulto', 'passo-sombrio', 'Passo Sombrio', 25, 7, 8, 'um', 2, { alcance: 6, move: 'atras' }),
-  S('vulto', 'leque-de-adagas', 'Leque de Adagas', 30, 9, 10, 'frente', 1.8, { alcance: 5 }),
-  S('vulto', 'cortina-de-fumaca', 'Cortina de Fumaça', 35, 27, 14, 'si', 0, { alcance: 0, ...est('invisivel', 6) }),
-  S('vulto', 'danca-do-vulto', 'Dança do Vulto', 40, 17, 20, 'volta', 0.4, { alcance: 2.5, golpes: 6 }),
-  S('vulto', 'ligeireza', 'Ligeireza', 28, 79, 28, 'si', 0, { alcance: 0, estados: [{ id: 'pressa', dura: 11, valor: 0.45 }, { id: 'passada', dura: 15, valor: 0.3 }] }),
-  S('vulto', 'marca-da-sombra', 'Marca da Sombra', 33, 25, 20, 'um', 0, { alcance: 6, ...est('marca', 6, 0.25) }),
+  S('vulto', 'corte-duplo', 'Corte Duplo', 10, 3, 5, 'um', 1.1, { alcance: 1.6, golpes: 2 }),
+  S('vulto', 'lamina-de-veneno', 'Lâmina de Veneno', 10, 5, 8, 'um', 1.4, { alcance: 1.6, ...est('veneno', 6, 0.07) }),
+  S('vulto', 'passo-sombrio', 'Passo Sombrio', 10, 7, 8, 'um', 2, { alcance: 6, move: 'atras' }),
+  S('vulto', 'leque-de-adagas', 'Leque de Adagas', 10, 9, 10, 'frente', 1.8, { alcance: 5 }),
+  S('vulto', 'cortina-de-fumaca', 'Cortina de Fumaça', 10, 27, 14, 'si', 0, { alcance: 0, ...est('invisivel', 6) }),
+  S('vulto', 'danca-do-vulto', 'Dança do Vulto', 70, 17, 20, 'volta', 0.4, { alcance: 2.5, golpes: 6 }),
+  S('vulto', 'noite-sem-lua', 'Noite Sem Lua', 70, 40, 40, 'volta', 0.48, { alcance: 4, limite: 6, golpes: 6, momentos: [0.7, 0.8, 0.9, 1, 1.1, 1.2] }),
+  S('vulto', 'ligeireza', 'Ligeireza', 10, 79, 28, 'si', 0, { alcance: 0, estados: [{ id: 'pressa', dura: 11, valor: 0.45 }, { id: 'passada', dura: 15, valor: 0.3 }] }),
+  S('vulto', 'marca-da-sombra', 'Marca da Sombra', 10, 25, 20, 'um', 0, { alcance: 6, ...est('marca', 6, 0.25) }),
 ].map((s) => [s.id, s]));
+
+// ---- Nível da skill, de 1 a 10 ----
+// No 1: 65% do dano e da cura e 75% da força e da duração do efeito. Sobe em linha reta até os números de SKILLS, no 10.
+const FRACA = 0.65, EFEITO_FRACO = 0.75, SO_DURA = ['atordoa', 'derruba', 'preso', 'invisivel']; // estes não têm força, só duração
+const casas = (v, n) => +v.toFixed(n);
+export function skillNoNivel(id, nivel = 1) {
+  const s = SKILLS[id], sobe = (de) => de + (1 - de) * (nivel - 1) / (SKILL_MAXIMA - 1);
+  if (nivel >= SKILL_MAXIMA) return s;
+  return { ...s, dano: casas(s.dano * sobe(FRACA), 3), ...(s.cura && { cura: casas(s.cura * sobe(FRACA), 3) }),
+    ...(s.estados && { estados: s.estados.map((e) => ({ ...e, dura: casas(e.dura * sobe(EFEITO_FRACO), 1), valor: SO_DURA.includes(e.id) ? e.valor : casas(e.valor * sobe(EFEITO_FRACO), 3) })) }) };
+}
