@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<script>window.__admin = true;</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#a9d4ee">
+<title>RPG Web</title>
+<meta name="claude:search" content="Jogo RPG de navegador em português. O jogador toca no chão para andar por uma cidade medieval murada, com praça, fonte, feira, canal e castelo, e conversa com moradores. Mundo 3D visto do alto com bonecos 2D cabeçudos, no espírito dos MMORPGs clássicos.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./estilo.css">
+</head>
+<body>
+<div id="tela"></div>
+<div id="rotulos" aria-hidden="true"></div>
+<div id="recorte" aria-hidden="true"></div>
+<div id="balao" role="status" hidden><b></b><span></span></div>
+<button id="balao-guia" type="button" tabindex="-1"></button>
+<div id="area" role="status"></div>
+<div id="troca" role="status" hidden><b></b><span>Carregando</span></div>
+<div id="carregando" role="status">
+  <p id="carregando-texto">Abrindo o jogo</p>
+  <div class="barra"><i id="carregando-barra"></i></div>
+  <button id="carregando-botao" type="button" hidden>Tentar de novo</button>
+</div>
+<script>
+// Fica fora dos módulos para avisar mesmo quando eles não carregam.
+(function () {
+  var caixa = document.getElementById('carregando'), texto = document.getElementById('carregando-texto');
+  var botao = document.getElementById('carregando-botao'), barra = document.getElementById('carregando-barra');
+  var acabou = false, cheio = 0, relogio = 0;
+  var velho = 'Este aparelho está com o sistema antigo demais para o jogo. No iPhone, abra Ajustes, Geral, Atualização de Software e instale o iOS 16.4 ou mais novo.';
+  function iosAntigo() { // o iPad se apresenta como Mac, mas o número do Safari acompanha o do iOS
+    var u = navigator.userAgent, m = /(?:iPhone|iPad|iPod).*? OS (\d+)_(\d+)/.exec(u) || (/Macintosh/.test(u) && /Version\/(\d+)\.(\d+).*Safari/.exec(u));
+    return !!m && (+m[1] < 16 || (+m[1] === 16 && +m[2] < 4));
+  }
+  function semRecurso() {
+    var S = window.HTMLScriptElement;
+    if (!('noModule' in document.createElement('script'))) return true;
+    return !!document.querySelector('script[type=importmap]') && !(S && S.supports && S.supports('importmap'));
+  }
+  function naoLeu(e) { return /SyntaxError|does not resolve|module specifier/i.test(String(e.error || '') + ' ' + e.message); }
+  botao.onclick = function () { location.reload(); };
+  function vigiar() { clearTimeout(relogio); relogio = setTimeout(function () { if (!acabou) window.__aviso.progresso(0, 'Ainda carregando. A internet parece lenta'); }, 30000); }
+  window.__aviso = {
+    abrir: function (frase) { acabou = false; cheio = 0; barra.style.transform = ''; botao.hidden = true; texto.textContent = frase; caixa.className = ''; vigiar(); }, // de novo, depois de pronto
+    progresso: function (parte, frase) {
+      if (acabou) return;
+      cheio = Math.max(cheio, Math.min(1, parte)); barra.style.transform = 'scaleX(' + cheio + ')';
+      if (frase) texto.textContent = frase;
+    },
+    pronto: function () { acabou = true; caixa.className = 'saiu'; },
+    falha: function (frase, erro) {
+      if (erro) console.error(erro);
+      if (caixa.className === 'falhou') return; // vale a primeira explicação
+      acabou = true; caixa.className = 'falhou'; texto.textContent = iosAntigo() ? velho : frase; botao.hidden = false;
+    }
+  };
+  var geral = 'Não consegui abrir o jogo. Confira a internet e tente de novo.';
+  addEventListener('error', function (e) { if (!acabou) window.__aviso.falha(naoLeu(e) ? velho : geral, e.error || e.message); });
+  addEventListener('unhandledrejection', function (e) { if (!acabou) window.__aviso.falha(geral, e.reason); });
+  if (semRecurso()) window.__aviso.falha(velho);
+  vigiar();
+})();
+</script>
+<script>
+// Entrega os arquivos do pacote.json quando o jogo pede por eles.
+(function () {
+  var original = window.fetch.bind(window), pacote;
+  window.fetch = function (pedido, opcoes) {
+    var m = /(?:folhas|modelos)\/[^/?#]+\.(?:json|gltf|bin)$/.exec(String(pedido && pedido.url || pedido));
+    if (!m) return original(pedido, opcoes);
+    pacote = pacote || original('./pacote.json').then(function (r) { if (!r.ok) throw new Error('pacote ' + r.status); return r.json(); })
+      .then(function (l) { var o = {}; l.forEach(function (p) { o[p.nome] = p.dados; }); return o; });
+    return pacote.then(function (o) {
+      if (!o[m[0]]) return new Response('', { status: 404 });
+      var t = atob(o[m[0]]), b = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
+      return new Response(b);
+    });
+  };
+})();
+</script>
+<script type="module" src="./jogo.js" onerror="__aviso.falha('Não consegui baixar o jogo. Confira a internet e tente de novo.')"></script>
+</body>
+</html>
