@@ -1,6 +1,7 @@
 // Receita de cada boneco: cores (contorno e tons saem de cada uma, ver rampa em pintura.js) e o que se desenha,
 // nesta ordem: `vestir` (roupa), `barba` e `chapeu`. Os dois últimos são opcionais. O rosto é um só, de cabelos/cabeca.py.
 // `fio` é [cabelo, cor] da coleção de ../corpo/aparencia.js; morador usa só castanho, loiro, preto e às vezes branco.
+// `mechas`: cor dos fios mais claros, para cabelo grisalho.
 // `cobre`: o que a cobertura faz com o cabelo. 'chapeu' corta acima da aba (é o padrão de quem tem `chapeu` feito com f.chapeu);
 // 'capuz' deixa só a franja, dentro da cabeça.
 // A roupa de outra região troca `vestir` e `chapeu` e herda corpo, barba e cabelo: ver trajes.js.
@@ -44,20 +45,33 @@ const AVENTURA = {
 };
 
 // Barba cheia em volta do queixo, de orelha a orelha, com mechas por cima: `comp` é quanto passa do queixo e `ponta` a largura que sobra embaixo.
-function barbaCheia(f, comp, ponta) {
+function barbaCheia(f, comp, ponta, { abre = 1.45, larg = 2, rente = 1, meio = 'cabelo' } = {}) { // meio: cor dos fios do queixo
   const an = f.pose.andar ? Math.sin((f.pose.fase - 0.125) * TAU) : 0, cima = (a) => -7.2 + 5 * a ** 3, baixo = (a) => -8.6 + 4.2 * a ** 3 - (comp + 2.6) * (1 - a ** 1.8);
   const ponto = (a, y, sai) => { // a de -1 (orelha) a 1; y a partir do meio do crânio
-    const t = Math.max(0, (-9 - y) / (comp + 3)), R = 12 - 2.4 * t + sai, fi = a * 1.45;
-    return [Math.sin(fi) * R * (1 - (1 - ponta) * suave(-0.1, 1, t)) + an * t * 0.8, y, Math.cos(fi) * R];
+    const t = Math.max(0, (-9 - y) / (comp + 3)), R = 12 - 2.4 * t + sai, fi = a * abre;
+    return [Math.sin(fi) * R * rente * (1 - (1 - ponta) * suave(-0.1, 1, t)) + an * t * 0.8, y, Math.cos(fi) * R];
   };
   f.m.grade(44, 20, (u, v, r) => { const a = u * 2 - 1, c = cima(Math.abs(a)), [x, y, z] = ponto(a, c + (baixo(Math.abs(a)) - c) * v, 0); r.set(x, M.cranio + y, z).applyMatrix4(f.Mc); }, { mat: 'cabelo', tipo: 'cabelo', tom: -0.02 });
   [-0.84, 0.84, -0.6, 0.6, -0.36, 0.36, -0.13, 0.13].forEach((a, k) => {
     const c = cima(Math.abs(a)) - 0.6, b = baixo(Math.abs(a)) - 1.6 - (k % 3) * 0.5;
-    f.fio(ponto(a, c, 0.2), ponto(a, (c + b) / 2, 0.9), ponto(a * 0.9, b, 0.4), 2, { mat: 'cabelo', tom: k % 4 < 2 ? 0.2 : 0.34, solta: 0 });
+    f.fio(ponto(a, c, 0.2), ponto(a, (c + b) / 2, 0.9), ponto(a * 0.9, b, 0.4), larg, { mat: Math.abs(a) < 0.5 ? meio : 'cabelo', tom: k % 4 < 2 ? 0.2 : 0.34, solta: 0 });
   });
 }
 // bigode: larg de cada lado do nariz, `cai` = quanto a ponta desce
 const bigode = (f, larg, grosso, cai, tom = 0.02, sai = 0) => { for (const s of [1, -1]) f.fio([0.1 * s, -6.5, 10 + sai], [larg * 0.55 * s, -6.6, 9.8 + sai], [larg * s, -6.6 - cai, 8.6 + sai], grosso, { solta: 0, tom }); };
+// O Mestre das Classes leva em toda cidade: seis insígnias no peito, uma de cada arma, emblema nas costas, livro e pergaminhos no cinto e uma ombreira só.
+export const INSIGNIAS = { i1: '#d2453c', i2: '#4a86d0', i3: '#f0e6c8', i4: '#4fa85a', i5: '#e07a2c', i6: '#9a68c4' };
+export function mestria(f, { folga = 1.6, cinto = 4.6 } = {}) {
+  const peca = (u, y, r, k, mat) => f.enfeite(u, y, r, r, 0.7, k, { mat, tipo: 'pano', nu: 12, nv: 8 });
+  [[61.4, 0.07], [57, 0.08], [52.6, 0.09]].forEach(([y, u], k) => [u, -u].forEach((x, j) => { peca(x, y, 2.2, folga, 'ouro'); peca(x, y, 1.6, folga + 0.8, `i${k * 2 + j + 1}`); }));
+  peca(0.5, 58, 4, folga, 'ouro'); peca(0.5, 58, 3, folga + 0.6, 'vinho'); f.enfeite(0.5, 58, 0.8, 3, 0.5, folga + 1.4, { mat: 'ouro' }); f.enfeite(0.5, 58, 2.2, 0.8, 0.5, folga + 1.4, { mat: 'ouro' });
+  f.enfeite(0.23, 42.2, 3, 3.8, 1.5, cinto, { mat: 'vinho', tipo: 'couro' }); f.enfeite(0.23, 42.2, 0.8, 3.9, 1.6, cinto + 0.2, { mat: 'ouro' }); // livro
+  for (const [u, y] of [[-0.2, 41.6], [-0.27, 43]]) { f.enfeite(u, y, 1.5, 5.6, 1.5, cinto, { mat: 'papel' }); f.enfeite(u, y, 1.7, 0.9, 1.7, cinto + 0.1, { mat: 'vinho' }); }
+}
+export function ombreiraDeMestre(f, mat, borda) { // no braço direito, em três lâminas
+  const b = f.bracos[1], d = b.e.clone().sub(b.o).normalize();
+  for (let k = 2; k >= 0; k--) f.cano([b.o.clone().addScaledVector(d, k * 2.7 - 3.2), b.o.clone().addScaledVector(d, k * 2.7 + 2.8)].map((p) => p.add(V(-1.6, 0.4, 0).transformDirection(f.Mp).multiplyScalar(1.6))), () => 5.6 - k * 0.4, { ref: b.frente, mat: (u, v) => (v > 0.76 ? borda : mat), tipo: 'metal', e0: 0.55, nv: 12 });
+}
 // faixa de pano na testa, por cima do cabelo
 export const faixaNaTesta = (f) => f.chapeu([[0, 12.8, 1.2], [0.3, 13.6, 1.6], [0.7, 13.6, 4], [1, 12.8, 4.4]], { mat: 'faixa', inclina: -0.14 });
 
@@ -384,5 +398,29 @@ export const PERSONAGENS = [
       f.cano([-1.5, -0.8, 0, 0.8, 1.5].map((a) => V(...arco(a)).applyMatrix4(f.Mc)), () => 1.15, { mat: 'prata', tipo: 'metal', nv: 30, nu: 10 });
       for (const a of [-0.8, 0, 0.8]) f.bola(f.Mc, ...arco(a, 13), a ? 1.7 : 2.2, a ? 2.1 : 2.8, 1.7, { mat: 'luz', tipo: 'metal' });
     },
+  },
+  {
+    id: 'mestre', nome: 'Mestre das Classes',
+    fio: ['topete-alto', 'preto'], mechas: 'cinza-claro',
+    cores: {
+      pele: PELE,
+      casaco: '#4d4a5c', vinho: '#96383f', camisa: '#e6dcc8', ouro: '#d6a94e', calca: '#665c5e', couro: '#7d5238', couroClaro: '#ad7c4c', bota: '#5b4238', sola: '#352a2a', papel: '#efe2c0', grisalho: '#7b7078', ...INSIGNIAS,
+    },
+    vestir(f) {
+      for (const i of [0, 1]) {
+        f.perna(i, 0.5, { mat: (u, v) => (v < 0.5 && u > 0.06 && u < 0.44 ? 'casaco' : 'calca') });
+        f.bota(i, { mat: 'bota', sola: 'sola', punho: 'ouro', alto: 0.72, folga: 1.1 });
+        f.braco(i, 0.9, { mat: (u, v) => (v > 0.92 ? 'ouro' : v > 0.76 ? 'vinho' : 'casaco'), v1: 0.86, boca: 0.5 });
+        f.mao(i, { mat: 'couro', tipo: 'couro' });
+      }
+      f.tronco(44, 66, 0.5, { mat: 'camisa' });
+      // casaco comprido, aberto na frente, com forro vinho e barra dourada
+      f.saia(49.4, 12, 13.4, { mat: (u, v) => { const a = frente(u), g = 0.02 + 0.075 * v; return a < g ? null : v > 0.95 || a < g + 0.016 ? 'ouro' : a < g + 0.05 ? 'vinho' : 'casaco'; }, tipo: 'dobra', aperta: 2.4, pregas: 8, nu: 110, nv: 48 });
+      f.tronco(47.6, 65.6, 1.3, { mat: (u, v) => { const a = frente(u), g = 0.05 * (1 - v); return a < g ? null : a < g + 0.02 ? 'ouro' : 'casaco'; }, nu: 100 });
+      f.cinto(48.6, 4, { mat: 'vinho', folga: 1.9, tipo: 'dobra' }); f.cinto(48.6, 1.6, { mat: 'couroClaro', folga: 2.5 }); f.enfeite(0, 48.6, 2.1, 2, 0.8, 2.8, { mat: 'ouro', tipo: 'metal' });
+      f.tronco(63, 70.4, 2.6, { mat: (u, v) => { const a = frente(u); return a < 0.1 ? null : v < 0.16 || a < 0.125 ? 'ouro' : 'vinho'; }, nv: 14, nu: 80 }); // gola alta
+      ombreiraDeMestre(f, 'casaco', 'ouro'); mestria(f);
+    },
+    barba(f) { barbaCheia(f, 0.4, 0.85, { abre: 1.2, larg: 1.3, rente: 0.76, meio: 'grisalho' }); bigode(f, 5.4, 1, 1.4, 0.1, 1.8); }, // aparada, rente ao queixo
   },
 ];

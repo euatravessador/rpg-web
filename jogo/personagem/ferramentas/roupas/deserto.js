@@ -1,6 +1,6 @@
 // Roupas do deserto (Miragem): areia, branco, turquesa, terracota e latão. Formato em ../trajes.js.
 import { suave, TAU } from '../malha.js';
-import { frente, faixaNaTesta } from '../personagens.js';
+import { frente, faixaNaTesta, mestria, ombreiraDeMestre } from '../personagens.js';
 import { veu, sandalia, larga, faixa, joia, pulseira, zigue } from './pecas.js';
 
 const AREIA = '#d8bd8c', LINHO = '#efe5cf', TURQUESA = '#4f9c9c', PETROLEO = '#3b7076', TERRACOTA = '#b8664a', TIJOLO = '#8c4a3c', LATAO = '#d0a452', COURO = '#8a5c3e', SOLA = '#5a3d2e';
@@ -289,5 +289,24 @@ export default {
       joia(f, 0, 60, 2, 3.4, 'luz');
     },
     chapeu(f) { veu(f, { mat: (u, v) => (v > 0.94 ? 'latao' : 'linho'), de: 6, ate: -44, abre: 0.6, folga: 1.8, barra: 1 }); },
+  },
+  // Casaco vinho sem mangas sobre túnica de linho, lenço claro no ombro
+  mestre: {
+    cores: { linho: LINHO, areia: AREIA, casaco: '#5c4a58', vinho: '#a2423f', ouro: LATAO, latao: LATAO, couro: COURO, sola: SOLA },
+    vestir(f) {
+      larga(f, 'areia', 'couro', 0.72, 0.35, 'linho', 0.5);
+      for (const i of [0, 1]) {
+        f.bota(i, { mat: 'couro', sola: 'sola', punho: 'latao', alto: 0.52, folga: 1 });
+        f.braco(i, 1.2, { mat: 'linho', v1: 0.72, boca: 0.7 }); f.braco(i, 0.8, { mat: (u, v) => (v < 0.16 || v > 0.84 ? 'latao' : 'vinho'), v0: 0.66, v1: 1, tipo: 'couro' });
+        f.mao(i, { mat: 'pele' });
+      }
+      f.tronco(44, 66, 0.6, { mat: 'linho' }); f.saia(48, 25, 11, { mat: (u, v) => (frente(u) > 0.15 ? null : v > 0.92 ? 'latao' : 'linho'), tipo: 'dobra', aperta: 4.4 });
+      f.saia(49.4, 11, 13.6, { mat: (u, v) => { const a = frente(u), g = 0.07 + 0.05 * v; return a < g ? null : v > 0.95 || a < g + 0.018 ? 'latao' : zigue(u, v, 24, 0.84, 0.93) ? 'latao' : a < g + 0.05 ? 'vinho' : 'casaco'; }, tipo: 'dobra', aperta: 3.2, pregas: 8, nu: 110, nv: 48 });
+      f.tronco(47.6, 65.4, 1.4, { mat: (u, v) => { const a = frente(u), g = 0.045; return a < g ? null : a < g + 0.02 ? 'latao' : 'casaco'; }, nu: 100 });
+      faixa(f, 'vinho', { u: 0.1, barra: 'latao', alt: 4.6 }); joia(f, 0, 48.4, 2, 3);
+      f.manto(56, 14.6, { mat: (u, v) => { const x = (u + 0.02) % 1; return x > 0.52 || x < 0.13 ? null : v > 0.88 ? 'vinho' : 'linho'; }, pregas: 7, largo: 1.06 }); // lenço no ombro esquerdo
+      f.tronco(62.4, 68.6, 2.8, { mat: 'linho', tipo: 'dobra', e0: 0.5, e1: 0.5, nv: 12 });
+      ombreiraDeMestre(f, 'casaco', 'latao'); mestria(f, { cinto: 5.6 });
+    },
   },
 };

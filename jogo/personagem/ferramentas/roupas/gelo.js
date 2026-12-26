@@ -1,7 +1,7 @@
 // Roupas do gelo (Alvorada Branca): pele, lã e casaco grosso. Branco e azul-claro, com vermelho e ocre para aparecer na neve.
 import { V, TAU } from '../malha.js';
 import { M } from '../figura.js';
-import { frente } from '../personagens.js';
+import { frente, mestria, ombreiraDeMestre } from '../personagens.js';
 import { perna, luva, capuz, tufos, veu, joia, zigue } from './pecas.js';
 
 const COR = {
@@ -263,5 +263,21 @@ export default {
       joia(f, 0, 60.6, 2.4, 5, 'prata'); joia(f, 0, 60.6, 1.7, 5.8, 'luz');
     },
     chapeu(f) { for (const s of [1, -1]) f.bola(f.Mc, 13.2 * s, 79.6, -0.8, 2.8, 4.6, 4.4, { mat: 'pelo', tipo: 'cabelo', semente: s }); }, // protetor de orelha
+  },
+  // Casacão escuro forrado de pele, gola fofa e cachecol vinho
+  mestre: {
+    cores: { ...COR, casaco: '#525f78', vinho: '#a8413f', ouro: COR.ocre },
+    vestir(f) {
+      for (const i of [0, 1]) {
+        perna(f, i, 'camurca', 'casaco', 0.55); botaDePele(f, i, { alto: 0.6 });
+        f.braco(i, 1.4, { mat: (u, v) => (v > 0.7 && v < 0.77 ? 'ocre' : 'casaco'), v1: 0.84 }); punho(f, i); mitene(f, i, 'vinho');
+      }
+      f.tronco(46, 66, 1.4, { mat: 'casaco' });
+      const s = { tipo: 'dobra', aperta: 2.4, pregas: 8 };
+      f.saia(49.4, 13, 14, { ...s, mat: (u, v) => { const a = frente(u); return a < 0.03 ? 'pelo' : a < 0.05 ? 'ocre' : losango(u, v, 16, 0.76, 0.08) ? 'ocre' : 'casaco'; }, nu: 112, nv: 60 }); barra(f, 49.4, 13, 14, s);
+      f.cinto(48.4, 4.4, { mat: 'vinho', folga: 2.4, tipo: 'dobra' }); f.cinto(48.4, 1.6, { mat: 'couro', folga: 3 }); joia(f, 0, 48.4, 2.1, 3.4, 'prata');
+      gola(f); cachecol(f, 'vinho', 'creme', { u: 0, comp: 10, folga: 2.8 });
+      ombreiraDeMestre(f, 'prata', 'ocre'); mestria(f, { folga: 2.4, cinto: 6 });
+    },
   },
 };

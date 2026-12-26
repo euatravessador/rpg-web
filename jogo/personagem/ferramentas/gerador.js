@@ -72,7 +72,7 @@ function acoes(id, p, num, rampas, dados) {
 window.gerar = async (id, rapido) => {
   const p = { ...TODOS.find((x) => x.id === id) };
   if (p.fio) { // cabelo da coleção já pintado na folha; a barba usa a mesma cor
-    p.fios = await lerCabelo(p.fio[0]); p.paleta = paletaDoCabelo(p.fio[1]);
+    p.fios = await lerCabelo(p.fio[0]); p.paleta = paletaDoCabelo(p.fio[1]); if (p.mechas) paletaDoCabelo(p.mechas).forEach((c, i) => { if (i === 9) { p.paleta[9] = p.paleta[8].map((v, k) => (v + c[k]) / 2 | 0); } });
     const t = CORES.find((c) => c.id === p.fio[1]).tons; p.cores = { ...p.cores, cabelo: t.slice(0, 8) };
   }
   if (p.jogador) p.volume = await lerCabelo(p.feminino ? PADRAO.f : PADRAO.m);

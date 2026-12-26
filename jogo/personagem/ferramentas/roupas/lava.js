@@ -1,7 +1,7 @@
 // Roupas da lava (Cinzal): ferro claro o bastante para aparecer no chão escuro, cobre, ferrugem, couro grosso e brasa.
 import { V, TAU, suave } from '../malha.js';
 import { M } from '../figura.js';
-import { frente, faixaNaTesta } from '../personagens.js';
+import { frente, faixaNaTesta, mestria, ombreiraDeMestre } from '../personagens.js';
 import { perna, ombreira, luva, oculos, mascara, veu, joia, zigue } from './pecas.js';
 
 const FERRO = ['#29262c', '#4b4851', '#6d6974', '#8d8993', '#aeaab0', '#e2dad0'];
@@ -236,6 +236,22 @@ export default {
       f.cinto(49, 3, { mat: 'couro', folga: 2 }); joia(f, 0, 49, 2, 2.4, 'luz');
       f.tronco(62.4, 69, 2.2, { mat: (u, v) => (v < 0.2 ? 'cobre' : 'noite'), nv: 10 }); joia(f, 0, 62.6, 2.6, 2.6, 'cobre'); joia(f, 0, 62.6, 1.8, 3.4, 'luz');
       f.enfeite(-0.23, 42.4, 2, 3, 1.6, 5.4, { mat: 'luz', tipo: 'metal' }); f.enfeite(-0.23, 45.6, 1.6, 1.1, 1.4, 5.4, { mat: 'ferro', tipo: 'metal' });
+    },
+  },
+  // Couraça e casaco de couro grosso com a barra em brasa
+  mestre: {
+    cores: { ...COR, casaco: '#7a6672', vinho: '#ab4538', ouro: COR.cobre },
+    vestir(f) {
+      for (const i of [0, 1]) {
+        perna(f, i, 'grafite', 'casaco', 0.5); botaDeFerro(f, i, 0.72);
+        f.braco(i, 0.9, { mat: 'casaco', v1: 0.7 }); luva(f, i, { mat: 'couro', punho: 'cobre' });
+      }
+      f.tronco(44, 65.8, 0.6, { mat: 'grafite' });
+      f.saia(49.4, 12, 13.6, { mat: (u, v) => { const a = frente(u), g = 0.03 + 0.08 * v, fim = queimada(u); return a < g || v > fim ? null : v > fim - 0.045 ? 'luz' : a < g + 0.018 ? 'cobre' : a < g + 0.05 || v > fim - 0.12 ? 'vinho' : 'casaco'; }, tipo: 'dobra', aperta: 2.8, pregas: 8, nu: 120, nv: 60 });
+      f.tronco(47.6, 65.6, 1.4, { mat: (u, v) => (frente(u) < 0.014 && v > 0.12 && v < 0.85 ? 'luz' : v < 0.07 || Math.abs(frente(u) - 0.2) < 0.012 ? 'cobre' : frente(u) < 0.2 ? 'ferro' : 'casaco'), tipo: 'metal', nu: 120 });
+      f.cinto(48.4, 4, { mat: 'couro', folga: 2.2 }); joia(f, 0, 48.4, 2.3, 2.7, 'cobre'); joia(f, 0, 48.4, 1.3, 3.5, 'luz');
+      f.tronco(63, 70.4, 3, { mat: (u, v) => { const a = frente(u); return a < 0.1 ? null : v < 0.16 || a < 0.125 ? 'cobre' : 'vinho'; }, nv: 14, nu: 80 });
+      ombreiraDeMestre(f, 'ferro', 'luz'); mestria(f, { cinto: 5.2 });
     },
   },
 };

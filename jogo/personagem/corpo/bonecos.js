@@ -13,8 +13,8 @@ export const LISTA = [
 // os dados (.json) da figura de base e troca apenas a folha.
 export const SOB_DEMANDA = [
   'aventureira', // o jogador, corpo de mulher: vem por `criar('aventureiro', { sexo: 'f' })`
-  'teleporte',
-  ...['deserto', 'lava', 'gelo'].flatMap((regiao) => ['guarda', 'cavaleiro', 'comerciante', 'moradora', 'sabio', 'cacadora', 'aprendiz', 'barbaro', 'andarilho', 'maga', 'teleporte'].map((f) => `${f}-${regiao}`)),
+  'teleporte', 'mestre',
+  ...['deserto', 'lava', 'gelo'].flatMap((regiao) => ['guarda', 'cavaleiro', 'comerciante', 'moradora', 'sabio', 'cacadora', 'aprendiz', 'barbaro', 'andarilho', 'maga', 'teleporte', 'mestre'].map((f) => `${f}-${regiao}`)),
 ];
 
 const ALTURA = 1.8;        // unidades do mundo, do pé à cabeça
@@ -93,7 +93,7 @@ export async function carregarBonecos(THREE) {
 
   const tipos = new Map();
   const novoTipo = (id, dados, material) => tipos.set(id, { id, dados, material, folhas: new Map(), pedidos: new Map() });
-  await Promise.all([...LISTA, 'teleporte', 'aventureira'].map(async (id) => {
+  await Promise.all([...LISTA, 'teleporte', 'mestre', 'aventureira'].map(async (id) => {
     const [material, dados] = await Promise.all([
       LISTA.includes(id) ? carregarFolha(id, true) : null,
       fetch(url(`${id}.json`)).then((r) => { if (!r.ok) throw new Error(`Boneco sem dados: ${id}`); return r.json(); }),
