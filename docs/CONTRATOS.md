@@ -260,6 +260,6 @@ Efeitos do bichinho são automáticos. No que `atacar` devolve pode vir `bomba` 
 
 Flechas: os 5 itens estão em `jogo/itens/` (tipo `flecha`); a loja vende em maços e não compra de volta.
 
-**Ligado no núcleo:** o bichinho ativo (`j.bichinho`) voa ao lado; `habilidade()` toca quando `lutador.recargas.bichinho` avança. A Mochila escolhe o ativo na aba Bichinhos.
+**Ligado no núcleo:** o bichinho ativo (`j.bichinho`) voa ao lado; `habilidade()` toca quando `lutador.recargas.bichinho` avança. A Mochila escolhe o ativo tocando na casa dele na Mochila.
 
 **Modo administrador:** existe só com `window.__admin === true`. As chaves salvas começam por `rpg-web.admin.` (`criarServicoLocal(undefined, 'rpg-web.admin')`), já há um personagem pronto, o Mestre Tibério troca de classe livre e Começar de novo refaz o administrador. `ferramentas/publicar.mjs <saida>` gera também `<saida>/admin/index.html` (com `<base href="../">`, mesmos arquivos); com `--admin`, o `index.html` principal já é o do administrador.

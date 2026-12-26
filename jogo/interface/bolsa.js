@@ -1,6 +1,6 @@
-// O que Mochila, Loja, Bancada, Uso automático e atalhos têm em comum: nomes, desenhos, quadradinhos e a ficha do item.
+// O que Mochila, Loja, Bancada, Uso automático e atalhos têm em comum: nomes, desenhos e a ficha do item.
 import { EFEITOS, PRECOS, RECEITAS, quantos } from '../regras/itens.js';
-import { ITENS, TIPOS, icone } from '../itens/itens.js';
+import { ITENS, icone } from '../itens/itens.js';
 import { conta, el } from './janela.js';
 
 export const ITEM = Object.fromEntries(ITENS.map((i) => [i.id, i]));
@@ -26,16 +26,6 @@ export function paraQue(id, soUso) {
   const faz = [...new Set(Object.values(RECEITAS).filter((r) => r.gasta[id]).map((r) => ITEM[r.faz].nome))];
   if (faz.length) linhas.push(`Na bancada faz: ${faz.join(', ')}.`);
   return linhas.join(' ');
-}
-
-// ids: o que mostrar. canto(id): texto do canto. Toque chama tocar(id). grupos: põe o nome de cada grupo de TIPOS antes dos seus.
-export function grade(caixa, ids, { escolhido, canto, tocar, vazio, grupos }) {
-  let grupo = null;
-  caixa.replaceChildren(...(ids.length ? ids.flatMap((id) => {
-    const b = el('casa', '', 'button'); b.append(desenhoDoItem(id), el('rotulo', ITEM[id].nome, 'span'), el('canto', canto(id), 'b'));
-    b.classList.toggle('escolhida', id === escolhido); b.setAttribute('aria-pressed', id === escolhido); b.setAttribute('aria-label', `${ITEM[id].nome}, ${canto(id)}`); b.addEventListener('click', () => tocar(id));
-    if (!grupos || ITEM[id].tipo === grupo) return [b]; grupo = ITEM[id].tipo; return [el('grupo', TIPOS[grupo], 'h3'), b];
-  }) : [el('vazio', vazio, 'p')]));
 }
 
 // Ficha do item escolhido; `abaixo` são os botões de cada tela.
