@@ -42,3 +42,11 @@ Pedido do dono em 25/12/2026. Plano em [classes](../features/classes/design.md).
 - **Falta no motor:** `segue: 'alvo'`, para veneno, Marca da Sombra e Quebra-Guarda andarem com o monstro.
 - **Interface:** atalhos passam para `j.atalhos`; faltam os ícones das 48 skills.
 - Testar no iPhone primeiro: Brado de Guerra, Boca de Canhão, Queda do Céu, Flecha-Furacão.
+| 30 | Dano, agilidade, chefes e equilíbrio das 6 classes | regras-do-jogo | 22 | duelos e tempos nas metas | fazendo |
+| 31 | 12 monstros do deserto | monstros | 24 | o dono aprova no vídeo | em revisão |
+| 32 | Cabeça nova para todos, corpo de homem e de mulher, 4 cabelos de prova | personagem | nada | igual à arte do dono, 8 direções, todas as ações | fazendo |
+| 33 | Os 64 cabelos em 8 direções e as 8 cores | personagem | 32 | igual aos catálogos | a fazer |
+| 34 | Moradores de todas as cidades com a cabeça nova | roupas-e-asas | 32, 33 | nenhum rosto antigo no jogo | a fazer |
+| 35 | Telas de entrar, criar conta, escolher e criar personagem | interface | nada | toque no iPhone, regras da senha | fazendo |
+| 36 | Ligar criação, aparência e vários personagens no jogo | integrador | 32, 33, 35 | cria, joga, sai e volta | a fazer |
+| 37 | Conta de verdade (Firebase) e hospedagem | integrador | o dono criar o projeto | entra de outro aparelho | a fazer |

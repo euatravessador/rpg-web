@@ -42,3 +42,6 @@ Pedras do Aprimorador (`jogo/itens/pedras-arte.js`): arte criada pelo dono do jo
 
 ## Effekseer
 Programa Effekseer 1.80.8 (MIT, Effekseer Project). Efeitos de exemplo de AndrewFM, NextSoft, Pierre, Suzuki, Tktk e Hanmado (CC0; os autores pedem crédito, sem obrigar). Em `bibliotecas/effekseer/`, ainda fora do jogo.
+
+## Arte do dono
+Rosto, corpos e catálogos de cabelo em `docs/referencias/personagem/`: criados e enviados pelo dono em 26/12/2026.

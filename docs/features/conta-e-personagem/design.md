@@ -1,21 +1,32 @@
 # Conta e personagem
 
-**Status:** idea · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
-O jogador cria a conta, dá nome ao personagem, escolhe cabelo e cor, e encontra tudo salvo quando volta.
+O jogador cria a conta, escolhe ou cria um personagem e encontra tudo salvo quando volta.
 
-## Regras
-1. **Criar conta:** login, senha e e-mail. **Entrar:** login e senha.
-2. **Senha:** no máximo 12 caracteres, com letra maiúscula, letras e pelo menos 2 números. Mínimo de 6 [ASSUMPTION]: o dono disse 4 letras e depois 2 letras.
-3. **Criar personagem:** nome, modelo do cabelo e cor do cabelo. O corpo é sempre o mesmo.
-4. **O que se salva:** nome, aparência, nível, classe, itens e atalhos.
-5. **E-mail de boas-vindas** com o nome do jogo e o login. A senha não vai no e-mail: para quem esquecer, há um link para criar outra.
-6. **Onde fica:** serviço de contas com banco de dados, no nome do dono. Senha só guardada embaralhada, que nem o dono nem a equipe leem.
+## Conta
+1. **Entrar:** login e senha. **Criar conta:** login, e-mail, senha e senha de novo.
+2. **Senha:** 8 a 12 caracteres [ASSUMPTION: o dono não disse o mínimo], pelo menos 2 letras, uma delas maiúscula, e números. Aparece em pontinhos, com um olho para mostrar.
+3. **E-mail de boas-vindas** com o nome do jogo e o login, sem a senha. Quem esquecer recebe um link para criar outra.
+4. **Onde fica:** serviço de contas com banco de dados, no nome do dono. Senha só guardada embaralhada, que nem o dono nem a equipe leem. Não usamos GitHub nem Google Drive: o jogo roda no aparelho do jogador, e para gravar lá ele precisaria carregar a chave do dono, que qualquer pessoa conseguiria copiar.
 
-Não usamos GitHub nem Google Drive para isso: o jogo roda no aparelho do jogador, e para gravar lá ele precisaria carregar a chave do dono, que qualquer pessoa conseguiria copiar.
+## Personagens
+5. Depois de entrar vem a tela de **escolher personagem**, no espírito do Ragnarok. Cabem tantos personagens quantas classes existirem: hoje 6.
+6. **Criar:** nome, homem ou mulher, modelo de cabelo e cor do cabelo. Só isso varia. Cada personagem salva nível, classe, itens e atalhos próprios.
+7. Homem e mulher têm **o mesmo rosto, orelha, olho e pescoço**. A mulher tem cintura mais fina, busto e quadril um pouco maiores, e a mesma roupa mais justa. Cada um tem os seus cabelos; as cores são as mesmas.
+8. Todos os moradores usam a **mesma base de cabeça** do jogador, com cabelos dessa coleção.
+9. As armaduras futuras são feitas sempre para os dois corpos.
+
+## Aparência
+Arte do dono, feita por ele, em `docs/referencias/personagem/`. O rosto que vale é o de `rosto-de-lado.png` e `corpo-homem.png`; dos catálogos só se copia o cabelo.
+
+- **Cabelos:** 32 masculinos e 32 femininos, com os nomes dos catálogos. Eles trazem frente, lado e costas; as diagonais são recriadas.
+- **Cores:** castanho (o da arte), loiro claro, ruivo, rosa arroxeado, roxo pálido escuro, cinza, verde-claro acinzentado quase sumindo, quase preto com o claro acinzentado. Todas com luz em cima e pontas mais escuras, nunca chapadas.
 
 ## Open questions
-- Qual serviço de contas, a decidir com o dono.
+- Serviço de contas: Firebase, do Google, é a sugestão. Falta o dono criar no nome dele.
+- A página do Claude não deixa o jogo falar com um serviço de fora. Para o login valer, o jogo precisa ir para uma hospedagem própria, como a do Firebase.
 
 ## History
+- 2026-12-26: silhueta nova do rosto, homem e mulher, 64 cabelos, 8 cores, tela de escolher personagem.
 - 2026-12-25: criado a partir do pedido do dono.
