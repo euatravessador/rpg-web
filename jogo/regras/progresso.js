@@ -8,8 +8,11 @@ export const ATRIBUTOS = ['forca', 'agilidade', 'vitalidade', 'inteligencia', 'd
 export const TABELAS = {
   //          nível: valor
   abates: { 1: 35, 7: 95, 15: 115, 22: 145, 29: 165, 50: 330, 75: 560, 98: 900 }, // monstros do próprio nível para subir
-  vida: { 1: 42, 4: 53, 8: 100, 13: 190, 19: 390, 20: 660, 25: 1100, 30: 2300, 50: 12000, 75: 35000, 99: 70000 }, // do monstro
-  ataque: { 1: 4.3, 4: 7.7, 8: 13, 13: 26, 19: 49, 20: 70, 25: 98, 30: 160, 50: 470, 75: 1300, 99: 2800 }, // do monstro
+  vida: { 1: 42, 4: 53, 8: 100, 13: 190, 19: 390, 20: 660, 25: 1100, 30: 2300, 50: 11000, 60: 26000, 75: 45000, 99: 94000 }, // do monstro
+  ritmo: { 1: 1.2, 30: 1.2, 99: 2 }, // do monstro: segundos entre golpes; os dos últimos mapas batem mais devagar e mais pesado
+  // chefe: vezes a ficha de um monstro comum do nível dele
+  vidaDeChefe: { 36: 12, 58: 15, 82: 20, 99: 43 },
+  ataque: { 1: 4.3, 4: 7.7, 8: 13, 13: 26, 19: 49, 20: 70, 25: 98, 30: 160, 50: 500, 60: 850, 75: 1350, 99: 3000 }, // do monstro
 };
 function entre(tabela, nivel) {
   const ns = Object.keys(tabela).map(Number); // chaves inteiras saem em ordem crescente
@@ -48,6 +51,7 @@ const ganho = (valor, ponto, dezena) => valor * ponto + Math.floor(valor / 10) *
 export function calcularFicha({ nivel, classe, atributos: a, arma = null, mais = 0 }) {
   const c = CLASSES[classe], t = TIPOS[arma?.tipo ?? c.tipo], p = a[t.principal];
   const vidaMax = Math.round((70 + 12 * nivel + 0.5 * nivel ** 2) * c.vida * (1 + ganho(a.vitalidade, 0.008, 0.02)));
+  const rapidez = 1 + ganho(a.agilidade, 0.006, 0.02); // golpe, tiro, soco e magia
   const inteligencia = 1 + ganho(a.inteligencia, 0.01, 0.02);
   return {
     nivel, classe, tipo: arma?.tipo ?? null, magico: !!t.magico,
@@ -59,8 +63,8 @@ export function calcularFicha({ nivel, classe, atributos: a, arma = null, mais =
     acerto: nivel + ganho(a.destreza, 1, 1),
     esquiva: nivel + ganho(a.agilidade, 0.9, 1),
     critico: 1 + ganho(a.sorte, 0.3, 0.5) + t.critico, // em %
-    golpe: t.golpe,
-    intervalo: t.intervalo / (1 + ganho(a.agilidade, 0.006, 0.02)),
+    golpe: c.golpe ?? t.golpe,
+    intervalo: t.intervalo / rapidez, rapidez, // segundos entre ações e quantas vezes mais rápido que com agilidade 1
     encurta: Math.min(0.3, ganho(a.agilidade, 0.0025, 0.006)), // parte da recarga das skills que some
     andar: 1 + Math.min(0.2, ganho(a.agilidade, 0.0016, 0.005)), // vezes a velocidade de andar
     queda: 1 + ganho(a.sorte, 0.001, 0.005), // vezes a chance de cair item e arma
@@ -76,6 +80,11 @@ export function fichaDeMonstro(nivel) {
     nivel, classe: null, tipo: null, magico: false,
     vidaMax: Math.round(entre(TABELAS.vida, nivel)), manaMax: 0, regenVida: 0, regenMana: 0,
     ataque: Math.round(entre(TABELAS.ataque, nivel)), defesa: nivel, acerto: Math.round(3 + nivel * 1.5), esquiva: nivel, critico: 1,
-    golpe: 1, intervalo: 1.2, alcance: 1.4, xp: xpDoMonstro(nivel),
+    golpe: 1, intervalo: entre(TABELAS.ritmo, nivel), alcance: 1.4, xp: xpDoMonstro(nivel),
   };
+}
+// Chefe: golpes lentos e pesados, e vida para a luta durar mais a cada região.
+export function fichaDeChefe(nivel) {
+  const f = fichaDeMonstro(nivel);
+  return { ...f, chefe: true, intervalo: 2.4, vidaMax: Math.round(f.vidaMax * entre(TABELAS.vidaDeChefe, nivel)), ataque: Math.round(f.ataque * 1.5), xp: f.xp * 15 };
 }

@@ -29,10 +29,10 @@ export const PESOS = {
 };
 const degrau = (nivel) => (nivel >= 55 ? 5 : nivel >= 42 ? 4 : nivel >= 30 ? 3 : 2);
 // Um jogador do nível, com a melhor arma que ele já pode usar. Do 50 em diante ela vem melhorada, como no jogo de verdade.
-export function pronto(classe, nivel, mais = nivel >= 99 ? 7 : nivel >= 75 ? 5 : nivel >= 50 ? 3 : 0) {
+export function pronto(classe, nivel, mais = nivel >= 99 ? 7 : nivel >= 75 ? 5 : nivel >= 50 ? 3 : 0, jeito = 'equilibrado') {
   const j = ate(novo(), nivel);
   if (classe !== 'peregrino') { J.escolherClasse(j, classe); J.equipar(j, J.ganharArma(j, armaDe(CLASSES[classe].tipo, degrau(nivel)).id, mais).n); }
-  return distribuir(j, PESOS[classe]);
+  return distribuir(j, JEITOS[jeito](PESOS[classe]));
 }
 
 // Uma luta a partir do instante t0. Um monstro começa a 8 quadradinhos e se aproxima; quatro já começam em volta.
@@ -96,4 +96,64 @@ export function minutosDoNivel(nivel, n = 40) {
     conta.xp += P.xpDoMonstro(e.nivel) * P.parteDoXp(e.nivel, nivel); conta.seg += r.segundos + Math.max(8, 5 + r.perdida / 5); conta.perdida += r.perdida; conta.luta += r.segundos; conta.vezes++;
   } }
   return { mapa: mapa.nome, minutos: P.xpParaSubir(nivel) / conta.xp * conta.seg / 60, luta: conta.luta / conta.vezes, perdida: conta.perdida / conta.vezes, especies: perto.length };
+}
+
+// ---- Várias distribuições de pontos ----
+// Além da equilibrada (PESOS): quem prefere vida e quem prefere velocidade.
+export const JEITOS = {
+  equilibrado: (p) => p,
+  duro: (p) => ({ ...p, vitalidade: 3, agilidade: 1 }),
+  ligeiro: (p) => ({ ...p, vitalidade: 1, agilidade: 3 }),
+};
+
+// ---- Duelo ----
+// Dois jogadores começam a 10 quadradinhos, sem poções. Cada um chega à distância da sua arma, liga vantagens, se defende
+// quando apanha e usa a skill mais forte que alcança; quem luta de longe foge de quem está preso, caído ou lento. Devolve 0 ou 1.
+const ANDA = 6.7, PLANTADO = 0.35, PROTEGE = ['redoma', 'casca', 'muralha', 'folhas'], SEGURA = ['preso', 'derruba', 'lentidao', 'atordoa'];
+export function duelar(ja, jb, sorte, max = 120) {
+  const quem = [ja, jb].map((j, i) => ({ l: L.criarLutador(J.fichaDoJogador(j)), skills: J.skillsAbertas(j).sort((a, b) => ordem(b) - ordem(a)), x: 0, z: i * 10, preso: 0 }));
+  const passo = 0.05, longeDe = quem.map((q) => q.l.ficha.alcance > 3);
+  let t = 0;
+  for (; t < max && quem.every((q) => q.l.vida > 0); t += passo) {
+    for (const q of quem) L.passar(q.l, t);
+    const primeiro = sorte() < 0.5 ? 0 : 1;
+    for (const i of [primeiro, 1 - primeiro]) {
+      const eu = quem[i], ele = quem[1 - i], l = eu.l, m = ele.l, tem = (x, id) => L.valorDoEstado(x, id, t);
+      if (l.vida <= 0 || m.vida <= 0) continue;
+      const longe = Math.abs(eu.z - ele.z), vejo = !tem(m, 'invisivel'), parte = l.vida / l.ficha.vidaMax;
+      if (L.podeAgir(l, t)) {
+        const s = eu.skills.find((s) => {
+          if (!L.podeUsar(l, s.id, t).ok) return false;
+          const e = s.estados?.[0].id;
+          if (s.cura) return parte < 0.65;
+          if (e === 'invisivel') return parte < 0.8 && longe > 2;
+          if (PROTEGE.includes(e)) return parte < 0.85 && longe <= m.ficha.alcance + 2;
+          if (s.alvo === 'si') return longe <= l.ficha.alcance + 2;
+          if (!vejo || !L.alvosDaSkill(s.id, eu, [ele], ele).length) return false;
+          return e !== 'preso' || (longe <= 4 && !longeDe[1 - i]);
+        });
+        const age = s ? L.usarSkill(l, s.id, s.alvo === 'si' ? [] : [m], t, sorte).ok : vejo && longe <= l.ficha.alcance && !!L.atacar(l, m, t, sorte);
+        if (age) {
+          eu.preso = t + PLANTADO / Math.max(0.5, L.velocidadeDaAcao(l, t));
+          if (s?.move) eu.z = ele.z + Math.sign(eu.z - ele.z) * Math.min(longe, 1.2);
+        }
+      }
+      if (t < eu.preso) continue;
+      const anda = ANDA * passo * L.ritmoDeAndar(l, t), rumo = Math.sign(eu.z - ele.z) || (i ? 1 : -1), foge = longeDe[i] && !longeDe[1 - i] && SEGURA.some((e) => tem(m, e)) && longe < l.ficha.alcance - 0.5;
+      if (foge) eu.z += rumo * anda; else if (vejo && longe > l.ficha.alcance * 0.95) eu.z -= rumo * Math.min(anda, longe - l.ficha.alcance * 0.95);
+    }
+  }
+  const [a, b] = quem.map((q) => q.l.vida / q.l.ficha.vidaMax);
+  return { ganhou: a === b ? (sorte() < 0.5 ? 0 : 1) : a > b ? 0 : 1, segundos: t };
+}
+// Todas contra todas, com cada par de distribuições. Devolve { taxa[a][b]: parte das vitórias de a sobre b, geral[a], segundos }.
+export function torneio(nivel, vezes, s = 1) {
+  const sorte = semente(s), jeitos = Object.keys(JEITOS), gente = Object.fromEntries(SEIS.map((c) => [c, jeitos.map((k) => pronto(c, nivel, undefined, k))]));
+  const taxa = Object.fromEntries(SEIS.map((c) => [c, {}])); let segundos = 0, n = 0;
+  SEIS.forEach((a, i) => SEIS.slice(i + 1).forEach((b) => {
+    let ganhas = 0, lutas = 0;
+    for (const x of gente[a]) for (const y of gente[b]) for (let k = 0; k < vezes; k++) { const r = duelar(x, y, sorte); ganhas += r.ganhou === 0; lutas++; segundos += r.segundos; n++; }
+    taxa[a][b] = ganhas / lutas; taxa[b][a] = 1 - ganhas / lutas;
+  }));
+  return { taxa, geral: Object.fromEntries(SEIS.map((c) => [c, Object.values(taxa[c]).reduce((x, y) => x + y, 0) / 5])), segundos: segundos / n };
 }

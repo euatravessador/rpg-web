@@ -60,3 +60,6 @@ Também dá para acertar `fonte/<id>.png` num editor, só com as cores que já e
 ## Mudar a cabeça ou as cores
 
 `cabeca.py` desenha o rosto: tabelas de contorno e carimbos de olho e orelha. Depois de mexer: `python3 cabeca.py`, recortar com `--de-novo`, montar e gerar de novo as folhas. As cores ficam em `cores.json`, tiradas de `cores-homem.png` e `cores-mulher.png`; depois de mexer, basta montar.
+
+## Femininos
+Refaça com `python3 receitas/femininos_vistas.py <id>` e depois `python3 cabelos.py montar <id>`. Não use `recortar --de-novo` neles: volta ao recorte antigo e perde as 8 vistas. Exceção: `rabo-ondulado`, que segue no recorte comum.

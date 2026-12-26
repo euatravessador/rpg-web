@@ -5,6 +5,7 @@ import { velocidadeDeAndar } from './progresso.js';
 
 const DEFESA_QUE_CORTA_METADE = 100, CRITICO = 1.6, VARIA = 0.1;
 const CALMA = 5, DESCANSO = 0.05; // depois de 5 s sem luta, recupera mais 5% da vida e da mana por segundo
+const TETO_DE_RAPIDEZ = 2.5; // atributo, skill e item juntos nunca passam disto
 const POR_NIVEL = 0.04, CORTE_MAXIMO = 0.7; // dano que o jogador perde a cada nível que o monstro tem acima dele
 const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
 
@@ -19,7 +20,7 @@ export function trocarFicha(l, ficha) {
 export const valorDoEstado = (l, id, agora) => (l.estados[id]?.ate > agora ? l.estados[id].valor : 0);
 // O mesmo estado não soma: renova, a não ser que o que está valendo seja mais forte.
 export function porEstado(l, { id, dura, valor }, agora, ataque) {
-  if (l.ficha.chefe && (id === 'preso' || id === 'derruba')) dura /= 2;
+  if ((l.ficha.chefe || l.ficha.classe) && (id === 'preso' || id === 'derruba')) dura /= 2; // chefe e jogador se soltam na metade do tempo
   if (id === 'redoma') valor = Math.round(l.ficha.vidaMax * valor);
   if (id === 'veneno') valor = Math.max(1, Math.round(ataque * valor));
   if (valorDoEstado(l, id, agora) > valor) return;
@@ -28,7 +29,12 @@ export function porEstado(l, { id, dura, valor }, agora, ataque) {
 
 // Multiplicam a velocidade de atacar e a de andar.
 export const caido = (l, agora) => !!(valorDoEstado(l, 'atordoa', agora) || valorDoEstado(l, 'derruba', agora));
-export const ritmoDeAtaque = (l, agora) => (caido(l, agora) ? 0 : (1 + valorDoEstado(l, 'pressa', agora) + valorDoEstado(l, 'pimenta', agora)) * (1 - valorDoEstado(l, 'lentidao', agora)));
+export const ritmoDeAtaque = (l, agora) => (caido(l, agora) ? 0 : Math.min(TETO_DE_RAPIDEZ / (l.ficha.rapidez ?? 1), 1 + valorDoEstado(l, 'pressa', agora) + valorDoEstado(l, 'pimenta', agora)) * (1 - valorDoEstado(l, 'lentidao', agora)));
+// Quantas vezes mais rápido que alguém com agilidade 1: de 1 a 2,5, igual para golpe, tiro, soco e magia (menos que 1 com lentidão, 0 atordoado).
+// O movimento do boneco e o efeito tocam nesta velocidade.
+export const velocidadeDaAcao = (l, agora) => (l.ficha.rapidez ?? 1) * ritmoDeAtaque(l, agora);
+// Segundos entre o começo desta ação (golpe ou skill) e o começo da próxima. O movimento inteiro cabe aqui dentro.
+export const tempoDaAcao = (l, agora) => l.ficha.intervalo / ritmoDeAtaque(l, agora);
 export const ritmoDeAndar = (l, agora) => (caido(l, agora) || valorDoEstado(l, 'preso', agora) ? 0 : velocidadeDeAndar(l.ficha) * (1 + valorDoEstado(l, 'passada', agora)) * (1 - valorDoEstado(l, 'lentidao', agora)));
 export const podeAgir = (l, agora) => l.vida > 0 && agora >= l.livre && !caido(l, agora);
 
@@ -52,9 +58,10 @@ export function passar(l, agora) {
 
 // ---- Um golpe ----
 // Parte do dano do jogador que passa num monstro mais forte. Monstro mais fraco não rende dano a mais, e monstro não sofre corte.
-export const parteDoDano = (de, em) => (de.classe ? 1 - limitar((em.nivel - de.nivel) * POR_NIVEL, 0, CORTE_MAXIMO) : 1);
-// Em %, entre duas fichas. folhas: 0,4 tira 40 pontos.
-export const chanceDeAcerto = (de, em, folhas = 0) => (de.magico ? 100 : Math.max(5, limitar(80 + de.acerto - em.esquiva, 5, 95) - folhas * 100));
+// Entre jogadores vale ainda o `duelo` da classe: sem ele, duas ou três skills acabariam a luta.
+export const parteDoDano = (de, em) => (de.classe ? (1 - limitar((em.nivel - de.nivel) * POR_NIVEL, 0, CORTE_MAXIMO)) * (em.classe ? CLASSES[de.classe].duelo : 1) : 1);
+// Em %, entre duas fichas. folhas: 0,4 tira 40 pontos. Entre jogadores a diferença pesa um quarto, para ninguém ficar intocável, e a magia só erra quem tem folhas.
+export const chanceDeAcerto = (de, em, folhas = 0) => (de.magico ? 100 - (de.classe ? folhas * 100 : 0) : Math.max(5, limitar(80 + (de.acerto - em.esquiva) * (de.classe && em.classe ? 0.25 : 1), 5, 95) - folhas * 100));
 
 // Tira a vida do alvo e devolve { alvo, dano, critico, errou, segurou } (segurou = parte que a redoma pegou).
 export function golpear(de, em, vezes, agora, sorte) {
@@ -73,7 +80,7 @@ export function golpear(de, em, vezes, agora, sorte) {
 }
 
 function gastarTempo(l, agora) {
-  l.livre = agora + l.ficha.intervalo / ritmoDeAtaque(l, agora);
+  l.livre = agora + tempoDaAcao(l, agora);
   delete l.estados.invisivel; // agir revela
 }
 

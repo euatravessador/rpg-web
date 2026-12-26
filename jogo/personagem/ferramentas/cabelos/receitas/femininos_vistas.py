@@ -7,7 +7,7 @@ solto      vistas em que o cabelo passa pela frente do pescoço (trança e rabo 
 pecas      (vista, contorno, destinos): destinos podem citar as 8 vistas; NE, L e SE são medidos no espelho (como NO, O e SO) e, se faltarem, são o espelho de NO, O e SO. `None` como destino só tira a peça
            destino = (x do meio, dy, largura, camada) e, se quiser, True no fim para espelhar a peça
 enfeite    (vista, x0, y0, x1, y1, 'claro' ou 'laco'): ali o que não é marrom de cabelo ganha cor que não muda; 'claro!' e 'laco!' valem para a caixa toda
-orelha     1 (padrão) mostra a orelha inteira de lado e nas diagonais; 0 = a arte a cobre no todo ou em parte
+orelha     linhas de cima da orelha que somem debaixo da mecha (nas diagonais, some toda): 0 (padrão) = inteira à mostra; None = coberta
 franja     True = a franja cobre a testa de lado: não há pele nem sobrancelha a limpar
 camadas    'tras' atrás do corpo, 'frente' por cima de tudo, 'meio' na frente do corpo e atrás da cabeça e do cabelo
 costas     'espelha' vira a vista de costas da arte (trança que a arte pôs em lados diferentes)
@@ -82,26 +82,27 @@ def fundo(t, linha):
 
 
 def aparar(t, f):
-    """Tira fiapo de um ponto só nas pontas de baixo e pedaço solto."""
+    """Tira fiapo de um ponto só nas pontas de baixo e pedaço solto, e tapa furinho."""
     baixo = np.arange(H)[:, None] > AY + 14
     for q in (t, f):
         for _ in range(3):
             m = q > 0; viz = nd.convolve(m.astype(int), [[1, 1, 1], [1, 0, 1], [1, 1, 1]]); lados = np.roll(m, 1, 1) | np.roll(m, -1, 1); q[m & baixo & ((viz <= 2) | ~lados)] = 0
     m = (t > 0) | (f > 0); rot, n = nd.label(m); tam = nd.sum(m, rot, range(1, n + 1)); fora = np.isin(rot, 1 + np.flatnonzero(tam < 40)); t[fora] = 0; f[fora] = 0
     rot, n = nd.label(t > 0); tam = nd.sum(t > 0, rot, range(1, n + 1)); t[np.isin(rot, 1 + np.flatnonzero(tam < 9))] = 0
+    rot, n = nd.label(t == 0); tam = nd.sum(t == 0, rot, range(1, n + 1))   # furinho de pele no meio do cabelo
+    for i in np.flatnonzero(tam < 4) + 1: q = rot == i; t[q] = max(2, int(np.median(t[nd.binary_dilation(q) & ~q])))
     return t, f
 
 
-def orelha(t, vista, inteira, vis):
-    """Orelha à mostra na arte aparece inteira; se só a ponta aparece por baixo da mecha (orelha=0), de lado fica assim e nas diagonais o cabelo cobre."""
+def orelha(t, vista, some):
+    """Orelha à mostra na arte aparece inteira, menos as `some` linhas de cima, que ficam debaixo da mecha; None = o cabelo cobre tudo."""
     q = t.copy()
     for c, ox, oy in K.CARIMBOS[vista][1]:
         if 'c' in ''.join(c): continue                                    # olho
         so = np.zeros_like(t, bool); so[AY + oy:AY + oy + len(c), AX + ox:AX + ox + len(c[0])] = [[ch != '.' for ch in l] for l in c]
-        if inteira: q[so & (t < 10)] = 0
-        elif vista == 'O': q[so & vis] = 0
-        elif (t[so] > 0).mean() > .4: q[so & (t == 0)] = 3
-        else: q[so] = 0
+        if some is None or (some and vista != 'O'): q[so & (t == 0)] = 3; continue  # orelha pela metade só fica clara de lado
+        q[so & (t < 10)] = 0; cima = so.copy(); cima[AY + oy + some:] = False; q[cima] = np.where(t[cima] > 0, t[cima], 3)
+        if some: borda = so.copy(); borda[:AY + oy + some - 1] = borda[AY + oy + some:] = False; q[borda] = 1
     return q
 
 
@@ -127,18 +128,19 @@ def ler(r):
             pele = nd.binary_closing(pele, iterations=2); sobra = nd.binary_dilation(pele, iterations=3) & (R > 175) & (G > 108) & (B > 80) & (Y > 9); m &= ~(pele | sobra)
             if not r.get('franja'): m &= ~cx(-14, -7, -9.5, -1.5)            # sobrancelha
             if 'O' not in r.get('solto', ''): m &= ~cx(-9, 17, 5, 60)
-            l_ear = pele & cx(-1, 0, 8, 12)
+            l_ear = nd.binary_dilation(pele, iterations=2) & cx(-3, 0, 8, 12)
+            bico = nd.binary_dilation((R > 212) & (G > 140) & (B > 100) & cx(-17, -17, -9, -10), iterations=2)
+            i = nd.distance_transform_edt(bico, return_distances=False, return_indices=True); m |= bico & ~pele; orig[v] = (orig[v][0][i[0], i[1]], ox, oy, s)  # bico de testa entre as mechas vira cabelo
+        elif v == 'S': m &= ~((np.abs(X) < 10) & (Y > 0) & (Y < 13))      # rosto livre
         if any(q[0] == v and q[-1] == 'claro' for q in r.get('enfeite', [])): m |= nd.binary_closing(m | dentro, iterations=4) & (Y > 5) & (luz > 12) & (Y < 34)  # contorno das contas
         if v in r.get('solto', ''):                                         # o contorno escuro da trança é quase da cor do lenço
             escuro = (luz < 85) & (luz > 28) & (R > B + 14) & (Y > 9); m |= nd.binary_dilation(m, iterations=3) & escuro; m = K.grandes(m, .03)
-        elif v == 'S' and not curto: m &= (Y < 18) | (np.abs(X) > 13)      # peito e gola
+        elif v == 'S' and not curto: m &= (Y < 18) | (np.abs(X) > np.where(Y > 21, 16, 13))  # peito, gola e manga
         m = K.pontas(m | dentro, s) if v not in r.get('inteiro', '') else m | dentro
         if curto and v not in r.get('solto', ''): m &= Y < 21               # daqui para baixo é ombro
-        if v == 'O':                                                       # na diagonal, onde a orelha não cabe inteira, continua o cabelo
-            i = nd.distance_transform_edt(~m | l_ear, return_distances=False, return_indices=True); alta['orelha'] = K.plano(orig[v][0], l_ear, ox, oy, s)[1]
-            r_ = K.plano(orig[v][0][i[0], i[1]], m | l_ear, ox, oy, s)
+        if v == 'O' and r.get('orelha', 0) != 0:                           # onde a arte mostra um pedaço de orelha, primeiro se completa o cabelo
+            i = nd.distance_transform_edt(~m | l_ear, return_distances=False, return_indices=True); orig[v] = (np.where(l_ear[..., None], orig[v][0][i[0], i[1]], orig[v][0]), ox, oy, s); m |= l_ear
         l, m2 = K.plano(orig[v][0], m, ox, oy, s); i = K.plano(np.repeat(e[..., None], 3, 2), m, ox, oy, s)[0]; alta[v] = (l, m2, np.round(i))
-        if v == 'O': alta['Ocheio'] = (r_[0], r_[1], alta[v][2])
     if r.get('costas') == 'espelha': alta['N'] = tuple(vira(q) for q in alta['N'])
     return alta
 
@@ -148,9 +150,7 @@ def recortar(r):
     def tirar(d, vs):
         for v, x0, y0, x1, y1 in r.get('tira', []):
             if v in vs and v in d: d[v][1][(AY + y0) * k:(AY + y1) * k, (AX + x0) * k:(AX + x1) * k] = False
-    vis = alta.pop('orelha').reshape(H, k, W, k).mean((1, 3)) >= .5; cheio = alta.pop('Ocheio'); tirar(alta, 'SON')
-    if r.get('orelha', 1): cheio = alta['O']
-    nua = {**alta, 'O': cheio}; soltas, furos = [], {}
+    tirar(alta, 'SON'); nua = dict(alta); soltas, furos = [], {}
     for de, contorno, destinos in r.get('pecas', []):
         buraco = furos.setdefault(de, np.zeros((H * k, W * k), bool)); l, m, e = alta[de]; im = Image.new('1', m.shape[::-1]); ImageDraw.Draw(im).polygon([((AX + .5 + x) * k, (AY + .5 + y) * k) for x, y in contorno], 1); so = m & np.asarray(im)
         nua[de] = (nua[de][0], nua[de][1] & ~so, nua[de][2]); buraco |= so; i = np.flatnonzero(so.any(0))
@@ -167,7 +167,8 @@ def recortar(r):
         no = costura(entorta(o, O_NO, rn), entorta(n, N_NO, rn, b), *r.get('costura_no', (-9, -1)))
         longe = None
         if not curto or r.get('mecha_longe'):  # a mecha da frente do lado de longe desce por trás do rosto
-            q = entorta(s, S_SO, rs); corta = (YS[:, None] > -6) & (XS[None] < -5); longe = (q[0], q[1] & corta, q[2])
+            q = entorta(s, S_SO, rs); corta = (YS[:, None] > -6) & (XS[None] < -5); q = (q[0], q[1] & corta, q[2])
+            anda = np.round(np.clip((YS - 5) / 12, 0, 1) * 4 * k).astype(int); longe = tuple(np.stack([np.roll(l, a) for l, a in zip(p, anda)]) for p in q)  # e encosta no ombro
             for p in (so,): p[1][(YS[:, None] > 9) & (XS[None] < 6)] = False
         else: so[1][(YS[:, None] > 12) & (XS[None] < 8)] = False
         a, c = ('SE', 'NE') if lado else ('SO', 'NO'); lisa[a], lisa[c] = so, no
@@ -177,7 +178,7 @@ def recortar(r):
     tirar({v: q for v, q in lisa.items() if v in ('SO', 'NO', 'SE', 'NE')}, ('SO', 'NO', 'SE', 'NE'))
     for v in OITO:
         base = PAR.get(v, v); esp = v in ('NE', 'L', 'SE'); c = cab[base]; t = K.tampar(pontos(lisa[v]), base, c, not curto)
-        if base in ('SO', 'O', 'NO'): t = orelha(t, base, r.get('orelha', 1), vis)
+        if base in ('SO', 'O', 'NO'): t = orelha(t, base, r.get('orelha', 0))
         elif curto: t = K.orelha_livre(t, base, c)
         f = np.zeros_like(t)
         if base == 'S' and not curto: f = fundo(t, r['tras'])
@@ -188,7 +189,7 @@ def recortar(r):
                 x = np.arange(W) - AX; ys = np.flatnonzero((t[:, AX + 6:] > 0).any(1)); fim = ys[-1] - 4 - (x * 5) % 7
                 for y in range(AY + 8, ys[-1]):
                     i = np.flatnonzero(t[y, AX + 6:])
-                    if len(i): z = (x > -8) & (x < i[0] + 9) & (f[y] == 0) & (y < fim); f[y, z] = np.where((x[z] + y // 5) % 4 < 1, 1, 2)
+                    if len(i): z = (x > (-12 if y < AY + 20 else -8)) & (x < i[0] + 9) & (f[y] == 0) & (y < fim); f[y, z] = np.where((x[z] + y // 5) % 4 < 1, 1, 2)
         for (l, m, e), meio, destinos, de in soltas:
             if v in destinos: d = destinos[v]
             elif esp and base in destinos and not r.get('lado_nu'): d = destinos[base]

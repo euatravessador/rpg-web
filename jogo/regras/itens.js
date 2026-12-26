@@ -72,7 +72,8 @@ export const PRECOS = {
   'frasco-de-sp-pequeno': P(10, 40), 'frasco-de-sp-medio': P(24, 100), 'frasco-de-sp-grande': P(50),
   'pena-de-retorno': P(15, 80), 'pena-do-vento': P(12, 60), 'fumo-de-espantar': P(35), 'isca-de-cheiro': P(20), 'pimenta-brava': P(30), 'oleo-de-pedra': P(40), 'mel-de-jatai': P(25), 'cha-de-boldo': P(12), 'trevo-da-sorte': P(40), 'lamparina-de-vaga-lume': P(45),
   'casca-de-tatu': P(2), 'papo-aceso': P(3), 'pinhao-dourado': P(4), 'moeda-enferrujada': P(5), 'pena-rubra': P(6), 'coral-vivo': P(8), 'garra-de-carcara': P(8), 'crina-de-guara': P(9), 'lasca-de-pedra-viva': P(11), 'capim-trancado': P(12), 'fio-de-cipo': P(14), 'pelo-de-onca': P(17),
-  'olho-do-mapinguari': P(400),
+  'escama-de-areia': P(19), 'orelha-de-feneco': P(20), 'ferrao-de-ambar': P(22), 'pena-cinza': P(23), 'espinho-de-lagarto': P(24), 'dente-de-hiena': P(26), 'caco-de-jarro': P(27), 'atadura-antiga': P(28), 'colar-gasto': P(30), 'osso-de-camelo': P(32), 'couro-de-crocodilo': P(35),
+  'olho-do-mapinguari': P(400), 'ponta-de-piramide': P(900),
   'frasco-vazio': P(2), 'semente-de-ipe': P(4), resina: P(4), 'po-de-osso': P(3), 'tecido-de-algodao': P(4), carvao: P(2),
 };
 const ARMA_VENDA = [15, 90, 350, 1000, 2500], ARMA_COMPRA = [150, 1200]; // por degrau
@@ -127,6 +128,21 @@ export const RECEITAS = Object.fromEntries([
   R('cha-de-boldo', 'cha-de-boldo', 1, { 'capim-trancado': 1, 'frasco-vazio': 1 }),
   R('frasco-de-vida-pequeno', 'frasco-de-vida-pequeno', 1, { goiaba: 2, 'frasco-vazio': 1 }),
   R('frasco-de-sp-pequeno', 'frasco-de-sp-pequeno', 1, { rapadura: 2, 'frasco-vazio': 1 }),
+]);
+// Receitas da areia: entram em RECEITAS quando os materiais tiverem nome e desenho em jogo/itens, porque a bancada desenha todos.
+export const RECEITAS_DA_AREIA = Object.fromEntries([
+  R('oleo-da-escama', 'oleo-de-pedra', 3, { 'escama-de-areia': 6, 'frasco-vazio': 1 }),
+  R('fumo-da-orelha', 'fumo-de-espantar', 3, { 'orelha-de-feneco': 4, carvao: 1 }),
+  R('sp-do-ferrao', 'frasco-de-sp-grande', 3, { 'ferrao-de-ambar': 5, 'frasco-vazio': 3 }),
+  R('pena-cinza-do-vento', 'pena-do-vento', 8, { 'pena-cinza': 5 }),
+  R('pimenta-do-espinho', 'pimenta-brava', 4, { 'espinho-de-lagarto': 5, carvao: 1 }),
+  R('trevo-do-dente', 'trevo-da-sorte', 3, { 'dente-de-hiena': 4, 'semente-de-ipe': 1 }),
+  R('vida-do-jarro', 'frasco-de-vida-grande', 4, { 'caco-de-jarro': 4, 'frasco-vazio': 4 }),
+  R('mel-da-atadura', 'mel-de-jatai', 5, { 'atadura-antiga': 4, resina: 2 }),
+  R('lamparina-do-colar', 'lamparina-de-vaga-lume', 3, { 'colar-gasto': 4, resina: 1 }),
+  R('isca-do-osso', 'isca-de-cheiro', 7, { 'osso-de-camelo': 4, 'po-de-osso': 2 }),
+  R('retorno-de-couro', 'pena-de-retorno', 10, { 'couro-de-crocodilo': 4, 'tecido-de-algodao': 1 }),
+  R('sp-da-piramide', 'frasco-de-sp-grande', 20, { 'ponta-de-piramide': 1, 'frasco-vazio': 20 }),
 ]);
 // Quantas vezes dá para fazer com o que está na mochila.
 export const vezesQueDa = (j, receita) => Math.min(...Object.entries(RECEITAS[receita].gasta).map(([id, n]) => Math.floor(quantos(j, id) / n)));

@@ -59,6 +59,13 @@ export const CABELOS = [ // sexo: 'm' ou 'f'
   {"id": "tranca-lateral", "nome": "Trança Lateral", "sexo": "f"},
   {"id": "duas-trancas", "nome": "Duas Tranças", "sexo": "f"},
   {"id": "curto-bob", "nome": "Curto Bob", "sexo": "f"},
+  {"id": "chanel-de-bico", "nome": "Chanel de Bico", "sexo": "f"},
+  {"id": "curto-desfiado-f", "nome": "Curto Desfiado", "sexo": "f"},
+  {"id": "pixie-feminino", "nome": "Pixie Feminino", "sexo": "f"},
+  {"id": "franja-reta", "nome": "Franja Reta", "sexo": "f"},
+  {"id": "franja-lateral", "nome": "Franja Lateral", "sexo": "f"},
+  {"id": "presa-com-laco", "nome": "Presa com Laço", "sexo": "f"},
+  {"id": "coque-duplo", "nome": "Coque Duplo (Orelhinhas)", "sexo": "f"},
 ];
 export const CORES = [ // amostra: cor do botão; tons: do contorno à luz
   {"id": "castanho", "nome": "Castanho Natural", "amostra": "#c57d5d", "tons": ["#582c24", "#5d2e26", "#623129", "#70392e", "#904e3d", "#ae664d", "#c57d5d", "#d28b68", "#e1a078"]},

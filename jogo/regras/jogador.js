@@ -14,9 +14,11 @@ const limparNome = (nome) => (typeof nome === 'string' ? [...nome.replace(/\p{C}
 
 // itens: [{ n, id, mais }], com n único por jogador; `arma` guarda o n do item na mão. pedras: { id: quantidade }.
 // mochila: { id: quantidade }, sem zeros. auto: uso sozinho de itens; item null = o mais fraco que sirva.
-export function criarJogador({ nome, cabelo, cor }) {
+// sexo: 'm' ou 'f'; qualquer outra coisa vira 'm', como quem salvou antes de existir a escolha.
+const sexoDe = (v) => (v === 'f' ? 'f' : 'm');
+export function criarJogador({ nome, sexo, cabelo, cor }) {
   return {
-    versao: VERSAO, nome: limparNome(nome) || 'Aventureiro', aparencia: { cabelo, cor },
+    versao: VERSAO, nome: limparNome(nome) || 'Aventureiro', aparencia: { sexo: sexoDe(sexo), cabelo, cor },
     nivel: 1, xp: 0, classe: 'peregrino', atributos: zerados(),
     itens: [{ n: 1, id: 'espada-de-treino', mais: 0 }], arma: 1,
     pedras: contarPedras(), mochila: {}, patacas: 0, auto: autoLimpo(),
@@ -112,7 +114,7 @@ function lerJogador(texto) {
   const j = { ...d, nome: limparNome(d.nome) };
   if (j.xp >= xpParaSubir(j.nivel)) j.xp = xpParaSubir(j.nivel) - 1; // a tabela de XP mudou
   if (j.nivel === NIVEL_MAXIMO) j.xp = 0;
-  j.aparencia = { cabelo: palavra(d.aparencia?.cabelo) ? d.aparencia.cabelo : null, cor: palavra(d.aparencia?.cor) ? d.aparencia.cor : null };
+  j.aparencia = { sexo: sexoDe(d.aparencia?.sexo), cabelo: palavra(d.aparencia?.cabelo) ? d.aparencia.cabelo : null, cor: palavra(d.aparencia?.cor) ? d.aparencia.cor : null };
   j.atributos = Object.fromEntries(ATRIBUTOS.map((a) => [a, d.atributos?.[a]]));
   if (!ATRIBUTOS.every((a) => inteiro(j.atributos[a], 1, ATRIBUTO_MAXIMO)) || pontosLivres(j) < 0) j.atributos = zerados(); // devolve os pontos
   j.pedras = contarPedras(d.pedras); // quem salvou antes das pedras começa com zero

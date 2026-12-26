@@ -239,7 +239,7 @@ def cinco(r, vira=False):
     for v in VISTAS:
         t = tampar(reduzir(*alta[v]), v, cab[v], not curto)
         if v in ('NO', 'N') and not curto: t[nd.binary_fill_holes(t > 0) & (t == 0)] = 2  # nem pescoço nem roupa aparecem entre as mechas
-        if curto and v != 'S':  # furo entre mechas não é pele
+        if curto and v != 'S' and 'giro' in r:  # furo entre mechas não é pele
             y, x = np.mgrid[0:H, 0:W]; y, x = y - AY, x - AX; furo = (nd.binary_fill_holes(t > 0) & (y < -3)) | ((v in 'NO' and v != 'O') & nd.binary_closing(t > 0, np.ones((1, 5))) & (y < 9) & (x > -7) & (x < 9)) | ((v == 'O') & (cab[v] != '.') & (x > 7) & (y < 7)); t[furo & (t == 0)] = 3
         if v in r.get('orelha', []): t = orelha_livre(t, v, cab[v], livre=True)
         elif curto or v == 'O': t = orelha_livre(t, v, cab[v], reduzir(*alta['O']) if v in ('SO', 'NO') and v not in orig else None)
@@ -253,6 +253,9 @@ def cinco(r, vira=False):
             alvo[q > 0] = q[q > 0]
         if v == 'SO' and not curto:  # do lado de longe, o que passa do queixo cai atrás do corpo, e não vira barba
             y, x = np.mgrid[0:H, 0:W]; longe = (y > AY + 9) & (x < AX - 2); f[(f > 0) & longe & (x > AX - 11)] = 0; f[longe & (t > 0)] = t[longe & (t > 0)]; t[longe] = 0
+        if 'giro' in r:  # farelo solto sai; na nuca curta, borda clara é resto de pele
+            rot, n = nd.label((t > 0) | (f > 0), np.ones((3, 3))); tam = nd.sum(rot > 0, rot, range(n + 1)); farelo = (rot > 0) & (tam[rot] < 20); t[farelo] = 0; f[farelo] = 0
+            if curto and v in ('NO', 'N') and 'N' not in r.get('comprido', []): y = np.arange(H)[:, None] - AY; t[(t > 4) & (y > 3) & ~nd.binary_erosion(t > 0, iterations=2)] = 2
         for onde, x, y, linhas in r.get('pinta', []):
             if onde != v: continue
             for j, l in enumerate(linhas):
